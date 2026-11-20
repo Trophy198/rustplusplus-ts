@@ -25,7 +25,7 @@
 - [x] storagemonitor
 - [x] smartswitch
 - [ ] upkeep
-- [ ] uptime
+- [ ] uptime — **main 구현** `/uptime bot`은 Discord 준비 이후, `/uptime server`는 선택한 서버에 마지막으로 Rust+ 연결이 성립한 이후의 시간
 - [x] voice
 
 ## In-Game commands
@@ -66,7 +66,7 @@
 - [ ] tts
 - [x] unmute
 - [ ] upkeep        Requires rustlabs data
-- [ ] uptime
+- [ ] uptime — **main 구현** `!uptime`은 봇과 현재 Rust+ 연결의 경과 시간을 함께 표시합니다. 재연결하면 서버 연결 시간만 다시 시작합니다.
 - [x] wipe
 
 ## Other not prioritised new commands

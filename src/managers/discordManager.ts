@@ -44,6 +44,7 @@ export interface CommandData {
 
 export class DiscordManager {
     public client: discordjs.Client;
+    public readySinceMs: number | null = null;
     public globalSlashCommands: discordjs.Collection<string, CommandData>;
     public guildSlashCommands: discordjs.Collection<string, CommandData>;
     public eventListeners: { name: string; listener: (...args: unknown[]) => void }[] = [];

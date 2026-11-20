@@ -1,4 +1,6 @@
 {
+    "prefixCommand-uptime": "uptime",
+    "uptimeConnection": "Rust+ bağlantısı",
     "24HoursInGameTimePassed": "Oyun içi 24 saat başarıyla geçildi.",
     "abandonedCabins": "Kabinler",
     "abandonedMilitaryBase": "Askeri Üs",

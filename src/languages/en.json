@@ -1,4 +1,11 @@
 {
+    "prefixCommand-uptime": "uptime",
+    "uptimeConnection": "Rust+ connection",
+    "bot": "Bot",
+    "offline": "Offline",
+    "commandsUptimeDesc": "Show bot and Rust+ connection uptime",
+    "commandsUptimeBotDesc": "Show elapsed time since the bot first became ready in Discord",
+    "commandsUptimeServerDesc": "Show elapsed time since the most recent Rust+ connection to the selected server",
     "prefixCommand-steamid": "steamid",
     "steamIdAmbiguous": "Multiple teammates match that name. Each can use {command} to show their own Steam ID.",
     "prefixCommand-player": "player",

@@ -32,6 +32,7 @@ export const name = 'ready';
 export const once = true;
 
 export async function execute(dm: DiscordManager) {
+    dm.readySinceMs ??= performance.now();
     const fn = `[discordEvent: ${name}]`;
 
     log.info(`${fn} Logged in as '${dm.client.user?.tag ?? 'Unknown User'}'.`);

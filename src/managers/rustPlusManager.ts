@@ -157,6 +157,7 @@ export class RustPlusInstance {
 
     public rustPlus: rp.RustPlus;
     public connectionStatus: ConnectionStatus;
+    public connectedSinceMs: number | null = null;
     public reconnectTimeoutId: NodeJS.Timeout | undefined;
     public reconnectTimeoutSeconds: number;
 
@@ -280,6 +281,7 @@ export class RustPlusInstance {
 
     private closeSession() {
         ++this.generation;
+        this.connectedSinceMs = null;
         this.started = false;
         this.starting = undefined;
         this.switchStates.clear();

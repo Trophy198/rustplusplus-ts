@@ -1,4 +1,6 @@
 {
+    "prefixCommand-uptime": "disponibilité",
+    "uptimeConnection": "Connexion Rust+",
     "24HoursInGameTimePassed": "24 heures de temps de jeu se sont écoulées.",
     "abandonedCabins": "Cabines Abandonnées",
     "abandonedMilitaryBase": "Base Militaire Abandonnée",

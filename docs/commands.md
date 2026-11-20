@@ -317,8 +317,8 @@ Subcommand | Options | Description | Required
 
 Subcommand | Options | Description | Required
 ---------- | ------- | ----------- | --------
-`bot` | &nbsp; | Display uptime of bot. | &nbsp;
-`server` | &nbsp; | Display uptime of server. | &nbsp;
+`bot` | &nbsp; | Time since the bot first became ready in Discord. | &nbsp;
+`server` | &nbsp; | Time since the latest Rust+ connection to the selected server. Shows offline while disconnected. | &nbsp;
 
 ![Discord Slash Command uptime Image](images/slash_commands/uptime.png)
 
@@ -699,7 +699,7 @@ Subcommand | Description | Required
 
 ## **uptime ingame**
 
-> **Display the uptime of the bot and server.**
+Shows the time since Discord first marked the bot ready and the duration of this Rust+ connection. Reconnecting to Rust restarts only the connection duration.
 <br>Command: `!uptime`
 
 ![In-Game Command uptime Image](images/ingame_commands/uptime_ingame.png)

@@ -1,4 +1,6 @@
 {
+    "prefixCommand-uptime": "аптайм",
+    "uptimeConnection": "Подключение Rust+",
     "24HoursInGameTimePassed": "Прошло 24 часа игрового времени.",
     "abandonedCabins": "Заброшенные хижины",
     "abandonedMilitaryBase": "Заброшенная военная база",

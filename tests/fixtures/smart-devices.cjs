@@ -4,6 +4,7 @@ const { setTimeout: sleep } = require('node:timers/promises');
 const Ws = require('ws');
 
 // Route only the relay hostname to the local test server. Keep its account-bound handshake and binary frames.
+assert.ok(!require.cache[require.resolve('rustplus-ts')], 'Load the mock relay before importing rustplus-ts');
 let relayEndpoint;
 require.cache[require.resolve('ws')].exports = class extends Ws {
     constructor(url, ...args) {

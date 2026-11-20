@@ -38,6 +38,7 @@ export async function execute(rpInstance: RustPlusInstance) {
 
     rpInstance.stopReconnectionTimer();
 
+    rpInstance.connectedSinceMs ??= performance.now();
     const session = rpInstance.sessionId;
     await rpInstance.validatePairingData();
     if (session !== rpInstance.sessionId) return;
