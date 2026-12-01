@@ -1,4 +1,11 @@
 {
+    "trackerAlertLists": "Trackers · {names}",
+    "trackerPublicJoined": "{name} (#{id}) appeared on the public roster.",
+    "trackerPublicLeft": "{name} (#{id}) left the public roster.",
+    "trackerEveryoneOn": "@everyone on",
+    "trackerEveryoneOff": "@everyone off",
+    "trackerGameOn": "Team chat on",
+    "trackerGameOff": "Team chat off",
     "createTrackerCap": "Create tracker",
     "tracker": "Tracker",
     "trackerRefresh": "Refresh",

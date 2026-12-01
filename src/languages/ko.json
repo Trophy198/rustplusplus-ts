@@ -1,4 +1,13 @@
 {
+    "trackerAlertLists": "트래커 · {names}",
+    "trackerPublicJoined": "{name} (#{id}) 님이 공개 명단에 나타났습니다.",
+    "trackerPublicLeft": "{name} (#{id}) 님이 공개 명단에서 사라졌습니다.",
+    "trackerEveryoneOn": "@everyone 켜짐",
+    "trackerEveryoneOff": "@everyone 꺼짐",
+    "trackerGameOn": "팀 채팅 켜짐",
+    "trackerGameOff": "팀 채팅 꺼짐",
+    "memberJustConnected": "{name} 님이 접속했습니다.",
+    "memberJustDisconnected": "{name} 님이 접속을 종료했습니다.",
     "trackerRefresh": "새로고침",
     "trackerDelete": "삭제",
     "trackerTeam": "Rust+ 팀",

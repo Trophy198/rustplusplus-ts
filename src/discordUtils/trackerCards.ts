@@ -11,6 +11,7 @@ import { queueCardUpdate } from './discordMessages';
 export interface TrackerPoll {
     teams: Map<string, ReturnType<typeof rustRoster>>;
     publicRosters: Map<string, ReturnType<typeof getBattleMetricsRoster>>;
+    teamMembers: WeakMap<Tracker, ReadonlySet<string>>;
     active: (guildId: string) => boolean;
 }
 
@@ -52,6 +53,7 @@ async function trackerContent(guild: GuildInstance, tracker: Tracker, poll?: Tra
     ]);
     const team = rust?.team;
     const members = new Map(team?.members.map(p => [p.steamId, p]));
+    if (poll && team && needsPublic) poll.teamMembers.set(tracker, new Set(members.keys()));
     const publicNames = new Map(roster?.kind === 'ok' ? roster.players.map(p => [p.id, p.name]) : []);
     const watched = tracker.teamRoster ? [...members.values()].map(p => ({
         name: p.name, steamId: p.steamId, playerId: null
@@ -83,6 +85,12 @@ async function trackerContent(guild: GuildInstance, tracker: Tracker, poll?: Tra
     const buttons = new ActionRowBuilder<ButtonBuilder>().addComponents(
         new ButtonBuilder().setCustomId('Tracker:refresh').setLabel(t('trackerRefresh'))
             .setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder().setCustomId('Tracker:everyone:' + (tracker.everyone ? 'off' : 'on'))
+            .setLabel(t(tracker.everyone ? 'trackerEveryoneOn' : 'trackerEveryoneOff'))
+            .setStyle(tracker.everyone ? ButtonStyle.Success : ButtonStyle.Secondary),
+        new ButtonBuilder().setCustomId('Tracker:inGame:' + (tracker.inGame ? 'off' : 'on'))
+            .setLabel(t(tracker.inGame ? 'trackerGameOn' : 'trackerGameOff'))
+            .setStyle(tracker.inGame ? ButtonStyle.Success : ButtonStyle.Secondary),
         new ButtonBuilder().setCustomId('Tracker:delete').setEmoji('🗑️').setLabel(t('trackerDelete'))
             .setStyle(ButtonStyle.Danger));
     const sourceCurrent = () => (!needsPublic || publicServer() === bmId) &&

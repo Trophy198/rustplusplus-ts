@@ -81,7 +81,16 @@ export async function handleTrackerControl(dm: DiscordManager,
             updateTrackerPolling(dm);
             return finish('trackerRemoved', true);
         }
-        if (action !== 'Tracker:refresh') return finish('trackerStale');
+        const setting = /^Tracker:(everyone|inGame):(on|off)$/.exec(action);
+        if (setting) {
+            const key = setting[1] as 'everyone' | 'inGame';
+            const prior = tracker[key];
+            tracker[key] = setting[2] === 'on';
+            if (prior !== tracker[key] && !gim.updateGuildInstance(guild.guildId)) {
+                tracker[key] = prior;
+                return finish('errorDescUnknownError');
+            }
+        } else if (action !== 'Tracker:refresh') return finish('trackerStale');
     }
     try {
         await syncTrackerCard(dm, guild.guildId, id);

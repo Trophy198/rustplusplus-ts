@@ -240,9 +240,11 @@ test('invalid IDs, stale cards and permissions cannot change saved trackers; del
     assert.equal(messages.size, 0);
 });
 
+let nextPollStart = Date.now();
 function pollClock(t) {
     // Start beyond the API cache and Retry-After deadlines established by earlier fixtures.
-    t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: Date.now() + 3600_000 });
+    nextPollStart += 24 * 3600_000;
+    t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: nextPollStart });
     return async (ms = 60_000) => {
         t.mock.timers.tick(ms);
         await new Promise(resolve => setImmediate(resolve));
@@ -418,4 +420,138 @@ test('revoking a Rust+ pairing mid-pass prevents a second tracker from reusing i
     await advance();
     assert.match(first.embed.description, /team data is unavailable/);
     assert.equal(fetch.mock.callCount(), 0);
+});
+
+test('notification buttons require an admin and persist the selected destination without flipping on replay', async t => {
+    const { create, card, click, state, restart } = fixture(t);
+    await create();
+    const controls = () => card().components[0].components.map(b => b.customId);
+    assert.ok(controls().includes('Tracker:everyone:on') && controls().includes('Tracker:inGame:on'));
+    assert.equal(await click('everyone:on', { admin: false }), false);
+    assert.equal(await click('inGame:on', { channelId: 'old' }), false);
+    assert.equal(await click('everyone:on'), true);
+    assert.equal(await click('everyone:on'), true);
+    const disk = t.mock.method(app.guildInstanceManager, 'updateGuildInstance', () => false);
+    assert.equal(await click('inGame:on'), false);
+    assert.equal(state().trackerMap.submission.inGame, false);
+    disk.mock.restore();
+    assert.equal(await click('inGame:on'), true);
+    restart();
+    assert.equal(state().trackerMap.submission.everyone, true);
+    assert.equal(state().trackerMap.submission.inGame, true);
+    assert.equal(await click('everyone:off'), true);
+    assert.ok(controls().includes('Tracker:everyone:on') && controls().includes('Tracker:inGame:off'));
+});
+
+test('overlapping public watches announce one roster change, retry with the same nonce, and reset after gaps', async t => {
+    const { dm, state, instance, create, card, click, fetch } = fixture(t);
+    const advance = pollClock(t);
+    process.env.RPP_BATTLEMETRICS_TOKEN = 'offline-only';
+    const other = { type: 'player', id: '99', attributes: { name: 'Other', private: false } };
+    const watched = { type: 'player', id: '41', attributes: { name: 'Public Name', private: false } };
+    let listed = false, denied = false;
+    fetch.mock.mockImplementation(async url => {
+        const id = new URL(url).pathname.split('/').pop();
+        if (denied) return new Response(null, { status: 403 });
+        return Response.json({ data: { id, type: 'server', attributes: { name: 'Test', status: 'online' } },
+            included: [other, listed ? watched : { ...watched, attributes: { name: 'Secret', private: true } }] });
+    });
+    state().serverInfoMap.rust.battlemetricsId = '8101';
+    state().guildChannelIds.activity = 'activity';
+    await create('41');
+    await create('41', { id: 'other', fields: { getTextInputValue: k => k === 'name' ? 'Scout' : '41' } });
+    const deliveries = [];
+    let reject = false;
+    dm.sendUpdateMessage = async (guildId, content, channelId) => {
+        assert.equal(guildId, 'guild');
+        assert.equal(channelId, 'activity');
+        const embed = content.embeds[0].toJSON();
+        assert.doesNotMatch(JSON.stringify(embed), /Secret/);
+        assert.equal(content.enforceNonce, true);
+        deliveries.push({ ...content, embed });
+        return reject ? undefined : { id: 'message' };
+    };
+    const game = [];
+    instance.inGameTeamChatQueueMessage = text => game.push(text);
+    await advance();
+    assert.equal(deliveries.length, 0);
+    listed = true;
+    await click('refresh'); // Manual refresh must not consume the pending change.
+    await advance();
+    assert.equal(deliveries.length, 1);
+    assert.match(deliveries[0].embed.title, /Public Name.*appeared/);
+    assert.match(deliveries[0].embed.description, /Watch list, Scout/);
+    assert.deepEqual(deliveries[0].allowedMentions.parse, []);
+    assert.equal(game.length, 0);
+    await advance();
+    assert.equal(deliveries.length, 1);
+    await click('everyone:on', { message: card('other') });
+    await click('inGame:on', { message: card('other') });
+    reject = true;
+    listed = false;
+    await advance();
+    assert.equal(deliveries.length, 2);
+    assert.match(deliveries[1].embed.title, /left the public roster/);
+    assert.doesNotMatch(deliveries[1].embed.title, /offline|disconnect/i);
+    assert.equal(game.length, 0);
+    reject = false;
+    await advance();
+    assert.equal(deliveries.length, 3);
+    assert.equal(deliveries[1].nonce, deliveries[2].nonce);
+    assert.notEqual(deliveries[0].nonce, deliveries[1].nonce);
+    assert.equal(deliveries[2].content, '@everyone');
+    assert.deepEqual(deliveries[2].allowedMentions.parse, ['everyone']);
+    assert.equal(game.length, 1);
+    denied = true;
+    await advance();
+    denied = false;
+    listed = true;
+    await advance();
+    assert.equal(deliveries.length, 3);
+    listed = false;
+    state().serverInfoMap.rust.battlemetricsId = '8102';
+    await advance();
+    assert.equal(deliveries.length, 3);
+    assert.match(card().embed.description, /Status unknown/);
+    listed = true;
+    await advance();
+    assert.equal(deliveries.length, 4);
+    dm.client.isReady = () => false;
+    await advance();
+    listed = false;
+    dm.client.isReady = () => true;
+    await advance();
+    assert.equal(deliveries.length, 4);
+});
+
+test('dual-ID watches use Rust+ for teammates and the public roster for outsiders with matching names', async t => {
+    const { dm, state, create, fetch, members } = fixture(t);
+    const advance = pollClock(t);
+    process.env.RPP_BATTLEMETRICS_TOKEN = 'offline-only';
+    state().serverInfoMap.rust.battlemetricsId = '8180';
+    let listed = false;
+    fetch.mock.mockImplementation(async () => Response.json({ data: { id: '8180', type: 'server',
+        attributes: { name: 'Mock', status: 'online', players: listed ? 2 : 0 } },
+        included: listed ? ['81', '82'].map(id => ({ type: 'player', id,
+            attributes: { name: 'Ekawa', private: false } })) : [] }));
+    await create('81 82');
+    const players = state().trackerMap.submission.players;
+    players[0].steamId = members[1].steamId;
+    players[1].steamId = '76561198000000003';
+    const notices = [];
+    dm.sendUpdateMessage = async (_, content) => { notices.push(content.embeds[0].toJSON().title); return { id: 'ok' }; };
+    state().guildChannelIds.activity = 'activity';
+    await advance();
+    listed = true;
+    await advance();
+    assert.equal(notices.length, 1);
+    assert.match(notices[0], /#82.*appeared/);
+    members.pop(); // Losing membership establishes a fresh public baseline for ID 81.
+    await advance();
+    assert.equal(notices.length, 1);
+    listed = false;
+    await advance();
+    assert.equal(notices.length, 3);
+    assert.match(notices[1], /#81.*left/);
+    assert.match(notices[2], /#82.*left/);
 });

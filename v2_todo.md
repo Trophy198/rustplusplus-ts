@@ -144,7 +144,7 @@
 
 ## Trackers
 - [ ] Class — 접속 시간·이름 변경 이력
-- [ ] Handler — **부분 이식** Rust+ 팀·BattleMetrics 트래커 카드를 60초 주기로 자동 갱신. 트래커별 접속·종료 알림은 미구현
+- [x] Handler — 60초 주기 카드 갱신. Rust+ 팀원 접속·종료는 기존 활동 알림에 트래커 이름을 합산. BattleMetrics는 연속 조회에서 확인된 공개 명단 등장·이탈을 알림. 카드별 전체 멘션·게임 팀 채팅 설정
 
 
 ## Other todo:

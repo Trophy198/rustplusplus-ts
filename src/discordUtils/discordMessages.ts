@@ -19,6 +19,7 @@
 */
 
 import * as discordjs from 'discord.js';
+import { randomBytes } from 'node:crypto';
 import * as path from 'path';
 import { projectRoot } from '../utils/runtimePaths';
 import * as rp from 'rustplus-ts';
@@ -621,15 +622,24 @@ export async function sendEventNotificationMessage(dm: DiscordManager, guildId: 
 }
 
 export async function sendActivityNotificationMessage(dm: DiscordManager, guildId: types.GuildId,
-    serverId: types.ServerId, text: string, color: string, steamId: types.SteamId, everyone: boolean = false) {
+    serverId: types.ServerId, text: string, color: string, steamId: types.SteamId, everyone: boolean = false,
+    trackerLabel?: string, current?: () => boolean) {
     const gInstance = gim.getGuildInstance(guildId) as GuildInstance;
-
-    const content = {
-        embeds: [await discordEmbeds.getActivityNotificationEmbed(guildId, serverId, text, color, steamId)],
-        content: everyone ? '@everyone' : ''
+    const embed = await discordEmbeds.getActivityNotificationEmbed(guildId, serverId, text, color, steamId);
+    if (trackerLabel) embed.setDescription(trackerLabel.slice(0, 4096));
+    if (current && !current()) return;
+    const content: discordjs.MessageCreateOptions = {
+        embeds: [embed], content: everyone ? '@everyone' : '', allowedMentions: { parse: everyone ? ['everyone'] : [] }
     };
 
-    await dm.sendUpdateMessage(guildId, content, gInstance.guildChannelIds.activity);
+    if (trackerLabel) {
+        content.nonce = randomBytes(12).toString('hex');
+        content.enforceNonce = true;
+    }
+    const sent = await dm.sendUpdateMessage(guildId, content, gInstance.guildChannelIds.activity);
+    if (!sent && trackerLabel && gInstance.guildChannelIds.activity && current?.()) {
+        await dm.sendUpdateMessage(guildId, content, gInstance.guildChannelIds.activity);
+    }
 }
 
 

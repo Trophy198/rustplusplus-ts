@@ -28,6 +28,7 @@ import { RustPlusTeamInfoMember } from '../structures/rustPlusTeamInfoMember';
 import { GuildInstance } from '../managers/guildInstanceManager';
 import * as constants from '../utils/constants';
 import { getPos, getPosString } from '../utils/map';
+import { teamTrackers, trackerCaption } from './trackerNotifications';
 
 export async function handler(rpInstance: RustPlusInstance, teamInfo: rp.AppTeamInfo, isCurrent: () => boolean) {
     const fn = '[rustPlusTeamInfoHandler: handler]';
@@ -130,27 +131,22 @@ export async function handler(rpInstance: RustPlusInstance, teamInfo: rp.AppTeam
             log.info(`${fn} ${updatedMemberInfo.name} just returned from AFK after ${afkTime}.`, logParam);
         }
 
-        if (member.isGoneOnline(updatedMemberInfo)) {
-            const str = lm.getIntl(language, 'memberJustConnected', { name: updatedMemberInfo.name });
+        const online = member.isGoneOnline(updatedMemberInfo);
+        if (online || member.isGoneOffline(updatedMemberInfo)) {
+            const str = lm.getIntl(language, online ? 'memberJustConnected' : 'memberJustDisconnected',
+                { name: updatedMemberInfo.name });
+            const trackers = teamTrackers(gInstance, rpInstance.serverId, updatedMemberInfo.steamId);
+            const label = trackers.length ? trackerCaption(gInstance, trackers) : undefined;
             await discordMessages.sendActivityNotificationMessage(dm, rpInstance.guildId, rpInstance.serverId, str,
-                constants.COLOR_ACTIVE, updatedMemberInfo.steamId);
+                online ? constants.COLOR_ACTIVE : constants.COLOR_INACTIVE, updatedMemberInfo.steamId,
+                trackers.some(t => t.everyone), label, isCurrent);
             if (!isCurrent()) return;
-            if (gInstance.generalSettings.inGameChatNotifyConnection) {
-                rpInstance.inGameTeamChatQueueMessage(str);
+            const gameTrackers = trackers.filter(t => t.inGame);
+            if (gInstance.generalSettings.inGameChatNotifyConnection || gameTrackers.length) {
+                rpInstance.inGameTeamChatQueueMessage(gameTrackers.length ?
+                    str + ' · ' + trackerCaption(gInstance, gameTrackers) : str);
             }
-            log.info(`${fn} ${updatedMemberInfo.name} just connected.`, logParam);
-            rpInstance.updateConnections(updatedMemberInfo.steamId, str);
-        }
-
-        if (member.isGoneOffline(updatedMemberInfo)) {
-            const str = lm.getIntl(language, 'memberJustDisconnected', { name: updatedMemberInfo.name });
-            await discordMessages.sendActivityNotificationMessage(dm, rpInstance.guildId, rpInstance.serverId, str,
-                constants.COLOR_INACTIVE, updatedMemberInfo.steamId);
-            if (!isCurrent()) return;
-            if (gInstance.generalSettings.inGameChatNotifyConnection) {
-                rpInstance.inGameTeamChatQueueMessage(str);
-            }
-            log.info(`${fn} ${updatedMemberInfo.name} just disconnected.`, logParam);
+            log.info(`${fn} ${updatedMemberInfo.name} just ${online ? 'connected' : 'disconnected'}.`, logParam);
             rpInstance.updateConnections(updatedMemberInfo.steamId, str);
         }
     }
