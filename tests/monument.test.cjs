@@ -68,6 +68,8 @@ test('handles empty maps, invalid positions, custom names and equal-distance mar
     const { instance, ask, sim, guild } = await setupChat(t, false);
     guild.generalSettings.language = 'en';
     await instance.setupRequesting();
+    // The fixture owns the cached positions below. Discard the in-flight poll before installing them.
+    instance.stopServerPollingHandler();
     instance.lastServerPollSuccessful = true;
     instance.rpTeamInfo = { appTeamInfo: sim.team };
     const caller = sim.team.members[0];

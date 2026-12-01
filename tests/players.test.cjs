@@ -38,7 +38,8 @@ async function commands(t) {
     t.mock.method(instance, 'inGameTeamChatQueueMessage', lines => messages.push(lines));
     const discord = async (sub, options = {}, perms = true) => {
         let msg;
-        const ok = await slash.execute({ client: { token: null }, validPermissions: (_, admin) => perms === 'admin' || (perms && !admin) }, {
+        const dm = { client: { token: null }, validPermissions: (_, admin) => perms === 'admin' || (perms && !admin) };
+        const ok = await slash.execute(dm, {
             guildId: guild.guildId, options: { getSubcommand: () => sub, getString: key => options[key] ?? null },
             deferReply: async ({ flags }) => assert.equal(flags, MessageFlags.Ephemeral),
             editReply: async reply => { assert.deepEqual(reply.allowedMentions.parse, []); msg = reply.content; }

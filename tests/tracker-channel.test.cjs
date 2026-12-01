@@ -97,16 +97,17 @@ function fixture(t) {
     const card = (id = 'submission') => messages.get(state().trackerMap[id]?.messageId);
     const click = (action, options = {}) => buttonHandler(dm, interaction('Tracker:' + action,
         { channelId: state().guildChannelIds.trackers, message: card(), ...options }));
-    return { dm, guild, instance, members, state, channel, makeChannel, messages, blocked, interaction, create, click, card,
-        fetch, restart };
+    return { dm, guild, instance, members, state, channel, makeChannel, messages, blocked, interaction,
+        create, click, card, fetch, restart };
 }
 
-test('server button and blank player list show the paired team, with no BattleMetrics credentials or requests', async t => {
+test('server button and empty list show the paired team without a BattleMetrics token or request', async t => {
     const { dm, instance, members, state, interaction, create, click, card, fetch, messages } = fixture(t);
     let serverCard;
     dm.sendUpdateMessage = async (gid, data) => { serverCard = data; };
     await discordMessages.sendServerMessage(dm, 'guild', 'rust', ConnectionStatus.Connected);
-    const button = serverCard.components.flatMap(row => row.toJSON().components).find(c => c.custom_id === 'Tracker:create');
+    const button = serverCard.components.flatMap(row => row.toJSON().components)
+        .find(c => c.custom_id === 'Tracker:create');
     assert.ok(button);
     const open = interaction(button.custom_id);
     assert.equal(await buttonHandler(dm, open), true);
@@ -131,7 +132,7 @@ test('server button and blank player list show the paired team, with no BattleMe
     assert.equal(fetch.mock.callCount(), 0);
 });
 
-test('selected IDs handle no mapping, missing token, public/private players, denial and rate limits offline', async t => {
+test('selected IDs handle missing mapping or token, private and public players, denial and rate limits', async t => {
     const { state, create, click, card, fetch } = fixture(t);
     assert.equal(await create('11, 22 11'), true);
     assert.deepEqual(state().trackerMap.submission.players.map(p => p.playerId), ['11', '22']);
@@ -425,7 +426,7 @@ test('revoking a Rust+ pairing mid-pass prevents a second tracker from reusing i
     assert.equal(fetch.mock.callCount(), 0);
 });
 
-test('notification buttons require an admin and persist the selected destination without flipping on replay', async t => {
+test('only admins can set notification destinations and replaying a click preserves the selection', async t => {
     const { create, card, click, state, restart } = fixture(t);
     await create();
     const controls = () => card().components[0].components.map(b => b.customId);
@@ -446,7 +447,7 @@ test('notification buttons require an admin and persist the selected destination
     assert.ok(controls().includes('Tracker:everyone:on') && controls().includes('Tracker:inGame:off'));
 });
 
-test('overlapping public watches announce one roster change, retry with the same nonce, and reset after gaps', async t => {
+test('shared public watches announce each change once, reuse retry nonces and reset after gaps', async t => {
     const { dm, state, instance, create, card, click, fetch } = fixture(t);
     const advance = pollClock(t);
     process.env.RPP_BATTLEMETRICS_TOKEN = 'offline-only';
@@ -542,7 +543,10 @@ test('dual-ID watches use Rust+ for teammates and the public roster for outsider
     players[0].steamId = members[1].steamId;
     players[1].steamId = '76561198000000003';
     const notices = [];
-    dm.sendUpdateMessage = async (_, content) => { notices.push(content.embeds[0].toJSON().title); return { id: 'ok' }; };
+    dm.sendUpdateMessage = async (_, content) => {
+        notices.push(content.embeds[0].toJSON().title);
+        return { id: 'ok' };
+    };
     state().guildChannelIds.activity = 'activity';
     await advance();
     listed = true;
@@ -569,7 +573,8 @@ test('team history counts fresh online intervals, survives restart and never bri
     const row = index => state().trackerMap.submission.history.find(r => r.id === members[index].steamId);
     const history = async (options = {}) => {
         let reply;
-        assert.equal(await click('history', { admin: false, editReply: async data => { reply = data; }, ...options }), true);
+        const ok = await click('history', { admin: false, editReply: async data => { reply = data; }, ...options });
+        assert.equal(ok, true);
         return reply;
     };
     await create();
@@ -624,7 +629,7 @@ test('team history counts fresh online intervals, survives restart and never bri
     assert.equal(fetch.mock.callCount(), 0);
 });
 
-test('public history separates server and player IDs, handles unavailable and private entries and never refetches on read', async t => {
+test('public history separates IDs and handles unavailable and private entries without refetching', async t => {
     const { state, create, click, fetch, restart } = fixture(t);
     const advance = pollClock(t);
     process.env.RPP_BATTLEMETRICS_TOKEN = 'offline-only';
@@ -675,7 +680,7 @@ test('public history separates server and player IDs, handles unavailable and pr
     assert.equal(fetch.mock.callCount(), calls);
 });
 
-test('a poll writes both trackers together and retries a failed guild file replacement on an unchanged pass', async t => {
+test('one poll saves both trackers and retries a failed save on the next unchanged poll', async t => {
     const { instance, state, create, restart } = fixture(t);
     const advance = pollClock(t);
     await create();
@@ -761,7 +766,7 @@ function playersCommand(dm, interaction) {
     };
 }
 
-test('a linked server records untracked public players without a tracker channel and searches previous names offline', async t => {
+test('linked servers record untracked players without a tracker channel and search old names offline', async t => {
     const { dm, guild, state, fetch, restart, interaction, messages } = fixture(t);
     const advance = pollClock(t);
     const command = playersCommand(dm, interaction);
@@ -861,7 +866,7 @@ test('unlink and same-ID relink cannot import an in-flight roster or count the u
     assert.equal(history()[0].name, 'Visible');
 });
 
-test('server history keeps current players and 100 former IDs even when the first roster after restart is empty', async t => {
+test('an empty first roster after restart preserves current players and 100 former IDs', async t => {
     const { dm, guild, state, fetch, restart } = fixture(t);
     const advance = pollClock(t);
     state().serverInfoMap.other.battlemetricsId = '8531';
