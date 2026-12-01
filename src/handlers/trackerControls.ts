@@ -5,6 +5,7 @@ import { battleMetricsId } from '../api/battlemetrics';
 import { syncTrackerCard } from '../discordUtils/trackerCards';
 import type { DiscordManager } from '../managers/discordManager';
 import type { Tracker } from '../managers/guildInstanceManager';
+import { updateTrackerPolling } from './trackerPolling';
 
 export async function handleTrackerControl(dm: DiscordManager,
     interaction: ButtonInteraction | ModalSubmitInteraction) {
@@ -53,6 +54,7 @@ export async function handleTrackerControl(dm: DiscordManager,
                 delete guild.trackerMap[id];
                 return finish('errorDescUnknownError');
             }
+            updateTrackerPolling(dm);
         }
     } else {
         const entry = source && interaction.channelId === guild.guildChannelIds.trackers &&
@@ -76,6 +78,7 @@ export async function handleTrackerControl(dm: DiscordManager,
                 }
                 return finish('errorDescUnknownError');
             }
+            updateTrackerPolling(dm);
             return finish('trackerRemoved', true);
         }
         if (action !== 'Tracker:refresh') return finish('trackerStale');

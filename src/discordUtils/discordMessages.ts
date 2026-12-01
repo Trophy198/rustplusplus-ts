@@ -263,7 +263,8 @@ export async function sendServerMessage(dm: DiscordManager, guildId: types.Guild
 }
 
 // Serialize creation and coalesce edits so a burst of broadcasts leaves one card with the latest value.
-const cardUpdates = new Map<string, { dirty: boolean; done: Promise<void> }>();
+type CardJob = { next?: () => Promise<void>; done: Promise<void> };
+const cardUpdates = new Map<string, CardJob>();
 
 export async function sendSmartSwitchMessage(dm: DiscordManager, guildId: types.GuildId, serverId: types.ServerId,
     entityId: types.EntityId): Promise<void> {
@@ -324,19 +325,24 @@ export function sendSmartSwitchGroupMessage(dm: DiscordManager, guildId: string,
     });
 }
 
-export function queueCardUpdate(key: string, update: () => Promise<void>) {
+export function queueCardUpdate(key: string, update: () => Promise<void>, onlyIfIdle = false) {
     const pending = cardUpdates.get(key);
     if (pending) {
-        pending.dirty = true;
+        if (!onlyIfIdle) pending.next = update;
         return pending.done;
     }
-    const job = { dirty: true, done: Promise.resolve() };
+    const job: CardJob = { next: update, done: Promise.resolve() };
     cardUpdates.set(key, job);
     job.done = (async () => {
         try {
-            while (job.dirty) {
-                job.dirty = false;
-                await update();
+            while (job.next) {
+                const run = job.next;
+                job.next = undefined;
+                try {
+                    await run();
+                } catch (error) {
+                    if (!job.next) throw error;
+                }
             }
         } finally {
             cardUpdates.delete(key);

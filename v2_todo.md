@@ -85,7 +85,7 @@
 
 ## Battlemetrics
 - [ ] Class — **부분 이식** 공개 온라인 명단 API 조회와 캐시 구현. 이전 접속·이름 이력 수집은 미구현
-- [ ] handler — **부분 이식** `/players`와 `!player` 요청 시 조회. 트래커 주기 갱신은 미구현
+- [x] handler — `/players`·`!player` 요청과 트래커 자동 갱신에서 공개 명단을 조회. 한 주기에 같은 BattleMetrics 서버는 한 번만 조회
 
 ## Modules
 - [ ] Rustlabs — **부분 이식** 제작·재활용·연구·부식·소멸·중첩·유지 비용 조회 구현. 내구도·제련 상세 조회는 미구현
@@ -144,7 +144,7 @@
 
 ## Trackers
 - [ ] Class — 접속 시간·이름 변경 이력
-- [ ] Handler — 주기 갱신 및 접속·종료 알림
+- [ ] Handler — **부분 이식** Rust+ 팀·BattleMetrics 트래커 카드를 60초 주기로 자동 갱신. 트래커별 접속·종료 알림은 미구현
 
 
 ## Other todo:

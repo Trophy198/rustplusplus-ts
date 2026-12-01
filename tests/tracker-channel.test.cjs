@@ -15,6 +15,7 @@ const { DiscordManager } = require('../dist/src/managers/discordManager');
 const { ConnectionStatus } = require('../dist/src/managers/rustPlusManager');
 const { buttonHandler } = require('../dist/src/handlers/buttonHandler');
 const { modalHandler } = require('../dist/src/handlers/modalHandler');
+const { stopTrackerPolling } = require('../dist/src/handlers/trackerPolling');
 const discordMessages = require('../dist/src/discordUtils/discordMessages');
 const reset = require('../dist/src/discordGuildSlashCommands/reset').default;
 app.localeManager = new LocaleManager();
@@ -34,7 +35,7 @@ function fixture(t) {
     restart();
     app.guildInstanceManager.addNewGuildInstance('guild');
     const state = () => app.guildInstanceManager.getGuildInstance('guild');
-    const guild = { id: 'guild' };
+    const guild = { id: 'guild', available: true };
     const player = '76561198000000001';
     const server = { name: 'Test server', desc: 'Fixture', img: 'https://example.org/icon.png', logo: '',
         url: 'https://example.org', ip: '127.0.0.1', port: '0', messageId: 'server-card', pairedDate: 1,
@@ -61,9 +62,8 @@ function fixture(t) {
     } };
 
     let next = 0;
-    const messages = new Map();
     const blocked = new Set();
-    const channel = { type: ChannelType.GuildText, messages: { async fetch({ message: id }) {
+    const makeChannel = messages => ({ type: ChannelType.GuildText, messages: { async fetch({ message: id }) {
         if (blocked.has(id)) throw Error('Temporary Discord error');
         if (messages.has(id)) return messages.get(id);
         throw new DiscordAPIError({ code: 10008, message: 'Unknown Message' }, 10008, 404, 'GET', '/', {});
@@ -77,10 +77,14 @@ function fixture(t) {
         await message.edit(content);
         messages.set(message.id, message);
         return message;
-    } };
-    const dm = Object.assign(Object.create(DiscordManager.prototype), { client: { user: { id: 'bot' } },
+    } });
+    const messages = new Map();
+    const channel = makeChannel(messages);
+    const dm = Object.assign(Object.create(DiscordManager.prototype), { client: { user: { id: 'bot' },
+        guilds: { cache: new Map([[guild.id, guild]]) }, isReady: () => true },
         getChannel: async (gid, id) => id === state().guildChannelIds.trackers ? channel : null,
         validPermissions: (interaction, admin) => !interaction.denied && (!admin || interaction.admin) });
+    t.after(() => stopTrackerPolling(dm));
     const interaction = (customId, overrides = {}) => ({ guild, guildId: guild.id, customId,
         id: 'submission', channelId: 'servers', message: { id: 'server-card' }, admin: true,
         isButton() { return true; }, isModalSubmit() { return false; },
@@ -93,7 +97,7 @@ function fixture(t) {
     const card = (id = 'submission') => messages.get(state().trackerMap[id]?.messageId);
     const click = (action, options = {}) => buttonHandler(dm, interaction('Tracker:' + action,
         { channelId: state().guildChannelIds.trackers, message: card(), ...options }));
-    return { dm, guild, instance, members, state, channel, messages, blocked, interaction, create, click, card,
+    return { dm, guild, instance, members, state, channel, makeChannel, messages, blocked, interaction, create, click, card,
         fetch, restart };
 }
 
@@ -234,4 +238,184 @@ test('invalid IDs, stale cards and permissions cannot change saved trackers; del
     restart();
     assert.deepEqual(state().trackerMap, {});
     assert.equal(messages.size, 0);
+});
+
+function pollClock(t) {
+    // Start beyond the API cache and Retry-After deadlines established by earlier fixtures.
+    t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: Date.now() + 3600_000 });
+    return async (ms = 60_000) => {
+        t.mock.timers.tick(ms);
+        await new Promise(resolve => setImmediate(resolve));
+    };
+}
+
+test('one timer shares the paired roster, skips unchanged cards and stops at the last deletion', async t => {
+    const { dm, guild, create, click, card, fetch, members, instance } = fixture(t);
+    const advance = pollClock(t);
+    const timers = t.mock.method(globalThis, 'setTimeout');
+    await create();
+    await create('', { id: 'second' });
+    await dm.setupGuildTrackersChannel(guild);
+    await dm.setupGuildTrackersChannel(guild);
+    assert.equal(timers.mock.callCount(), 1);
+    const read = t.mock.method(require('../dist/src/handlers/rustRoster'), 'rustRoster');
+    const channelLookups = t.mock.method(dm, 'getChannel');
+    const edit = t.mock.method(card(), 'edit');
+    const secondEdit = t.mock.method(card('second'), 'edit');
+    await advance(59_999);
+    assert.equal(read.mock.callCount(), 0);
+    await advance(1);
+    assert.equal(read.mock.callCount(), 1);
+    assert.equal(channelLookups.mock.callCount(), 0);
+    members[1].isOnline = true;
+    await advance();
+    assert.equal(read.mock.callCount(), 2);
+    assert.equal(edit.mock.callCount(), 1);
+    assert.equal(secondEdit.mock.callCount(), 1);
+    assert.match(card().embed.description, /Ekawa · Online/);
+    guild.available = false;
+    await advance();
+    guild.available = true;
+    dm.client.isReady = () => false;
+    await advance();
+    dm.client.isReady = () => true;
+    assert.equal(read.mock.callCount(), 2);
+    instance.connectionStatus = ConnectionStatus.Disconnected;
+    await advance();
+    assert.match(card().embed.description, /team data is unavailable/);
+    instance.connectionStatus = ConnectionStatus.Connected;
+    await advance();
+    assert.match(card('second').embed.description, /Ekawa · Online/);
+    await click('delete', { message: card('second') });
+    await click('delete');
+    read.mock.resetCalls();
+    timers.mock.resetCalls();
+    await advance(30 * 60_000);
+    assert.equal(timers.mock.callCount(), 0);
+    assert.equal(read.mock.callCount(), 0);
+    assert.equal(fetch.mock.callCount(), 0);
+});
+
+test('automatic BattleMetrics polling shares a public response, isolates unlinked servers and honors Retry-After',
+    async t => {
+        const { dm, state, create, card, fetch, guild, messages, makeChannel } = fixture(t);
+        const advance = pollClock(t);
+        process.env.RPP_BATTLEMETRICS_TOKEN = 'offline-fixture';
+        state().serverInfoMap.rust.battlemetricsId = '7101';
+        let status = 200;
+        let name = 'Before';
+        fetch.mock.mockImplementation(async url => {
+            assert.equal(new URL(url).pathname, '/servers/7101');
+            if (status === 429) return new Response(null, { status, headers: { 'retry-after': '180' } });
+            return Response.json({ data: { id: '7101', type: 'server', attributes: { status: 'online', name: 'Test' } },
+                included: [{ type: 'player', id: '41', attributes: { name, private: false } }] });
+        });
+        await create('41');
+        await create('41 42', { id: 'other-list' });
+        await create('41', { id: 'unlinked', message: { id: 'other-server' } });
+        // The same BattleMetrics server in a second Discord guild uses the same public response.
+        app.guildInstanceManager.addNewGuildInstance('guild2');
+        const second = app.guildInstanceManager.getGuildInstance('guild2');
+        second.guildChannelIds.trackers = 'guild2-trackers';
+        const otherMessages = new Map();
+        const otherChannel = makeChannel(otherMessages);
+        const getChannel = dm.getChannel.bind(dm);
+        dm.getChannel = (gid, id) => gid === 'guild2' ?
+            (id === second.guildChannelIds.trackers ? otherChannel : null) : getChannel(gid, id);
+        second.serverInfoMap.rust = structuredClone(state().serverInfoMap.rust);
+        second.trackerMap.copy = { ...structuredClone(state().trackerMap.submission), messageId: null };
+        dm.client.guilds.cache.set('guild2', { ...guild, id: 'guild2' });
+        const api = t.mock.method(require('../dist/src/api/battlemetrics'), 'getBattleMetricsRoster');
+        name = 'After';
+        await advance();
+        assert.equal(fetch.mock.callCount(), 2); // One at creation, one in the entire poll.
+        assert.equal(api.mock.callCount(), 1);
+        assert.equal(card().embed.description, 'After · Online');
+        assert.match(card('other-list').embed.description, /42 · Status unknown/);
+        assert.match(card('unlinked').embed.description, /players link/);
+        assert.equal(otherMessages.get(second.trackerMap.copy.messageId).embed.description, 'After · Online');
+        assert.equal(messages.has(second.trackerMap.copy.messageId), false);
+        status = 429;
+        await advance();
+        assert.match(card().embed.description, /busy.*\n41 · Status unknown/);
+        await advance();
+        await advance();
+        assert.equal(fetch.mock.callCount(), 3);
+        status = 200;
+        await advance();
+        assert.equal(fetch.mock.callCount(), 4);
+        assert.equal(card().embed.description, 'After · Online');
+    });
+
+test('a failed card can retry while other cards update; an unchanged but deleted message is restored', async t => {
+    const { create, card, blocked, members, messages } = fixture(t);
+    const advance = pollClock(t);
+    await create();
+    await create('', { id: 'second' });
+    const first = card();
+    blocked.add(first.id);
+    members[0].isOnline = false;
+    await advance();
+    assert.match(first.embed.description, /Helen · Online/);
+    assert.match(card('second').embed.description, /Helen · Offline/);
+    blocked.clear();
+    await advance();
+    assert.match(first.embed.description, /Helen · Offline/);
+    const edit = t.mock.method(card('second'), 'edit');
+    await first.delete();
+    await advance(15 * 60_000);
+    assert.notEqual(card().id, first.id);
+    assert.equal(edit.mock.callCount(), 0);
+    assert.equal(messages.size, 2);
+});
+
+test('slow polls never overlap and a manual refresh during the poll uses fresh data', async t => {
+    const { dm, card, members, create, click } = fixture(t);
+    const advance = pollClock(t);
+    await create();
+    const roster = require('../dist/src/handlers/rustRoster');
+    const gate = Promise.withResolvers();
+    const captured = structuredClone(members);
+    const read = t.mock.method(roster, 'rustRoster');
+    read.mock.mockImplementationOnce(() => gate.promise);
+    await advance();
+    await advance(180_000);
+    assert.equal(read.mock.callCount(), 1);
+    const manual = click('refresh');
+    members[1].isOnline = true;
+    gate.resolve({ team: { members: captured } });
+    assert.equal(await manual, true);
+    assert.match(card().embed.description, /Ekawa · Online/);
+    assert.equal(read.mock.callCount(), 2);
+    const stopped = Promise.withResolvers();
+    read.mock.mockImplementationOnce(() => stopped.promise);
+    await advance();
+    assert.equal(read.mock.callCount(), 3);
+    dm.eventListeners = [];
+    await dm.unloadEvents();
+    stopped.resolve({ team: { members: captured } });
+    await advance(180_000);
+    assert.match(card().embed.description, /Ekawa · Online/);
+    assert.equal(read.mock.callCount(), 3);
+});
+
+test('revoking a Rust+ pairing mid-pass prevents a second tracker from reusing its roster', async t => {
+    const { create, state, members, card, fetch } = fixture(t);
+    const advance = pollClock(t);
+    await create();
+    await create('', { id: 'second' });
+    const first = card();
+    const originalEdit = first.edit.bind(first);
+    t.mock.method(first, 'edit', async data => {
+        await originalEdit(data);
+        const requester = state().serverInfoMap.rust.requesterSteamId;
+        state().pairingDataMap.rust[requester].valid = false;
+    });
+    members[1].isOnline = true;
+    await advance();
+    assert.match(first.embed.description, /Ekawa · Online/);
+    assert.match(card('second').embed.description, /team data is unavailable/);
+    await advance();
+    assert.match(first.embed.description, /team data is unavailable/);
+    assert.equal(fetch.mock.callCount(), 0);
 });

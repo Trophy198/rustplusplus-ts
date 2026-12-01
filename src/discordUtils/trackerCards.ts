@@ -8,17 +8,49 @@ import type { DiscordManager } from '../managers/discordManager';
 import type { GuildInstance, Tracker } from '../managers/guildInstanceManager';
 import { queueCardUpdate } from './discordMessages';
 
-async function trackerContent(guild: GuildInstance, tracker: Tracker) {
+export interface TrackerPoll {
+    teams: Map<string, ReturnType<typeof rustRoster>>;
+    publicRosters: Map<string, ReturnType<typeof getBattleMetricsRoster>>;
+    active: (guildId: string) => boolean;
+}
+
+const published = new WeakMap<Tracker, { channel: string; message: string; digest: string; verified: number }>();
+const VERIFY_MESSAGE_MS = 15 * 60_000;
+
+function readOnce<T>(cache: Map<string, Promise<T>> | undefined, key: string, read: () => Promise<T>) {
+    const cached = cache?.get(key);
+    if (cached) return cached;
+    const result = read();
+    cache?.set(key, result);
+    return result;
+}
+
+function teamSource(guild: GuildInstance, serverId: string) {
+    const server = guild.serverInfoMap[serverId];
+    const instance = rpm.getInstance(guild.guildId, serverId);
+    const requester = server?.requesterSteamId;
+    const pair = requester ? guild.pairingDataMap[serverId]?.[requester] : undefined;
+    // A pairing or relay session can change while a pass is visiting another guild or waiting on Discord.
+    const key = JSON.stringify([guild.guildId, serverId, server?.active, requester,
+        pair?.valid ? pair.playerToken : null, instance?.sessionId, instance?.connectionStatus,
+        instance?.connectedRelayAccount]);
+    return { instance, key };
+}
+
+async function trackerContent(guild: GuildInstance, tracker: Tracker, poll?: TrackerPoll) {
     const lang = guild.generalSettings.language;
     const t = (key: string) => lm.getIntl(lang, key);
     const server = guild.serverInfoMap[tracker.serverId];
-    const bmId = tracker.battlemetricsId || server?.battlemetricsId;
+    const publicServer = () => tracker.battlemetricsId || guild.serverInfoMap[tracker.serverId]?.battlemetricsId;
+    const bmId = publicServer();
     const needsTeam = tracker.teamRoster || tracker.players.some(p => p.steamId);
     const needsPublic = tracker.players.some(p => p.playerId);
-    const [team, roster] = await Promise.all([
-        needsTeam ? rustRoster(rpm.getInstance(guild.guildId, tracker.serverId), false).then(r => r.team) : undefined,
-        needsPublic && bmId ? getBattleMetricsRoster(bmId) : undefined
+    const source = needsTeam ? teamSource(guild, tracker.serverId) : undefined;
+    const [rust, roster] = await Promise.all([
+        source ? readOnce(poll?.teams, source.key, () => rustRoster(source.instance, false)) : undefined,
+        needsPublic && bmId ? readOnce(poll?.publicRosters, bmId, () => getBattleMetricsRoster(bmId)) : undefined
     ]);
+    const team = rust?.team;
     const members = new Map(team?.members.map(p => [p.steamId, p]));
     const publicNames = new Map(roster?.kind === 'ok' ? roster.players.map(p => [p.id, p.name]) : []);
     const watched = tracker.teamRoster ? [...members.values()].map(p => ({
@@ -43,31 +75,42 @@ async function trackerContent(guild: GuildInstance, tracker: Tracker) {
         lines.push(text);
         length += text.length + 1;
     }
-    const source = tracker.teamRoster ? t('trackerTeam') : [needsTeam ? 'Rust+' : '',
+    const sourceLabel = tracker.teamRoster ? t('trackerTeam') : [needsTeam ? 'Rust+' : '',
         needsPublic && bmId ? 'BattleMetrics #' + bmId : ''].filter(Boolean).join(' · ');
-    const footer = [server?.name || tracker.title || tracker.serverId, source].filter(Boolean).join(' · ');
+    const footer = [server?.name || tracker.title || tracker.serverId, sourceLabel].filter(Boolean).join(' · ');
     const embed = new EmbedBuilder().setTitle(tracker.name.slice(0, 256) || t('tracker'))
-        .setDescription(lines.join('\n')).setFooter({ text: footer.slice(0, 256) }).setTimestamp();
+        .setDescription(lines.join('\n')).setFooter({ text: footer.slice(0, 256) });
     const buttons = new ActionRowBuilder<ButtonBuilder>().addComponents(
         new ButtonBuilder().setCustomId('Tracker:refresh').setLabel(t('trackerRefresh'))
             .setStyle(ButtonStyle.Secondary),
         new ButtonBuilder().setCustomId('Tracker:delete').setEmoji('🗑️').setLabel(t('trackerDelete'))
             .setStyle(ButtonStyle.Danger));
-    return { embeds: [embed], components: [buttons], allowedMentions: { parse: [] } };
+    const sourceCurrent = () => (!needsPublic || publicServer() === bmId) &&
+        (!source || teamSource(guild, tracker.serverId).key === source.key);
+    return { content: { embeds: [embed], components: [buttons], allowedMentions: { parse: [] } }, sourceCurrent };
 }
 
-export function syncTrackerCard(dm: DiscordManager, guildId: string, id: string) {
+export function syncTrackerCard(dm: DiscordManager, guildId: string, id: string, poll?: TrackerPoll) {
     return queueCardUpdate(JSON.stringify(['tracker', guildId, id]), async () => {
         const guild = gim.getGuildInstance(guildId);
         const tracker = guild?.trackerMap[id];
-        if (!guild || !tracker) return;
+        if (!guild || !tracker || (poll && !poll.active(guildId))) return;
         const channelId = guild.guildChannelIds.trackers;
-        const channel = channelId && await dm.getChannel(guildId, channelId);
+        if (!channelId) throw new Error('Tracker channel unavailable');
+        const current = () => gim.getGuildInstance(guildId) === guild &&
+            guild.guildChannelIds.trackers === channelId && guild.trackerMap[id] === tracker;
+        const { content, sourceCurrent } = await trackerContent(guild, tracker, poll);
+        const canPublish = () => current() && sourceCurrent() && (!poll || poll.active(guildId));
+        if (!canPublish()) return;
+        const digest = createHash('sha256').update(JSON.stringify(content)).digest('hex');
+        const previous = tracker.messageId;
+        const last = published.get(tracker);
+        const unchanged = last && last.channel === channelId && last.message === previous && last.digest === digest;
+        if (poll && unchanged && Date.now() - last.verified < VERIFY_MESSAGE_MS) return;
+        const channel = await dm.getChannel(guildId, channelId);
         if (!channel || channel.type !== ChannelType.GuildText || !dm.client.user) {
             throw new Error('Tracker channel unavailable');
         }
-        const current = () => guild.guildChannelIds.trackers === channelId && guild.trackerMap[id] === tracker;
-        const previous = tracker.messageId;
         let existing;
         if (previous) {
             try {
@@ -78,14 +121,15 @@ export function syncTrackerCard(dm: DiscordManager, guildId: string, id: string)
                 }
             }
         }
-        const content = await trackerContent(guild, tracker);
-        if (!current()) return;
+        if (!canPublish()) return;
+        content.embeds[0].setTimestamp();
         const legacyUpdateId = 'TrackerUpdate' + JSON.stringify({ trackerId: id });
         if (existing?.author.id === dm.client.user.id && existing.components.some(row =>
             row.type === ComponentType.ActionRow && row.components.some(button =>
                 button.type === ComponentType.Button && 'customId' in button &&
                 (button.customId === 'Tracker:refresh' || button.customId === legacyUpdateId)))) {
-            await existing.edit(content);
+            if (!poll || !unchanged) await existing.edit(content);
+            published.set(tracker, { channel: channelId, message: existing.id, digest, verified: Date.now() });
             return;
         }
         const nonce = createHash('sha256').update(JSON.stringify([guildId, id, channelId, previous]))
@@ -101,5 +145,6 @@ export function syncTrackerCard(dm: DiscordManager, guildId: string, id: string)
             await message.delete();
             throw new Error('Could not save tracker message ID');
         }
-    });
+        published.set(tracker, { channel: channelId, message: message.id, digest, verified: Date.now() });
+    }, !!poll);
 }

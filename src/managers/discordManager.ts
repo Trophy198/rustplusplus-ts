@@ -32,6 +32,7 @@ import { GuildInstance, GuildChannelIds, SettingsMessages } from './guildInstanc
 import { channelPermissions } from '../templates/channelPermissionsTemplate';
 import * as discordMessages from '../discordUtils/discordMessages';
 import { syncTrackerCard } from '../discordUtils/trackerCards';
+import { stopTrackerPolling, updateTrackerPolling } from '../handlers/trackerPolling';
 import { ConnectionStatus } from './rustPlusManager';
 
 const GLOBAL_SLASH_COMMANDS_DIR = 'discordGlobalSlashCommands'
@@ -220,6 +221,7 @@ export class DiscordManager {
     }
 
     public async unloadEvents() {
+        stopTrackerPolling(this);
         for (const { name, listener } of this.eventListeners) {
             if (name === 'rateLimited') {
                 this.client.rest.off(name, listener);
@@ -554,6 +556,7 @@ export class DiscordManager {
 
     public async setupGuildTrackersChannel(guild: discordjs.Guild) {
         const trackers = gim.getGuildInstance(guild.id)?.trackerMap ?? {};
+        if (Object.keys(trackers).length) updateTrackerPolling(this);
         for (const id of Object.keys(trackers)) {
             try {
                 await syncTrackerCard(this, guild.id, id);
