@@ -1,4 +1,5 @@
 {
+    "prefixCommand-despawn": "разрушение",
     "prefixCommand-decay": "распад",
     "decayTargetName": "Название предмета, строительного блока или транспорта",
     "decayInvalidHp": "Введите целое число HP не меньше нуля.",

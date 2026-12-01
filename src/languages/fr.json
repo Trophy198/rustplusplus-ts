@@ -1,4 +1,5 @@
 {
+    "prefixCommand-despawn": "despawn",
     "prefixCommand-decay": "decay",
     "decayTargetName": "Nom de l’objet, du bloc de construction ou du véhicule",
     "decayInvalidHp": "Saisissez un nombre entier de PV supérieur ou égal à zéro.",

@@ -1,4 +1,5 @@
 {
+    "prefixCommand-despawn": "despawn",
     "prefixCommand-decay": "zerfall",
     "decayTargetName": "Name des Gegenstands, Bauteils oder Fahrzeugs",
     "decayInvalidHp": "Gib die HP als ganze Zahl ab 0 ein.",

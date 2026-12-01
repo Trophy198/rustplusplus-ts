@@ -1,4 +1,5 @@
 {
+    "prefixCommand-despawn": "despawn",
     "prefixCommand-decay": "decay",
     "decayTargetName": "Nazwa przedmiotu, elementu budowlanego lub pojazdu",
     "decayInvalidHp": "Podaj HP jako liczbę całkowitą większą lub równą zero.",

@@ -1,4 +1,5 @@
 {
+    "prefixCommand-despawn": "despawn",
     "prefixCommand-decay": "caída",
     "decayTargetName": "Nombre del objeto, bloque de construcción o vehículo",
     "decayInvalidHp": "Introduce los puntos de vida como un entero igual o mayor que cero.",

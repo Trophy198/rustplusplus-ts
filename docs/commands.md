@@ -16,6 +16,7 @@ Slash Command | Description
 [**/craft**](commands.md#craft) | Display the cost to craft an item.
 [**/credentials**](commands.md#credentials) | Set/Clear the Credentials for the user account.
 [**/decay**](commands.md#decay) | Display the decay time of an item.
+[**/despawn**](commands.md#despawn) | Look up a dropped item’s default despawn time.
 [**/help**](commands.md#help) | Display help message.
 [**/item**](commands.md#item) | Get the details of an item.
 [**/leader**](commands.md#leader) | Give or take the leadership from/to a team member.
@@ -136,6 +137,13 @@ Subcommand | Options | Description | Required
 &nbsp; | `hp` | Current HP from zero to maximum. Defaults to full health. | `False`
 
 ![Discord Slash Command decay Image](images/slash_commands/decay.png)
+
+
+## **/despawn**
+
+Look up the default despawn time for a dropped item in the bundled RustLabs data. Select `name` for an item name or short name, or `id` for its numeric item ID.
+
+`/despawn name:Torch` returns 30 seconds. Servers can configure different durations.
 
 
 ## **/help**
@@ -346,6 +354,7 @@ In-Game Command | Description
 [**craft**](commands.md#craft-ingame) | Display the cost to craft an item.
 [**death/deaths**](commands.md#deathdeaths) | Get recent death events.
 [**decay**](commands.md#decay-ingame) | Display the decay time of an item.
+[**despawn**](commands.md#despawn-ingame) | Look up a dropped item’s default despawn time.
 [**events**](commands.md#events) | Get recent events.
 [**heli**](commands.md#heli) | Get information about Patrol Helicopter (Location, time since last downed, time since last on map).
 [**large**](commands.md#large) | Get information about Large Oil Rig (Time till crate unlocks, time since last trigger).
@@ -448,6 +457,13 @@ In-Game Command | Description
 <br>Command: `!decay armored wall 450`
 
 ![In-Game Command decay Image](images/ingame_commands/decay_ingame.png)
+
+
+## **despawn ingame**
+
+Use `!despawn <item name, short name or ID>` in team chat. With the bot language set to Korean, `!소멸` also works.
+
+For example, `!despawn Workbench Level 2` returns 40 minutes.
 
 
 ## **events**

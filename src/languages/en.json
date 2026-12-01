@@ -1,4 +1,8 @@
 {
+    "prefixCommand-despawn": "despawn",
+    "commandsDespawnDesc": "Look up the default despawn time for a dropped item",
+    "couldNotFindDespawnDetails": "No despawn time is listed for {name}.",
+    "despawnTimeOfItem": "The default despawn time for {item} is {time}.",
     "prefixCommand-decay": "decay",
     "decayTargetName": "Name of an item, building block or vehicle",
     "decayInvalidHp": "Enter HP as a whole number of 0 or more.",
