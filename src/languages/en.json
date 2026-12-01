@@ -1,4 +1,11 @@
 {
+    "prefixCommand-upkeep": "upkeep",
+    "commandsUpkeepDesc": "Look up upkeep materials for an item or building block",
+    "upkeepTargetName": "Item name, short name or building block",
+    "couldNotFindUpkeepDetails": "No upkeep cost is listed for {name}.",
+    "upkeepForItem": "{item} upkeep: {cost}",
+    "upkeepTimeLeft": "{time} remaining",
+    "noToolCupboardWereFound": "No tool cupboard monitors were found on this server.",
     "prefixCommand-stack": "stack",
     "commandsStackDesc": "Look up the default stack size of an item",
     "couldNotFindStackDetails": "No stack size is listed for {name}.",

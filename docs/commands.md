@@ -309,12 +309,9 @@ Subcommand | Options | Description | Required
 
 ## **/upkeep**
 
-> **Get the upkeep cost of an item.**
+Look up the upkeep materials for one item or building block in the bundled RustLabs data. Use a display name or short name with `name`, or a numeric item ID with `id`. No server pairing is required.
 
-Subcommand | Options | Description | Required
----------- | ------- | ----------- | --------
-&nbsp; | `name` | The name of the item. | `False`
-&nbsp; | `id` | The id of the item. | `False`
+For example, `/upkeep name:Stone Wall` returns 30–100 Stones. For an Elevator, the listed cost is 1 High Quality Metal and 20–67 Metal Fragments.
 
 ![Discord Slash Command upkeep Image](images/slash_commands/upkeep.png)
 
@@ -381,7 +378,7 @@ In-Game Command | Description
 [**trf**](commands.md#trf) | Translate a text from one language to another.
 [**tts**](commands.md#tts) | Send a Text-To-Speech message to the Discord teamchat channel.
 [**unmute**](commands.md#unmute) | Unmute the bot from the In-Game Team Chat.
-[**upkeep**](commands.md#upkeep) | Get the upkeep time of all connected tool cupboard monitors.
+[**upkeep**](commands.md#upkeep-ingame) | Get the upkeep time of all connected tool cupboard monitors.
 [**uptime**](commands.md#uptime-ingame) | Display uptime of the bot and server.
 [**vendor**](commands.md#vendor) | Get information about the Traveling Vendor (Current Location, Time since last vendor)
 [**wipe**](commands.md#wipe) | Get the time since it was wiped.
@@ -705,10 +702,9 @@ Subcommand | Description | Required
 ![In-Game Command unmute Image](images/ingame_commands/unmute_ingame.png)
 
 
-## **upkeep**
+## **upkeep ingame**
 
-> **Get the upkeep time of all connected tool cupboard monitors.**
-<br>Command: `!upkeep`
+Use `!upkeep` in team chat to list the name, entity ID and remaining protection time of each known tool cupboard monitor on the current Rust server. In Korean, `!유지시간` also works. The bot uses the latest monitored expiry time and reports when protection has expired or a monitor cannot be read.
 
 ![In-Game Command upkeep Image](images/ingame_commands/upkeep_ingame.png)
 

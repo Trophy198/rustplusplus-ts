@@ -6,6 +6,10 @@ import { findClosestString } from '../utils/utils';
 export const items: Record<string, { name: string, shortname: string, description: string | null }> = itemCatalog;
 const displayNames = [...new Set(Object.values(items).map(item => item.name.toLowerCase()))];
 
+export function formatMaterial({ id, quantity }: { id: string, quantity: number | string }): string {
+    return `${items[id]?.name ?? id} ×${quantity}`;
+}
+
 export function workbenchTier(id: string): string {
     const tier = items[id]?.shortname.match(/^workbench(\d+)$/);
     return tier ? `T${tier[1]}` : items[id]?.name ?? id;

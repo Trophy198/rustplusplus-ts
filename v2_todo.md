@@ -24,7 +24,7 @@
 - [ ] stack — **main 구현** `/stack`으로 이름·단축 이름·아이템 ID에 해당하는 한 슬롯의 기본 중첩 한도 조회
 - [x] storagemonitor
 - [x] smartswitch
-- [ ] upkeep
+- [ ] upkeep — **main 구현** `/upkeep`으로 아이템 또는 건축 부재 하나의 유지 재료와 수량 범위 조회
 - [ ] uptime — **main 구현** `/uptime bot`은 Discord 준비 이후, `/uptime server`는 선택한 서버에 마지막으로 Rust+ 연결이 성립한 이후의 시간
 - [x] voice
 
@@ -65,7 +65,7 @@
 - [x] travellingvendor — **Rust+ 제한** 이동 상인 위치
 - [ ] tts
 - [x] unmute
-- [ ] upkeep        Requires rustlabs data
+- [ ] upkeep — **main 구현** `!upkeep` 또는 `!유지시간`으로 현재 Rust 서버에 등록된 공구함별 남은 보호 시간과 모니터 상태 조회
 - [ ] uptime — **main 구현** `!uptime`은 봇과 현재 Rust+ 연결의 경과 시간을 함께 표시합니다. 재연결하면 서버 연결 시간만 다시 시작합니다.
 - [x] wipe
 

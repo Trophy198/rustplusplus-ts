@@ -1,8 +1,9 @@
 import { type ChatInputCommandInteraction, EmbedBuilder, MessageFlags, SlashCommandBuilder } from 'discord.js';
 import { guildInstanceManager as gim, localeManager as lm } from '../../index';
-import { formatItemDuration, ItemLookup, items, workbenchTier } from '../handlers/itemLookup';
+import { formatItemDuration, formatMaterial, ItemLookup, items, workbenchTier } from '../handlers/itemLookup';
 import { formatRecycleYield, recycleYield } from '../handlers/recycle';
 import { researchCostLines } from '../handlers/research';
+import { upkeepMaterials } from '../handlers/upkeep';
 import type { DiscordManager } from '../managers/discordManager';
 import type { Languages } from '../managers/LocaleManager';
 import blocks from '../staticFiles/rustlabsBuildingBlocks.json';
@@ -11,18 +12,12 @@ import decay from '../staticFiles/rustlabsDecayData.json';
 import despawn from '../staticFiles/rustlabsDespawnData.json';
 import other from '../staticFiles/rustlabsOther.json';
 import stacks from '../staticFiles/rustlabsStackData.json';
-import upkeep from '../staticFiles/rustlabsUpkeepData.json';
 
 const targets = new ItemLookup(stacks, [...Object.keys(other), ...Object.keys(blocks)]);
 const decayByKey = { ...decay.items, ...decay.buildingBlocks, ...decay.other };
-const upkeepByKey = { ...upkeep.items, ...upkeep.buildingBlocks, ...upkeep.other };
 
 function entry<T extends object>(table: T, key: string): T[keyof T] | undefined {
     return Object.hasOwn(table, key) ? table[key as keyof T] : undefined;
-}
-
-function material({ id, quantity }: { id: string, quantity: number | string }) {
-    return `${items[id]?.name ?? id} ×${quantity}`;
 }
 
 function itemCard(lang: Languages, key: string, name: string) {
@@ -51,13 +46,13 @@ function itemCard(lang: Languages, key: string, name: string) {
     if (dropped) field(label('despawnTime'), formatItemDuration(lang, dropped.time));
     const stack = entry(stacks, key);
     if (stack) field(label('stackSize'), stack.quantity);
-    const maintenance = entry(upkeepByKey, key);
-    if (maintenance) field(label('itemUpkeepCost'), maintenance.map(material).join('\n'));
+    const maintenance = upkeepMaterials(key);
+    if (maintenance.length) field(label('itemUpkeepCost'), maintenance.join('\n'));
 
     const recipe = entry(craft, key);
     if (recipe) {
         const tier = recipe.workbench ? ` (${workbenchTier(recipe.workbench)})` : '';
-        field(label('craft') + tier, recipe.ingredients.map(material).join('\n'));
+        field(label('craft') + tier, recipe.ingredients.map(formatMaterial).join('\n'));
     }
     const yields = recycleYield(key, 'recycler');
     if (yields) field(label('recycle'), yields.map(row => formatRecycleYield(lang, row)).join('\n'));
