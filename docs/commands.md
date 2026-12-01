@@ -127,13 +127,13 @@ Subcommand | Options | Description | Required
 
 ## **/decay**
 
-> **Display the decay time of an item.**
+> **Estimate decay time for an item, building block or vehicle. Times use bundled RustLabs data and assume decay is active.**
 
 Subcommand | Options | Description | Required
 ---------- | ------- | ----------- | --------
-&nbsp; | `name` | The name of the item. | `False`
+&nbsp; | `name` | Item name or short name, building block name, or vehicle name. | `False`
 &nbsp; | `id` | The id of the item. | `False`
-&nbsp; | `hp` | THe current HP of the item. | `False`
+&nbsp; | `hp` | Current HP from zero to maximum. Defaults to full health. | `False`
 
 ![Discord Slash Command decay Image](images/slash_commands/decay.png)
 
@@ -441,8 +441,8 @@ In-Game Command | Description
 
 ## **decay ingame**
 
-> **Display the decay time of an item.**
-<br>Command: `!decay`
+> **Estimate decay time for an item, building block or vehicle. Times use bundled RustLabs data and assume decay is active.**
+<br>Usage: `!decay <name or item ID> [current HP]`
 <br>Command: `!decay Sheet Metal Door`
 <br>Command: `!decay Tug Boat 100`
 <br>Command: `!decay armored wall 450`

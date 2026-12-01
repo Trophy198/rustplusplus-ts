@@ -1,4 +1,7 @@
 {
+    "prefixCommand-decay": "çürüme",
+    "decayTargetName": "Eşya, yapı parçası veya araç adı",
+    "decayInvalidHp": "Can değerini sıfır veya daha büyük bir tam sayı olarak girin.",
     "prefixCommand-craft": "üret",
     "prefixCommand-uptime": "uptime",
     "uptimeConnection": "Rust+ bağlantısı",

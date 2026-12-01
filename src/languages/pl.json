@@ -1,4 +1,7 @@
 {
+    "prefixCommand-decay": "decay",
+    "decayTargetName": "Nazwa przedmiotu, elementu budowlanego lub pojazdu",
+    "decayInvalidHp": "Podaj HP jako liczbę całkowitą większą lub równą zero.",
     "prefixCommand-craft": "stwórz",
     "prefixCommand-uptime": "utrzymanie",
     "uptimeConnection": "Połączenie Rust+",

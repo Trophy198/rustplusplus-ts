@@ -1,4 +1,7 @@
 {
+    "prefixCommand-decay": "распад",
+    "decayTargetName": "Название предмета, строительного блока или транспорта",
+    "decayInvalidHp": "Введите целое число HP не меньше нуля.",
     "prefixCommand-craft": "создание",
     "prefixCommand-uptime": "аптайм",
     "uptimeConnection": "Подключение Rust+",

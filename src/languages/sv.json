@@ -1,4 +1,7 @@
 {
+    "prefixCommand-decay": "decay",
+    "decayTargetName": "Namn på föremålet, byggnadsdelen eller fordonet",
+    "decayInvalidHp": "Ange HP som ett heltal från 0 och uppåt.",
     "prefixCommand-craft": "skapa",
     "prefixCommand-uptime": "uptime",
     "uptimeConnection": "Rust+-anslutning",

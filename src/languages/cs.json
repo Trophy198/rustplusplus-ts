@@ -1,4 +1,7 @@
 {
+    "prefixCommand-decay": "decay",
+    "decayTargetName": "Název předmětu, stavebního dílu nebo vozidla",
+    "decayInvalidHp": "Zadejte HP jako celé nezáporné číslo.",
     "prefixCommand-craft": "craft",
     "prefixCommand-uptime": "uptime",
     "uptimeConnection": "Připojení Rust+",

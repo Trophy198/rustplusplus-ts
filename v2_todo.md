@@ -9,7 +9,7 @@
 - [x] cctvcodes
 - [ ] craft — **main 구현** `/craft`에서 아이템 이름·단축 이름 또는 ID와 제작 횟수로 재료와 시간을 조회
 - [x] credentials
-- [ ] decay         Requires rustlabs data
+- [ ] decay — **main 구현** `/decay`로 아이템·건축 부재·탈것의 HP별 예상 부식 시간 조회
 - [ ] despawn       Requires rustlabs data
 - [x] help
 - [ ] item
@@ -36,7 +36,7 @@
 - [x] connection
 - [ ] craft — **main 구현** `!craft 아이템 [횟수]` 또는 `!제작`으로 저장소의 제작법 조회
 - [x] death
-- [ ] decay         Requires rustlabs data
+- [ ] decay — **main 구현** `!decay 대상 [HP]` 또는 `!부식`으로 등록된 환경별 부식 시간 조회
 - [x] deepsea — **Rust+ 제한** 자판기 마커로 추정하던 활성 시간
 - [ ] despawn       Requires rustlabs data
 - [ ] events — **Rust+ 제한** 아래 RustPlus events의 마커 기반 이벤트

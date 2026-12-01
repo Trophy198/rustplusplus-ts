@@ -1,4 +1,7 @@
 {
+    "prefixCommand-decay": "decadimento",
+    "decayTargetName": "Nome dell’oggetto, del blocco da costruzione o del veicolo",
+    "decayInvalidHp": "Inserisci i punti vita come numero intero maggiore o uguale a zero.",
     "prefixCommand-craft": "costruisci",
     "prefixCommand-uptime": "uptime",
     "uptimeConnection": "Connessione Rust+",
