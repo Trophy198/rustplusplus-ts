@@ -15,7 +15,7 @@
 - [x] item — **main 구현** `/item`에서 이름·단축 이름·ID로 아이템 정보를, 건축 부재·탈것 이름으로 부식과 유지 비용 등 등록된 수치를 조회
 - [x] leader — **main 구현** `/leader member`로 팀원에게 위임. 현재 리더의 서버 페어링 사용
 - [x] map
-- [ ] market — **Rust+ 제한** 자판기 상품·가격 조회
+- [ ] market — **부분 이식** `/market search`는 실제 수신한 마커의 판매·구매 주문을 조회. **Rust+ 제한** 공식 서버의 전체 자판기 마커 미제공. 주문 구독 미이식
 - [x] players — **main 구현** `/players name`은 Rust+ 팀원의 접속 상태와 서버 전체 인원수를 표시합니다. `/players link`로 서버 ID를 연결하고 `.env`에 `RPP_BATTLEMETRICS_TOKEN`을 설정하면 공개 온라인 명단을 이름 또는 `/players playerid`로 검색할 수 있습니다. `/players history`에서는 연결 후 관측한 공개 ID의 접속 시간·이름 변경을 조회합니다. 공개 명단 이탈은 오프라인 여부를 확정하지 않습니다.
 - [x] recycle — **main 구현** `/recycle`로 재활용기 종류별 1개 산출물·확률과 지정 수량의 최종 재료 기대값 조회
 - [x] research — **main 구현** `/research`로 연구대 비용, 필요한 작업대 등급과 테크 트리의 개별·누적 해금 비용 조회
@@ -44,7 +44,7 @@
 - [x] large — **Rust+ 제한** 대형 오일리그 중무장 과학자 호출과 상자 타이머
 - [x] leader — **main 구현** `!leader`로 자신에게, `!leader 이름` 또는 `!leader SteamID`로 팀원에게 위임
 - [x] marker
-- [ ] market — **Rust+ 제한** 자판기 상품·가격 조회
+- [ ] market — **부분 이식** `!market search <all|sell|buy> <아이템>` 또는 `!마켓 search`. **Rust+ 제한** 공식 서버의 전체 자판기 마커 미제공. 주문 구독 미이식
 - [x] mute
 - [x] note
 - [x] offline

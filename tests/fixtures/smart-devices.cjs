@@ -103,6 +103,8 @@ async function setup(t, relay = false, type = rp.AppEntityType.Switch) {
                 sim.teamReplies.push({ from: request.playerId, text: request.sendTeamMessage.message });
                 body = { success: {} };
             } else if (request.getInfo) body = { info: sim.info ?? {} };
+            else if (request.getTime && sim.time) body = { time: sim.time };
+            else if (request.getMapMarkers && sim.markers) body = { mapMarkers: { markers: sim.markers } };
             else if (request.getMap && sim.map) body = { map: sim.map };
             else if (request.getEntityInfo || request.setEntityValue) {
                 const { entityId, playerId } = request;

@@ -21,7 +21,7 @@ Slash Command | Description
 [**/item**](commands.md#item) | Get the details of an item.
 [**/leader**](commands.md#leader) | Give or take the leadership from/to a team member.
 [**/map**](commands.md#map) | Get the currently connected server map image.
-[**/market**](commands.md#market) | Operations for In-Game Vending Machines.
+[**/market**](commands.md#market) | Search orders received in Rust+ vending markers.
 [**/players**](commands.md#players) | Search online players and check Rust+ team status.
 [**/recycle**](commands.md#recycle) | Display the output of recycling an item.
 [**/research**](commands.md#research) | Display the cost to research an item.
@@ -201,25 +201,9 @@ Subcommand | Options | Description | Required
 
 ## **/market**
 
-> **Operations for In-Game Vending Machines.**.
+Search the latest successful Rust+ marker update for in-stock trades. Official servers stopped sending vending markers in the [Power Trip update](https://rust.facepunch.com/news/power-trip). An empty marker feed cannot establish whether a shop exists. To see the inventory of your own vending machine, attach and pair a Storage Monitor and open its Discord card. That card shows item quantities. Trade prices come from vending markers.
 
-Subcommand | Options | Description | Required
----------- | ------- | ----------- | --------
-`search` | &nbsp; | Search for an item in Vending Machines. | &nbsp;
-&nbsp; | `order` | The order type to search for (all, buy, sell). | `True`
-&nbsp; | `name` | The name of the item to search for. | `False`
-&nbsp; | `id` | The ID of the item to search for. | `False`
-`subscribe` | &nbsp; | Subscribe to an item in Vending Machines. | &nbsp;
-&nbsp; | `order` | The order type (all, buy, sell). | `True`
-&nbsp; | `name` | The name of the item to subscribe to. | `False`
-&nbsp; | `id` | The ID of the item to subscribe to. | `False`
-`unsubscribe` | &nbsp; | Unsubscribe to an item in Vending Machines. | &nbsp;
-&nbsp; | `order` | The order type (all, buy, sell). | `True`
-&nbsp; | `name` | The name of the item to unsubscribe to. | `False`
-&nbsp; | `id` | The ID of the item to unsubscribe to. | `False`
-`list` | &nbsp; | Display the subscription list. | &nbsp;
-
-![Discord Slash Command market Image](images/slash_commands/market.png)
+`/market search order:sell name:Thompson` searches the items shops offer. Use `buy` for items shops accept as payment or `all` (default) for either side. Enter an item name, shortname, or signed item ID. Results include the grid or coordinates, the offered and requested quantities, stock, and any reported non-default price or quantity modifiers. Discord shows the first eight matches and the number remaining.
 
 
 ## **/players**
@@ -369,7 +353,7 @@ In-Game Command | Description
 [**large**](commands.md#large) | Get information about Large Oil Rig (Time till crate unlocks, time since last trigger).
 [**leader**](commands.md#leader-1) | Give/Take the Team Leadership.
 [**marker**](commands.md#marker) | Set custom markers anywhere on the map.
-[**market**](commands.md#market-ingame) | Search for items in vending machines or subscribe/unsubscribe to items.
+[**market**](commands.md#market-ingame) | Search received vending orders from team chat.
 [**monument**](commands.md#monument) | Find the closest named monument to your current position.
 [**mute**](commands.md#mute) | Mute the bot from the In-Game Team Chat.
 [**note/notes**](commands.md#notenotes) | Create notes about meaningful things.
@@ -531,21 +515,7 @@ Subcommand | Description | Required
 
 ## **market ingame**
 
-> **Search for items in vending machines or subscribe/unsubscribe to items.**
-<br>Command: `!market search sell Thompson`
-<br>Command: `!market sub sell m249`
-<br>Command: `!market sub all Scrap`
-<br>Command: `!market unsub sell m249`
-<br>Command: `!market list`
-
-Subcommand | Description | Required
----------- | ----------- | --------
-`search` | Search for an item in Vending Machines (`!market search sell thompson`). | `False`
-`sub` | Subscribe to an item in Vending Machines (`!market sub all thompson`). | `False`
-`unsub` | Unsubscribe to an item in Vending Machines (`!market unsub sell thompson`). | `False`
-`list` | Display the subscription list (`!market list`). | `False`
-
-![In-Game Command market Image](images/ingame_commands/market_ingame.png)
+Use `!market search sell Thompson`, `!market search buy scrap`, or `!market search all metal.fragments`. Team chat shows up to three matching orders. See [the market command](#market) for data availability and the paired Storage Monitor option.
 
 
 ## **monument**
