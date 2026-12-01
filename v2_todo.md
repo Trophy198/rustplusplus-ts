@@ -112,7 +112,7 @@
 - [x] information channel — **Rust+ 제한** 제거된 마커에 의존하는 이벤트 표시
 - [x] inGame chat handler
 - [x] team chat handler
-- [x] team handler
+- [x] team handler — 요청 계정의 `teamChanged`로 팀원·리더와 Discord 팀 카드 즉시 갱신. 재연결 첫 명단은 조용히 복구하고 중복 방송·이전 폴링 응답으로 같은 알림이 반복되는 것을 방지
 - [x] time handler
 - [ ] vending machine handler — **Rust+ 제한** 자판기 마커 수신
 

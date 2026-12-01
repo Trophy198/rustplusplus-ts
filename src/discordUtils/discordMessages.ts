@@ -499,24 +499,18 @@ export async function sendInformationChannelServerEventMessage(dm: DiscordManage
     }
 }
 
-export async function sendInformationChannelTeamMessage(dm: DiscordManager, rpInstance: RustPlusInstance) {
+export function sendInformationChannelTeamMessage(dm: DiscordManager, rpInstance: RustPlusInstance) {
+    const { guildId, serverId, sessionId } = rpInstance;
+    const guild = gim.getGuildInstance(guildId);
+    if (guild?.serverToView !== serverId || !guild.guildChannelIds.information) return;
+    return queueCardUpdate(JSON.stringify(['team', guildId]), async () => {
+        if (rpInstance.sessionId !== sessionId || guild.serverToView !== serverId || !rpInstance.rpTeamInfo) return;
+        await updateInformationTeamCard(dm, rpInstance, guild);
+    });
+}
+
+async function updateInformationTeamCard(dm: DiscordManager, rpInstance: RustPlusInstance, gInstance: GuildInstance) {
     const guildId = rpInstance.guildId;
-    const serverId = rpInstance.serverId;
-
-    const fn = `[sendInformationChannelTeamMessage]`;
-    const logParam = {
-        guildId: guildId,
-        serverId: serverId
-    };
-
-    const gInstance = gim.getGuildInstance(guildId) as GuildInstance;
-
-    const serverInfo = gInstance.serverInfoMap[serverId];
-    if (!serverInfo) {
-        log.warn(`${fn} Could not find ServerInfo.`, logParam);
-        return;
-    }
-
     const content = {
         embeds: [
             discordEmbeds.getInformationChannelTeamEmbed(rpInstance)],

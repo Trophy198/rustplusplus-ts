@@ -56,8 +56,8 @@ async function appMessageResponse(rpInstance: RustPlusInstance, appResponse: rp.
 }
 
 async function appMessageBroadcast(rpInstance: RustPlusInstance, appBroadcast: rp.AppBroadcast) {
-    if (Object.hasOwn(appBroadcast, 'teamChanged')) {
-        appMessageBroadcastTeamChanged(rpInstance, appBroadcast.teamChanged as rp.AppTeamChanged);
+    if (appBroadcast.teamChanged) {
+        await rpInstance.teamChanged(appBroadcast.teamChanged);
     }
     else if (Object.hasOwn(appBroadcast, 'teamMessage')) {
         appMessageBroadcastNewTeamMessage(rpInstance, appBroadcast.teamMessage as rp.AppNewTeamMessage);
@@ -77,11 +77,6 @@ async function appMessageBroadcast(rpInstance: RustPlusInstance, appBroadcast: r
     }
 }
 
-
-/* eslint-disable-next-line @typescript-eslint/no-unused-vars */
-async function appMessageBroadcastTeamChanged(rpInstance: RustPlusInstance, appTeamChanged: rp.AppTeamChanged) {
-    // TODO! Update team structure
-}
 
 async function appMessageBroadcastNewTeamMessage(rpInstance: RustPlusInstance,
     appNewTeamMessage: rp.AppNewTeamMessage) {

@@ -37,7 +37,8 @@ import {
 import { sendServerMessage } from '../discordUtils/discordMessages';
 import { StorageMonitors } from '../handlers/storageMonitorHandler';
 import { deliverSmartAlarm } from '../handlers/smartAlarmHandler';
-import * as rpTeamInfoHandler from '../handlers/rustPlusTeamInfoHandler';
+import { teamActivity, deliverTeamActivity } from '../handlers/rustPlusTeamInfoHandler';
+import { clearRoster, observeRoster } from '../handlers/rustRoster';
 import * as rpInfoHandler from '../handlers/rustPlusInfoHandler';
 import * as rpTimeHandler from '../handlers/rustPlusTimeHandler';
 import { RustPlusInfo } from '../structures/rustPlusInfo';
@@ -127,12 +128,7 @@ export class RustPlusManager {
     }
 }
 
-// TODO! Each rustplus instance have one main rpInstance and a main playerid/token
-// - variable "available playerId/tokens to use for requests"
-// - Save who made the last request
-// - If teamChanged and player that made last request is not in same team and main playerid/token, then
-//   the main playerid/token should regain last request status and update "available playerid/tokens"
-// -
+// TODO: Share request load across eligible paired accounts on direct connections.
 export class RustPlusInstance {
     private lg: winston.Logger;
     public guildId: types.GuildId;
@@ -143,6 +139,9 @@ export class RustPlusInstance {
     private generation = 0;
     public get sessionId() { return this.generation; }
     private pollVersion = 0;
+    private teamBroadcastRevision = 0;
+    public teamRequester?: { steamId: string; token: number };
+    private teamNotifications = Promise.resolve();
     private switchStates = new Map<types.EntityId, { value: boolean }>();
     private switchRequests = new Map<types.EntityId, Promise<boolean>>();
     private groupRequests = new Map<string, Promise<{ confirmed: number; total: number }>>();
@@ -333,7 +332,9 @@ export class RustPlusInstance {
             const { name, execute } = await import(filePath);
             if (session !== this.sessionId) return;
 
-            this.rustPlus.on(name, (...args: unknown[]) => execute(this, ...args));
+            this.rustPlus.on(name, (...args: unknown[]) => {
+                if (session === this.sessionId) return execute(this, ...args);
+            });
         }
     }
 
@@ -350,7 +351,6 @@ export class RustPlusInstance {
         this.rpInfo = null;
         this.rpTime = null;
         this.rpMap = null;
-        this.rpTeamInfo = null;
         this.rpMapMarkers?.stopTimers();
         this.rpMapMarkers = null;
 
@@ -405,6 +405,10 @@ export class RustPlusInstance {
 
     public stopServerPollingHandler() {
         ++this.pollVersion;
+        this.rpTeamInfo = null;
+        this.teamRequester = undefined;
+        this.teamNotifications = Promise.resolve();
+        clearRoster(this);
         this.storageMonitors.clear();
         clearInterval(this.serverPollingHandlerIntervalId);
         this.serverPollingHandlerIntervalId = undefined;
@@ -438,6 +442,7 @@ export class RustPlusInstance {
         if (!info || version !== this.pollVersion) return;
         const time = await this.pollResponse('time', this.rustPlus.getTimeAsync(steamId, playerToken), version);
         if (!time || version !== this.pollVersion) return;
+        const teamRevision = this.teamBroadcastRevision;
         const teamInfo = await this.pollResponse('teamInfo',
             this.rustPlus.getTeamInfoAsync(steamId, playerToken), version);
         if (!teamInfo || version !== this.pollVersion) return;
@@ -452,12 +457,9 @@ export class RustPlusInstance {
         this.rpInfo ??= new RustPlusInfo(this, info);
         this.rpTime ??= new RustPlusTime(this, time);
         this.rpMapMarkers ??= new RustPlusMapMarkers(this, mapMarkers);
-        if (!this.rpTeamInfo) {
-            this.rpTeamInfo = new RustPlusTeamInfo(this, teamInfo, teamObservedAt);
-        } else {
-            await rpTeamInfoHandler.handler(this, teamInfo, () => version === this.pollVersion);
+        if (teamRevision === this.teamBroadcastRevision) {
+            await this.applyTeamInfo(teamInfo, steamId, playerToken, teamObservedAt);
             if (version !== this.pollVersion) return;
-            this.rpTeamInfo.updateTeamInfo(teamInfo, teamObservedAt);
         }
 
         // TODO! timeHandler
@@ -472,6 +474,48 @@ export class RustPlusInstance {
 
         // TODO! informationChannelHandler
         await informationChannelHandler.handler(this, () => version === this.pollVersion);
+    }
+
+    private currentTeamRequester(steamId: string, token: number) {
+        const guild = gim.getGuildInstance(this.guildId);
+        const server = guild?.serverInfoMap[this.serverId];
+        const pair = guild?.pairingDataMap[this.serverId]?.[steamId];
+        return this.connectionStatus === ConnectionStatus.Connected && server?.active === true &&
+            server.requesterSteamId === steamId && (!this.relaySteamId || this.relaySteamId === steamId) &&
+            pair?.valid === true && pair.playerToken === token;
+    }
+
+    public teamChanged({ playerId, teamInfo }: rp.AppTeamChanged) {
+        const guild = gim.getGuildInstance(this.guildId);
+        const pair = guild?.pairingDataMap[this.serverId]?.[playerId];
+        // Team notes are personal. On direct connections another paired player's frames can share the socket.
+        if (!teamInfo || !pair || !this.currentTeamRequester(playerId, pair.playerToken)) return;
+        ++this.teamBroadcastRevision;
+        return this.applyTeamInfo(teamInfo, playerId, pair.playerToken, Math.floor(Date.now() / 1000), true);
+    }
+
+    private applyTeamInfo(team: rp.AppTeamInfo, steamId: string, token: number, observedAt: number,
+        broadcast = false) {
+        if (!this.currentTeamRequester(steamId, token)) return;
+        const version = this.pollVersion;
+        const previous = this.teamRequester?.steamId === steamId && this.teamRequester.token === token ?
+            this.rpTeamInfo : null;
+        const events = previous ? teamActivity(this, previous, team) : [];
+        const refreshCard = broadcast && (!previous || events.length > 0 || previous.isLeaderSteamIdChanged(team));
+        if (previous) previous.updateTeamInfo(team, observedAt);
+        else this.rpTeamInfo = new RustPlusTeamInfo(this, team, observedAt);
+        this.teamRequester = { steamId, token };
+        observeRoster(this, steamId, token, team, observedAt);
+        if (events.length) {
+            const current = () => version === this.pollVersion && this.currentTeamRequester(steamId, token);
+            this.teamNotifications = this.teamNotifications.then(() => deliverTeamActivity(this, events, current))
+                .catch(error => { this.lg.warn(`Team activity failed: ${error}`); });
+        }
+        if (refreshCard) {
+            return Promise.all([this.teamNotifications, discordMessages.sendInformationChannelTeamMessage(dm, this)])
+                .catch(error => { this.lg.warn(`Team card update failed: ${error}`); });
+        }
+        return this.teamNotifications;
     }
 
     public inGameTeamChatQueueMessage(message: string | string[]) {
@@ -733,7 +777,6 @@ export class RustPlusInstance {
     }
 
     private async setupServerPolling(version: number) {
-        this.rpTeamInfo = null;
         const gInstance = gim.getGuildInstance(this.guildId) as GuildInstance;
         const server = gInstance.serverInfoMap[this.serverId];
         const requesterSteamId = server.requesterSteamId;

@@ -55,12 +55,6 @@ export class RustPlusTeamInfo {
     public updateTeamInfo(appTeamInfo: rp.AppTeamInfo, observedAt = Math.floor(Date.now() / 1000)) {
         const gInstance = gim.getGuildInstance(this.rpInstance.guildId) as GuildInstance;
 
-        if (this.isLeaderSteamIdChanged(appTeamInfo)) {
-            // TODO! Perhaps if leader is changed, only update all members but dont notify about new members 
-            // or left members, since they are the same, just leader changed?
-            // TODO! Notify about leader changed
-        }
-
         let hasChanges = false;
         for (const member of this.getNewMembers(appTeamInfo)) {
             this.addMember(member);
