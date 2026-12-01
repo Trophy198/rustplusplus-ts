@@ -13,7 +13,9 @@ function client(t, language) {
         const ok = await slash.execute(dm, {
             guildId, allowed, options: { getString: key => options[key] ?? null },
             deferReply: async ({ flags }) => assert.equal(flags, MessageFlags.Ephemeral),
-            editReply: async payload => { reply = typeof payload === 'string' || full ? payload : payload.embeds[0].toJSON(); }
+            editReply: async payload => {
+                reply = typeof payload === 'string' || full ? payload : payload.embeds[0].toJSON();
+            }
         });
         assert.equal(ok, allowed);
         return reply;
@@ -66,7 +68,7 @@ test('/item distinguishes world objects from inventory variants and missing stat
     assert.doesNotMatch(refused, /Stone Wall/);
 });
 
-test('/item durability reads one target, shows every matching row and distinguishes condition from structure damage', async t => {
+test('/item durability reads one target, lists all rows and distinguishes item condition', async t => {
     const ask = client(t, 'en');
     const files = t.mock.method(require('node:fs/promises'), 'readFile');
     await ask({ name: 'Stone Wall' });

@@ -30,7 +30,8 @@ test('/stack looks up inventory items offline and distinguishes missing stack da
     assert.equal(await askDiscord(guildId, { name: 'WOOD', id: '1414245522' }), wood);
     assert.equal(await askDiscord(guildId, { name: 'metal.fragments' }), 'Metal Fragments · Maximum per slot: 1000');
     assert.equal(await askDiscord(guildId, { name: 'Wod Storage Box' }), 'Wood Storage Box · Maximum per slot: 1');
-    assert.match(await askDiscord(guildId, { name: 'component.box.wood.large' }), /Wood Storage Box · Maximum per slot: 1$/);
+    const component = await askDiscord(guildId, { name: 'component.box.wood.large' });
+    assert.match(component, /Wood Storage Box · Maximum per slot: 1$/);
     assert.match(await askDiscord(guildId, { name: 'Apple Pie' }), /Apple Pie · Maximum per slot: 3$/);
     assert.match(await askDiscord(guildId, { name: 'zzzz99999' }), /No item found with the name/);
     assert.match(await askDiscord(guildId, { id: 'wood' }), /No item found with the ID/);
@@ -38,7 +39,7 @@ test('/stack looks up inventory items offline and distinguishes missing stack da
     assert.doesNotMatch(await askDiscord(guildId, { name: 'Rope' }, false), /50 ft/);
 });
 
-test('/stack uses the game quantity and preserves legacy units for every bundled ID, including unnamed items', async t => {
+test('/stack uses game quantities and preserves legacy units for every bundled ID', async t => {
     const guildId = 'stack-catalog';
     guilds.set(guildId, { generalSettings: { language: 'en' } });
     t.after(() => guilds.delete(guildId));

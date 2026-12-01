@@ -22,7 +22,8 @@ function setup(t) {
 
 test('import validates official metadata, retains retired IDs and is byte stable on repeat', t => {
     const { bundle, output, item, old } = setup(t);
-    fs.writeFileSync(path.join(bundle, 'new.json'), JSON.stringify({ ...item(-20), condition: { enabled: true, max: 250 } }));
+    const next = { ...item(-20), condition: { enabled: true, max: 250 } };
+    fs.writeFileSync(path.join(bundle, 'new.json'), JSON.stringify(next));
     assert.deepEqual(importItems(bundle, output, true), { scanned: 10, added: 1, updated: 9, retained: 1 });
     assert.deepEqual(JSON.parse(fs.readFileSync(output)), old);
     importItems(bundle, output);

@@ -23,7 +23,7 @@ export default defineConfig([
   },
   tseslint.configs.recommended,
   {
-    files: ["tests/**/*.cjs", "scripts/*.cjs"],
+    files: ["tests/**/*.cjs", "scripts/*.cjs", "scripts/process_items.js"],
     languageOptions: { sourceType: "commonjs", globals: globals.node },
     rules: { "@typescript-eslint/no-require-imports": "off" }
   },
