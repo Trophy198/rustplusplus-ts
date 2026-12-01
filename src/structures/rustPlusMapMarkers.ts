@@ -410,6 +410,10 @@ export class RustPlusMapMarkers {
 
             const prevClosestMonument = this.rpInstance.rpMap.getClosestMonument({ x: ch47.x, y: ch47.y });
             const closestMonument = this.rpInstance.rpMap.getClosestMonument({ x: marker.x, y: marker.y });
+            if (!prevClosestMonument || !closestMonument) {
+                Object.assign(ch47, marker);
+                continue;
+            }
             const prevDistance = map.getDistance(ch47.x, ch47.y, prevClosestMonument.x, prevClosestMonument.y);
             const distance = map.getDistance(marker.x, marker.y, closestMonument.x, closestMonument.y);
 

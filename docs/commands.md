@@ -358,6 +358,7 @@ In-Game Command | Description
 [**leader**](commands.md#leader-1) | Give/Take the Team Leadership.
 [**marker**](commands.md#marker) | Set custom markers anywhere on the map.
 [**market**](commands.md#market-ingame) | Search for items in vending machines or subscribe/unsubscribe to items.
+[**monument**](commands.md#monument) | Find the closest named monument to your current position.
 [**mute**](commands.md#mute) | Mute the bot from the In-Game Team Chat.
 [**note/notes**](commands.md#notenotes) | Create notes about meaningful things.
 [**offline**](commands.md#offline) | Get the currently offline players in your team.
@@ -534,6 +535,11 @@ Subcommand | Description | Required
 
 ![In-Game Command market Image](images/ingame_commands/market_ingame.png)
 
+
+## **monument**
+
+In Rust team chat, use `!monument` (Korean alias `!기념물`) to find the nearest named monument.
+The distance is the straight-line distance on the map from your reported position to its marker, rounded to the nearest metre. The grid is shown when the marker is inside the map grid. Underground tunnel and dungeon system markers are skipped.
 
 ## **mute**
 

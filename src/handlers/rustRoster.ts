@@ -25,9 +25,12 @@ export async function rustRoster(instance: RustPlusInstance | null, includePopul
     let snapshot = snapshots.get(instance);
     if (!snapshot || snapshot.session !== sessionId || snapshot.requester !== requester ||
         snapshot.token !== pair.playerToken || snapshot.expires <= now) {
-        const team = instance.rustPlus.getTeamInfoAsync(requester, pair.playerToken, false, 5000)
+        // Reconnection can spend the player's request budget on the map and device subscriptions first.
+        const team = instance.rustPlus.getTeamInfoAsync(requester, pair.playerToken, true, 5000)
             .then(r => isValidAppResponse(r) && !r.error ? r.teamInfo : undefined, () => undefined);
-        snapshot = { session: sessionId, requester, token: pair.playerToken, expires: now + 10000, team };
+        const pending = { session: sessionId, requester, token: pair.playerToken, expires: Infinity, team };
+        void team.then(() => { pending.expires = Date.now() + 10000; });
+        snapshot = pending;
         snapshots.set(instance, snapshot);
     }
     if (includePopulation) {

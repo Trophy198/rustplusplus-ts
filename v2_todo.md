@@ -70,7 +70,7 @@
 - [x] wipe
 
 ## Other not prioritised new commands
-- [ ] monument (which monument is the closest and distance to it).
+- [x] monument — 게임 내 `!monument` 또는 `!기념물`로 발신자에게 가장 가까운 기념물 이름과 마커까지의 직선거리(m)를 조회. 격자 안이면 위치도 표시
 
 ## Setup functions
 - [x] Smart switches

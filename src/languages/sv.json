@@ -1,4 +1,9 @@
 {
+    "nearestMonument": "Närmaste monument: {monument} · {distance} m",
+    "monumentUsage": "Använd {command} utan argument.",
+    "monumentMapUnavailable": "Serverkartan är inte tillgänglig än.",
+    "monumentPositionUnavailable": "Rust+ saknar din aktuella position i laget.",
+    "monumentMapEmpty": "Kartan har inga namngivna monument.",
     "ttsUsage": "Använd {prefix}tts '<meddelande>'.",
     "ttsTooLong": "Avsändarens namn och meddelandet får tillsammans vara högst 2 000 tecken.",
     "ttsSendFailed": "Kunde inte skicka TTS. Kontrollera lagets textkanal och botens behörighet att skicka TTS-meddelanden.",

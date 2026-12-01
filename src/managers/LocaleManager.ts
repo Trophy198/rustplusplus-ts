@@ -22,6 +22,8 @@ import * as discordjs from 'discord.js';
 import * as formatjs from '@formatjs/intl';
 import * as fs from 'fs';
 import * as path from 'path';
+import { monuments } from '../staticFiles/monuments.json';
+import type { AppMap_Monument } from 'rustplus-ts';
 
 export type Locales = Partial<Record<Languages, LocaleData>>;
 
@@ -123,6 +125,15 @@ export class LocaleManager {
     public getPrefixCommandName(locale: Languages, command: string): string {
         const key = `prefixCommand-${command}`;
         return this.locales[locale]?.[key] ?? this.locales[this.defaultLanguage]?.[key] ?? command;
+    }
+
+    public getMonumentName(locale: Languages, { token, isCustomName }: AppMap_Monument): string {
+        if (isCustomName || !Object.hasOwn(monuments, token)) return token;
+        const key = `monumentName-${token}`;
+        const entry = monuments[token as keyof typeof monuments];
+        const labels = this.locales[locale];
+        return labels?.[key] ?? ('languageKey' in entry ? labels?.[entry.languageKey] : undefined) ??
+            this.locales[Languages.ENGLISH]?.[key] ?? token;
     }
 
     public getIntl(locale: Languages | null, phraseKey: string, parameters: Record<string, string> = {}): string {

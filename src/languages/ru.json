@@ -1,4 +1,9 @@
 {
+    "nearestMonument": "Ближайший монумент: {monument} · {distance} м",
+    "monumentUsage": "Введите {command} без аргументов.",
+    "monumentMapUnavailable": "Карта сервера ещё недоступна.",
+    "monumentPositionUnavailable": "В Rust+ нет вашей текущей позиции в этой команде.",
+    "monumentMapEmpty": "На этой карте нет именованных монументов.",
     "ttsUsage": "Используйте {prefix}tts '<сообщение>'.",
     "ttsTooLong": "Имя отправителя и сообщение вместе не должны превышать 2000 символов.",
     "ttsSendFailed": "Не удалось отправить TTS. Проверьте канал команды и право бота отправлять TTS-сообщения.",

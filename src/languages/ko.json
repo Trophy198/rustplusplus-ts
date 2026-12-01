@@ -1,4 +1,12 @@
 {
+    "nearestMonument": "가장 가까운 기념물은 {monument} · {distance}m",
+    "monumentUsage": "{command}만 입력해 주세요.",
+    "monumentMapUnavailable": "아직 서버 지도를 받지 못했습니다.",
+    "monumentPositionUnavailable": "Rust+ 팀 정보에서 내 현재 위치를 확인할 수 없습니다.",
+    "monumentMapEmpty": "이 지도에서 찾을 수 있는 기념물이 없습니다.",
+    "prefixCommand-monument": "기념물",
+    "monumentName-jungle_ziggurat": "정글 지구라트",
+    "monumentName-radtown": "방사능 마을",
     "ttsUsage": "{prefix}tts '<메시지>'로 입력해 주세요.",
     "ttsTooLong": "보낸 사람 이름과 본문을 합쳐 2,000자 이내로 줄여 주세요.",
     "ttsSendFailed": "TTS 전송에 실패했습니다. 팀 채팅 채널 설정과 봇의 TTS 메시지 전송 권한을 확인해 주세요.",

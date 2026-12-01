@@ -1,4 +1,9 @@
 {
+    "nearestMonument": "Nächstes Monument: {monument} · {distance} m",
+    "monumentUsage": "Verwende {command} ohne Argumente.",
+    "monumentMapUnavailable": "Die Serverkarte ist noch nicht verfügbar.",
+    "monumentPositionUnavailable": "Rust+ hat keine aktuelle Position für dich in diesem Team.",
+    "monumentMapEmpty": "Diese Karte enthält keine benannten Monumente.",
     "ttsUsage": "Verwende {prefix}tts '<Nachricht>'.",
     "ttsTooLong": "Name und Nachricht dürfen zusammen höchstens 2.000 Zeichen lang sein.",
     "ttsSendFailed": "TTS konnte nicht gesendet werden. Prüfe den Teamchat-Kanal und die TTS-Sendeberechtigung des Bots.",

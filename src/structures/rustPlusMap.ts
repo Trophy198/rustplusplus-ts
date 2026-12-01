@@ -213,11 +213,6 @@ export class RustPlusMap {
         const language = gInstance.generalSettings.language;
         const monuments = this.appMap.monuments;
 
-        const monumentsInfo = map.getMonumentsInfo().monuments;
-        const monumentsWithoutText = [
-            'DungeonBase', 'train_tunnel_display_name', 'train_tunnel_link_display_name'
-        ];
-
         ctx.fillStyle = '#000000';
         ctx.font = '16px "Permanent Marker"';
         ctx.textAlign = 'center';
@@ -232,7 +227,7 @@ export class RustPlusMap {
         for (const monument of monuments) {
             const point = this.getMapPoint(monument.x, monument.y, mapSize)
 
-            if (monumentsWithoutText.includes(monument.token)) {
+            if (!monument.isCustomName && this.invalidClosestMonuments.includes(monument.token)) {
                 if (monument.token === 'train_tunnel_display_name') {
                     ctx.drawImage(trainTunnel, point.x, point.y, sizeOfMonumentIcons, sizeOfMonumentIcons);
                 }
@@ -241,9 +236,7 @@ export class RustPlusMap {
                 }
             }
             else {
-                const name = Object.keys(monumentsInfo).includes(monument.token) ?
-                    lm.getIntl(language, `monumentName-${monument.token}`) : monument.token;
-                ctx.fillText(name, point.x, point.y);
+                ctx.fillText(lm.getMonumentName(language, monument), point.x, point.y);
             }
         }
     }
@@ -316,13 +309,21 @@ export class RustPlusMap {
         return monument ? { x: monument.x, y: monument.y } : null;
     }
 
-    public getClosestMonument(point: map.Point): rp.AppMap_Monument {
-        const validMonuments = this.appMap.monuments.filter(e => !this.invalidClosestMonuments.includes(e.token));
-        return validMonuments.reduce((closest, monument) => {
-            const currentDistance = map.getDistance(point.x, point.y, monument.x, monument.y);
-            const closestDistance = map.getDistance(point.x, point.y, closest.x, closest.y);
-            return currentDistance < closestDistance ? monument : closest;
-        });
+    public getClosestMonument(point: map.Point): rp.AppMap_Monument | null {
+        let closest: rp.AppMap_Monument | null = null;
+        let shortest = Infinity;
+        for (const monument of this.appMap.monuments) {
+            if (!monument.token.trim() ||
+                (!monument.isCustomName && this.invalidClosestMonuments.includes(monument.token))) {
+                continue;
+            }
+            const distance = map.getDistance(point.x, point.y, monument.x, monument.y);
+            if (distance < shortest) {
+                shortest = distance;
+                closest = monument;
+            }
+        }
+        return closest;
     }
 
     public getNumberOfHarbors(): number {

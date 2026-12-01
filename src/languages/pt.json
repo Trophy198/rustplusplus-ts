@@ -1,4 +1,9 @@
 {
+    "nearestMonument": "Monumento mais próximo: {monument} · {distance} m",
+    "monumentUsage": "Use {command} sem argumentos.",
+    "monumentMapUnavailable": "O mapa do servidor ainda não está disponível.",
+    "monumentPositionUnavailable": "O Rust+ não tem sua posição atual nesta equipe.",
+    "monumentMapEmpty": "Este mapa não tem monumentos com nome.",
     "ttsUsage": "Use {prefix}tts '<mensagem>'.",
     "ttsTooLong": "O nome e a mensagem podem ter até 2000 caracteres no total.",
     "ttsSendFailed": "Falha ao enviar TTS. Confira o canal da equipe e a permissão do bot para enviar mensagens TTS.",

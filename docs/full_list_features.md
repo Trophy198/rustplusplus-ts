@@ -39,6 +39,7 @@
 - **leader** - Transfer leadership.
 - **marker/markers** - Set markers to navigate to.
 - **market** - Search for or subscribe to items in vending machines.
+- **monument** - Find the nearest monument and its distance from the team chat sender.
 - **mute** - Mute rustplusplus In-Game.
 - **note/notes** - Add notes.
 - **offline** - Display offline teammates.

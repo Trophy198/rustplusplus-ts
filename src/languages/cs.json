@@ -1,4 +1,9 @@
 {
+    "nearestMonument": "Nejbližší památka: {monument} · {distance} m",
+    "monumentUsage": "Použijte {command} bez argumentů.",
+    "monumentMapUnavailable": "Mapa serveru zatím není dostupná.",
+    "monumentPositionUnavailable": "Rust+ nemá v tomto týmu vaši aktuální polohu.",
+    "monumentMapEmpty": "Na mapě nejsou žádné pojmenované památky.",
     "ttsUsage": "Použijte {prefix}tts '<zpráva>'.",
     "ttsTooLong": "Jméno odesílatele a text zprávy mohou mít dohromady nejvýše 2 000 znaků.",
     "ttsSendFailed": "TTS se nepodařilo odeslat. Zkontrolujte kanál týmového chatu a oprávnění bota odesílat zprávy TTS.",

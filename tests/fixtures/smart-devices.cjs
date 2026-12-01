@@ -102,7 +102,8 @@ async function setup(t, relay = false, type = rp.AppEntityType.Switch) {
                 if (relay) assert.equal(request.playerId, relayAccount);
                 sim.teamReplies.push({ from: request.playerId, text: request.sendTeamMessage.message });
                 body = { success: {} };
-            } else if (request.getInfo) body = { info: {} };
+            } else if (request.getInfo) body = { info: sim.info ?? {} };
+            else if (request.getMap && sim.map) body = { map: sim.map };
             else if (request.getEntityInfo || request.setEntityValue) {
                 const { entityId, playerId } = request;
                 requests.push(request);

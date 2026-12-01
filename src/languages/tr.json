@@ -1,4 +1,9 @@
 {
+    "nearestMonument": "En yakın anıt: {monument} · {distance} m",
+    "monumentUsage": "{command} komutunu tek başına kullanın.",
+    "monumentMapUnavailable": "Sunucu haritası henüz hazır değil.",
+    "monumentPositionUnavailable": "Rust+ bu takımdaki güncel konumunuzu bildirmedi.",
+    "monumentMapEmpty": "Bu haritada adlandırılmış anıt yok.",
     "ttsUsage": "{prefix}tts '<mesaj>' kullanın.",
     "ttsTooLong": "Gönderenin adı ve mesaj toplamda 2000 karakteri geçemez.",
     "ttsSendFailed": "TTS gönderilemedi. Takım sohbet kanalını ve botun TTS mesajı gönderme iznini kontrol edin.",
