@@ -1,4 +1,7 @@
 {
+    "prefixCommand-tr": "번역",
+    "prefixCommand-trf": "지정번역",
+    "translationUnavailable": "번역 서비스에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.",
     "prefixCommand-upkeep": "유지시간",
     "upkeepTargetName": "아이템 이름, 단축 이름 또는 건축 부재 이름",
     "upkeepTimeLeft": "{time} 남음",
@@ -234,7 +237,7 @@
     "commandSyntaxDespawn": "despawn",
     "commandSyntaxEvents": "events",
     "commandSyntaxHeli": "heli",
-    "commandSyntaxLanguage": "language",
+    "commandSyntaxLanguage": "언어",
     "commandSyntaxLarge": "large",
     "commandSyntaxLeader": "leader",
     "commandSyntaxList": "list",

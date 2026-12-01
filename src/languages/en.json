@@ -1,4 +1,9 @@
 {
+    "commandSyntaxLanguage": "language",
+    "languageCode": "Language code: {code}",
+    "couldNotFindLanguage": "Unknown language: {language}.",
+    "languageLangNotSupported": "Unsupported language: {language}.",
+    "translationUnavailable": "Translation is temporarily unavailable. Try again later.",
     "prefixCommand-upkeep": "upkeep",
     "commandsUpkeepDesc": "Look up upkeep materials for an item or building block",
     "upkeepTargetName": "Item name, short name or building block",

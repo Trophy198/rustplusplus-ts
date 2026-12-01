@@ -23,6 +23,7 @@ import * as rp from 'rustplus-ts';
 import * as fs from 'fs';
 import * as path from 'path';
 import { moduleExtension, prefixCommandNames } from '../utils/runtimePaths';
+import { splitTeamMessage } from '../utils/teamChat';
 import * as winston from 'winston';
 
 import {
@@ -484,14 +485,12 @@ export class RustPlusInstance {
 
         const messages = Array.isArray(message) ? message : [message];
         for (const msg of messages) {
-            const strings = msg.match(new RegExp(`.{1,${messageMaxLength}}(\\s|$)`, 'g')) as string[];
-
-            for (const str of strings) {
+            for (const str of splitTeamMessage(msg, messageMaxLength)) {
                 this.inGameTeamChatQueue.push(`${trademarkString}${str}`);
             }
         }
 
-        if (this.inGameTeamChatTimeoutId === undefined) {
+        if (this.inGameTeamChatQueue.length && this.inGameTeamChatTimeoutId === undefined) {
             this.inGameTeamChatTimeoutId = setTimeout(this.inGameTeamChatMessageQueueHandler.bind(this),
                 inGameChatMessageDelayMs);
         }

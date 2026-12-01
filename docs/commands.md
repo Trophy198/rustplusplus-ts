@@ -675,6 +675,9 @@ Subcommand | Description | Required
 `language` | Get the language code (`!tr language <language>`). | `False`
 `<language-code>` | Translate the text to this language (`!tr <language> <text>`). | `False`
 
+For example, `!tr language Western Frisian` gives `fy`. Language names are looked up locally in English.
+`!tr ko On my way` sends the text to Google Translate. In a Korean guild, you can also use `!번역` and `!번역 언어 Korean`.
+
 ![In-Game Command get language code Image](images/ingame_commands/language_code_ingame.png)
 ![In-Game Command translateTo Image](images/ingame_commands/translateTo_ingame.png)
 
@@ -683,6 +686,8 @@ Subcommand | Description | Required
 
 > **Translate a text from a language to another language.**
 <br>Command: `!trf <language-code-from> <language-code-to> <Text>`
+
+For example, `!trf ko en 기지로 복귀 중` translates Korean to English. The Korean alias is `!지정번역`.
 
 ![In-Game Command translateFrom Image](images/ingame_commands/translateFrom_ingame.png)
 

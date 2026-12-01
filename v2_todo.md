@@ -1,31 +1,31 @@
 # rustplusplus v2 TODO
 
-체크박스는 `alle_playground` 원본의 진행 표시입니다. **Rust+ 제한**은 Facepunch가 데이터 제공이나 접근을 중단한 범위입니다. [마커 변경](https://rust.facepunch.com/news/power-trip) · [CCTV 및 상자·폭발 마커 변경](https://rust.facepunch.com/news/r-u-s-t)
+항목 순서는 `alle_playground`를 따릅니다. 체크한 항목은 `main`에 구현된 기능입니다. 부분 이식은 남은 범위를 함께 적었습니다. **Rust+ 제한** 표시는 체크 여부와 별개로, 현재 공식 서버에서 받을 수 없는 데이터나 사용할 수 없는 동작을 뜻합니다. [마커 변경](https://rust.facepunch.com/news/power-trip) · [CCTV 및 상자·폭발 마커 변경](https://rust.facepunch.com/news/r-u-s-t)
 
 ## Slash commands
 - [x] smartalarm
 - [x] alias
 - [x] blacklist
 - [x] cctvcodes
-- [ ] craft — **main 구현** `/craft`에서 아이템 이름·단축 이름 또는 ID와 제작 횟수로 재료와 시간을 조회
+- [x] craft — **main 구현** `/craft`에서 아이템 이름·단축 이름 또는 ID와 제작 횟수로 재료와 시간을 조회
 - [x] credentials
-- [ ] decay — **main 구현** `/decay`로 아이템·건축 부재·탈것의 HP별 예상 부식 시간 조회
-- [ ] despawn — **main 구현** `/despawn`에서 이름·단축 이름 또는 아이템 ID로 바닥에 떨어진 아이템의 기본 소멸 시간 조회
+- [x] decay — **main 구현** `/decay`로 아이템·건축 부재·탈것의 HP별 예상 부식 시간 조회
+- [x] despawn — **main 구현** `/despawn`에서 이름·단축 이름 또는 아이템 ID로 바닥에 떨어진 아이템의 기본 소멸 시간 조회
 - [x] help
-- [ ] item — **main 구현** `/item`에서 이름·단축 이름·ID로 아이템 정보를, 건축 부재·탈것 이름으로 부식과 유지 비용 등 등록된 수치를 조회
-- [ ] leader — **main 구현** `/leader member`로 팀원에게 위임. 현재 리더의 서버 페어링 사용
+- [x] item — **main 구현** `/item`에서 이름·단축 이름·ID로 아이템 정보를, 건축 부재·탈것 이름으로 부식과 유지 비용 등 등록된 수치를 조회
+- [x] leader — **main 구현** `/leader member`로 팀원에게 위임. 현재 리더의 서버 페어링 사용
 - [x] map
 - [ ] market — **Rust+ 제한** 자판기 상품·가격 조회
-- [ ] players — **main 구현** `/players name`은 Rust+ 팀원의 접속 상태와 서버 전체 인원수를 표시합니다. `/players link`로 서버 ID를 연결하고 `.env`에 `RPP_BATTLEMETRICS_TOKEN`을 설정하면 공개 온라인 명단을 이름 또는 `/players playerid`로 검색할 수 있습니다. BattleMetrics API 이용 권한이 필요하며 서버 전체의 오프라인·이름 변경 이력은 제공하지 않습니다.
-- [ ] recycle — **main 구현** `/recycle`로 재활용기 종류별 1개 산출물·확률과 지정 수량의 최종 재료 기대값 조회
-- [ ] research — **main 구현** `/research`로 연구대 비용, 필요한 작업대 등급과 테크 트리의 개별·누적 해금 비용 조회
+- [x] players — **main 구현** `/players name`은 Rust+ 팀원의 접속 상태와 서버 전체 인원수를 표시합니다. `/players link`로 서버 ID를 연결하고 `.env`에 `RPP_BATTLEMETRICS_TOKEN`을 설정하면 공개 온라인 명단을 이름 또는 `/players playerid`로 검색할 수 있습니다. BattleMetrics API 이용 권한이 필요하며 서버 전체의 오프라인·이름 변경 이력은 제공하지 않습니다.
+- [x] recycle — **main 구현** `/recycle`로 재활용기 종류별 1개 산출물·확률과 지정 수량의 최종 재료 기대값 조회
+- [x] research — **main 구현** `/research`로 연구대 비용, 필요한 작업대 등급과 테크 트리의 개별·누적 해금 비용 조회
 - [x] reset
 - [x] role
-- [ ] stack — **main 구현** `/stack`으로 이름·단축 이름·아이템 ID에 해당하는 한 슬롯의 기본 중첩 한도 조회
+- [x] stack — **main 구현** `/stack`으로 이름·단축 이름·아이템 ID에 해당하는 한 슬롯의 기본 중첩 한도 조회
 - [x] storagemonitor
 - [x] smartswitch
-- [ ] upkeep — **main 구현** `/upkeep`으로 아이템 또는 건축 부재 하나의 유지 재료와 수량 범위 조회
-- [ ] uptime — **main 구현** `/uptime bot`은 Discord 준비 이후, `/uptime server`는 선택한 서버에 마지막으로 Rust+ 연결이 성립한 이후의 시간
+- [x] upkeep — **main 구현** `/upkeep`으로 아이템 또는 건축 부재 하나의 유지 재료와 수량 범위 조회
+- [x] uptime — **main 구현** `/uptime bot`은 Discord 준비 이후, `/uptime server`는 선택한 서버에 마지막으로 Rust+ 연결이 성립한 이후의 시간
 - [x] voice
 
 ## In-Game commands
@@ -34,63 +34,63 @@
 - [x] cargo — **Rust+ 제한** 화물선 위치와 입출항
 - [x] chinook — **Rust+ 제한** CH47 위치와 이벤트
 - [x] connection
-- [ ] craft — **main 구현** `!craft 아이템 [횟수]` 또는 `!제작`으로 저장소의 제작법 조회
+- [x] craft — **main 구현** `!craft 아이템 [횟수]` 또는 `!제작`으로 저장소의 제작법 조회
 - [x] death
-- [ ] decay — **main 구현** `!decay 대상 [HP]` 또는 `!부식`으로 등록된 환경별 부식 시간 조회
+- [x] decay — **main 구현** `!decay 대상 [HP]` 또는 `!부식`으로 등록된 환경별 부식 시간 조회
 - [x] deepsea — **Rust+ 제한** 자판기 마커로 추정하던 활성 시간
-- [ ] despawn — **main 구현** `!despawn 아이템` 또는 `!소멸 아이템`으로 동일한 소멸 시간 조회
+- [x] despawn — **main 구현** `!despawn 아이템` 또는 `!소멸 아이템`으로 동일한 소멸 시간 조회
 - [ ] events — **Rust+ 제한** 아래 RustPlus events의 마커 기반 이벤트
 - [x] heli — **Rust+ 제한** 순찰 헬기 위치와 격추
 - [x] large — **Rust+ 제한** 대형 오일리그 중무장 과학자 호출과 상자 타이머
-- [ ] leader — **main 구현** `!leader`로 자신에게, `!leader 이름` 또는 `!leader SteamID`로 팀원에게 위임
+- [x] leader — **main 구현** `!leader`로 자신에게, `!leader 이름` 또는 `!leader SteamID`로 팀원에게 위임
 - [x] marker
 - [ ] market — **Rust+ 제한** 자판기 상품·가격 조회
 - [x] mute
 - [x] note
 - [x] offline
 - [x] online
-- [ ] player — **main 구현** `!player 이름` 또는 `!players`로 온라인 이름을 검색합니다. BattleMetrics를 사용할 수 없으면 Rust+ 팀원 명단에서 검색합니다.
+- [x] player — **main 구현** `!player 이름` 또는 `!players`로 온라인 이름을 검색합니다. BattleMetrics를 사용할 수 없으면 Rust+ 팀원 명단에서 검색합니다.
 - [x] pop
 - [x] prox
-- [ ] recycle — **main 구현** `!recycle` 또는 `!재활용`으로 수량·재활용기 종류에 따른 최종 재료 기대값 조회
-- [ ] research — **main 구현** `!research` 또는 `!연구`로 이름·단축 이름·아이템 ID에 해당하는 연구 비용 조회
+- [x] recycle — **main 구현** `!recycle` 또는 `!재활용`으로 수량·재활용기 종류에 따른 최종 재료 기대값 조회
+- [x] research — **main 구현** `!research` 또는 `!연구`로 이름·단축 이름·아이템 ID에 해당하는 연구 비용 조회
 - [x] send
 - [x] small — **Rust+ 제한** 소형 오일리그 중무장 과학자 호출과 상자 타이머
-- [ ] stack — **main 구현** `!stack` 또는 `!스택`으로 한 슬롯의 기본 중첩 한도 조회
-- [ ] steamid — **main 구현** `!steamid`는 팀 채팅 발신자의 Steam ID를, `!steamid 이름`은 현재 팀원의 Steam ID를 표시합니다. 이름 일부로도 검색할 수 있습니다.
+- [x] stack — **main 구현** `!stack` 또는 `!스택`으로 한 슬롯의 기본 중첩 한도 조회
+- [x] steamid — **main 구현** `!steamid`는 팀 채팅 발신자의 Steam ID를, `!steamid 이름`은 현재 팀원의 Steam ID를 표시합니다. 이름 일부로도 검색할 수 있습니다.
 - [x] team
 - [x] time
 - [x] timer
-- [ ] translate
+- [x] translate — `!tr`로 영어에서 번역, `!trf`로 출발어·도착어 지정, `!tr language`로 언어 코드 조회
 - [x] travellingvendor — **Rust+ 제한** 이동 상인 위치
 - [ ] tts
 - [x] unmute
-- [ ] upkeep — **main 구현** `!upkeep` 또는 `!유지시간`으로 현재 Rust 서버에 등록된 공구함별 남은 보호 시간과 모니터 상태 조회
-- [ ] uptime — **main 구현** `!uptime`은 봇과 현재 Rust+ 연결의 경과 시간을 함께 표시합니다. 재연결하면 서버 연결 시간만 다시 시작합니다.
+- [x] upkeep — **main 구현** `!upkeep` 또는 `!유지시간`으로 현재 Rust 서버에 등록된 공구함별 남은 보호 시간과 모니터 상태 조회
+- [x] uptime — **main 구현** `!uptime`은 봇과 현재 Rust+ 연결의 경과 시간을 함께 표시합니다. 재연결하면 서버 연결 시간만 다시 시작합니다.
 - [x] wipe
 
 ## Other not prioritised new commands
 - [ ] monument (which monument is the closest and distance to it).
 
 ## Setup functions
-- [ ] Smart switches
-- [ ] Smart alarms
-- [ ] Storage monitors
-- [ ] Smart switch groups — **main 구현** 서버·개별 스위치 카드의 그룹 만들기 버튼, 여러 스위치 동시 선택, 재연결 및 `/reset channel` 후 복구. `/switchgroup`에서 생성·편집·삭제와 멤버 추가·제거
-- [ ] Guild category
-- [ ] Guild channels
-- [ ] Server list
+- [x] Smart switches
+- [x] Smart alarms
+- [x] Storage monitors
+- [x] Smart switch groups — **main 구현** 서버·개별 스위치 카드의 그룹 만들기 버튼, 여러 스위치 동시 선택, 재연결 및 `/reset channel` 후 복구. `/switchgroup`에서 생성·편집·삭제와 멤버 추가·제거
+- [x] Guild category
+- [x] Guild channels
+- [x] Server list
 - [x] Settings menu
 - [ ] Trackers
 
 ## Battlemetrics
-- [ ] Class
-- [ ] handler
+- [ ] Class — **부분 이식** 공개 온라인 명단 API 조회와 캐시 구현. 이전 접속·이름 이력 수집은 미구현
+- [ ] handler — **부분 이식** `/players`와 `!player` 요청 시 조회. 트래커 주기 갱신은 미구현
 
 ## Modules
-- [ ] Rustlabs
+- [ ] Rustlabs — **부분 이식** 제작·재활용·연구·부식·소멸·중첩·유지 비용 조회 구현. 내구도·제련 상세 조회는 미구현
 - [x] CCTV — **Rust+ 제한** 오일리그 등 고정 CCTV 원격 시청. 코드 목록은 계속 사용할 수 있고, 개인 카메라는 해당 서버에서 게임을 종료한 계정으로 시청 가능
-- [ ] Items
+- [x] Items — 아이템 ID·이름·단축 이름과 유사 이름으로 저장소의 아이템 목록 조회
 
 ## RustPlus
 
@@ -103,10 +103,10 @@
 - [x] Map
 
 ### Handlers
-- [ ] Smart switch
-- [ ] Smart alarm
-- [ ] Storage monitor
-- [ ] Smart switch groups — **main 구현** Discord 카드에서 ON/OFF, 이름·명령어 편집, 스위치 추가·제거, 멤버별 상태 확인. 게임에서 `!그룹명령 status`, `!그룹명령 on`, `!그룹명령 off` 지원. `!그룹명령 on 30s`는 상태가 확인된 멤버를 30초 뒤 OFF로 전환. 새 그룹 제어, 멤버 변경, 재연결 시 예약 취소
+- [x] Smart switch
+- [x] Smart alarm
+- [x] Storage monitor
+- [x] Smart switch groups — **main 구현** Discord 카드에서 ON/OFF, 이름·명령어 편집, 스위치 추가·제거, 멤버별 상태 확인. 게임에서 `!그룹명령 status`, `!그룹명령 on`, `!그룹명령 off` 지원. `!그룹명령 on 30s`는 상태가 확인된 멤버를 30초 뒤 OFF로 전환. 새 그룹 제어, 멤버 변경, 재연결 시 예약 취소
 - [x] inGame command handler
 - [x] discord command handler
 - [x] information channel — **Rust+ 제한** 제거된 마커에 의존하는 이벤트 표시
