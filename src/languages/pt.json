@@ -1,4 +1,5 @@
 {
+    "prefixCommand-research": "pesquisa",
     "prefixCommand-recycle": "reciclar",
     "recycleInvalidQuantity": "Introduza uma quantidade inteira positiva dentro do intervalo suportado.",
     "recycleYieldEach": "Rendimento por item",

@@ -1,4 +1,5 @@
 {
+    "prefixCommand-research": "research",
     "prefixCommand-recycle": "recycle",
     "recycleInvalidQuantity": "Ange ett positivt heltal inom det tillåtna intervallet.",
     "recycleYieldEach": "Utbyte per föremål",
@@ -238,7 +239,7 @@
     "commandsRecycleDesc": "Display the output of recycling an item.",
     "commandsRecycleQuantityDesc": "The quantity of items to recycle.",
     "commandsRecycleRecyclerTypeDesc": "The recycler type (recycler, shredder, safe-zone-recycler).",
-    "commandsResearchDesc": "Display the cost to research an item.",
+    "commandsResearchDesc": "Visa kostnaden i skrot vid forskningsbordet och i teknikträdet",
     "commandsResetAlarmsDesc": "Återställ larmkanalen.",
     "commandsResetDesc": "Återställ Discord-kanaler.",
     "commandsResetInformationDesc": "Återställ informationskanalen.",
@@ -310,7 +311,7 @@
     "couldNotFindPlayer": "Kunde inte hitta en spelare: {name}.",
     "couldNotFindPlayerId": "Could not find player with id {id}.",
     "couldNotFindRecycleDetails": "Could not find recycle details for {name}.",
-    "couldNotFindResearchDetails": "Could not find research details for {name}.",
+    "couldNotFindResearchDetails": "Ingen forskningskostnad är angiven för {name}.",
     "couldNotFindRole": "Kunde inte hitta rollen: {roleId}.",
     "couldNotFindStackDetails": "Could not find stack details for {name}.",
     "couldNotFindTeammate": "Kunde inte hitta lagkamraten: {name}.",

@@ -1,4 +1,5 @@
 {
+    "prefixCommand-research": "исследование",
     "prefixCommand-recycle": "переработка",
     "recycleInvalidQuantity": "Введите целое положительное количество предметов в допустимом диапазоне.",
     "recycleYieldEach": "Выход с одного предмета",

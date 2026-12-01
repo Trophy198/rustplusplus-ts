@@ -1,7 +1,8 @@
 import { type ChatInputCommandInteraction, EmbedBuilder, MessageFlags, SlashCommandBuilder } from 'discord.js';
 import { guildInstanceManager as gim, localeManager as lm } from '../../index';
-import { formatItemDuration, ItemLookup, items } from '../handlers/itemLookup';
+import { formatItemDuration, ItemLookup, items, workbenchTier } from '../handlers/itemLookup';
 import { formatRecycleYield, recycleYield } from '../handlers/recycle';
+import { researchCostLines } from '../handlers/research';
 import type { DiscordManager } from '../managers/discordManager';
 import type { Languages } from '../managers/LocaleManager';
 import blocks from '../staticFiles/rustlabsBuildingBlocks.json';
@@ -9,7 +10,6 @@ import craft from '../staticFiles/rustlabsCraftData.json';
 import decay from '../staticFiles/rustlabsDecayData.json';
 import despawn from '../staticFiles/rustlabsDespawnData.json';
 import other from '../staticFiles/rustlabsOther.json';
-import research from '../staticFiles/rustlabsResearchData.json';
 import stacks from '../staticFiles/rustlabsStackData.json';
 import upkeep from '../staticFiles/rustlabsUpkeepData.json';
 
@@ -23,11 +23,6 @@ function entry<T extends object>(table: T, key: string): T[keyof T] | undefined 
 
 function material({ id, quantity }: { id: string, quantity: number | string }) {
     return `${items[id]?.name ?? id} ×${quantity}`;
-}
-
-function workbench(id: string) {
-    const tier = items[id]?.shortname.match(/^workbench(\d+)$/);
-    return tier ? `T${tier[1]}` : items[id]?.name ?? id;
 }
 
 function itemCard(lang: Languages, key: string, name: string) {
@@ -61,21 +56,13 @@ function itemCard(lang: Languages, key: string, name: string) {
 
     const recipe = entry(craft, key);
     if (recipe) {
-        const tier = recipe.workbench ? ` (${workbench(recipe.workbench)})` : '';
+        const tier = recipe.workbench ? ` (${workbenchTier(recipe.workbench)})` : '';
         field(label('craft') + tier, recipe.ingredients.map(material).join('\n'));
     }
     const yields = recycleYield(key, 'recycler');
     if (yields) field(label('recycle'), yields.map(row => formatRecycleYield(lang, row)).join('\n'));
-    const costs = entry(research, key);
-    if (costs) {
-        const lines = [];
-        if (costs.workbench) {
-            const { type, scrap, totalScrap } = costs.workbench;
-            lines.push(`${workbench(type)}: ${scrap} (${label('total')} ${totalScrap})`);
-        }
-        if (costs.researchTable !== null) lines.push(`${label('researchTable')}: ${costs.researchTable}`);
-        field(`${label('research')} (${label('scrap')})`, lines.join('\n'));
-    }
+    const costs = researchCostLines(lang, key);
+    if (costs.length) field(`${label('research')} (${label('scrap')})`, costs.join('\n'));
     if (!embed.data.fields?.length) embed.setFooter({ text: label('itemNoStats') });
     return embed;
 }

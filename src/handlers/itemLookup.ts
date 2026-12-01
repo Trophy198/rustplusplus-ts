@@ -6,6 +6,11 @@ import { findClosestString } from '../utils/utils';
 export const items: Record<string, { name: string, shortname: string, description: string | null }> = itemCatalog;
 const displayNames = [...new Set(Object.values(items).map(item => item.name.toLowerCase()))];
 
+export function workbenchTier(id: string): string {
+    const tier = items[id]?.shortname.match(/^workbench(\d+)$/);
+    return tier ? `T${tier[1]}` : items[id]?.name ?? id;
+}
+
 export function formatItemDuration(lang: Languages, seconds: number): string {
     const unit = seconds % 3600 === 0 ? 'hour' : seconds % 60 === 0 ? 'minute' : 'second';
     const secondsPerUnit = { second: 1, minute: 60, hour: 3600 };

@@ -1,4 +1,5 @@
 {
+    "prefixCommand-research": "research",
     "prefixCommand-recycle": "recycle",
     "recycleInvalidQuantity": "Zadejte kladný celý počet předmětů v podporovaném rozsahu.",
     "recycleYieldEach": "Výtěžek z jednoho kusu",

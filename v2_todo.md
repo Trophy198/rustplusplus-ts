@@ -18,7 +18,7 @@
 - [ ] market — **Rust+ 제한** 자판기 상품·가격 조회
 - [ ] players — **main 구현** `/players name`은 Rust+ 팀원의 접속 상태와 서버 전체 인원수를 표시합니다. `/players link`로 서버 ID를 연결하고 `.env`에 `RPP_BATTLEMETRICS_TOKEN`을 설정하면 공개 온라인 명단을 이름 또는 `/players playerid`로 검색할 수 있습니다. BattleMetrics API 이용 권한이 필요하며 서버 전체의 오프라인·이름 변경 이력은 제공하지 않습니다.
 - [ ] recycle — **main 구현** `/recycle`로 재활용기 종류별 1개 산출물·확률과 지정 수량의 최종 재료 기대값 조회
-- [ ] research      Requires rustlabs data
+- [ ] research — **main 구현** `/research`로 연구대 비용, 필요한 작업대 등급과 테크 트리의 개별·누적 해금 비용 조회
 - [x] reset
 - [x] role
 - [ ] stack         Requires rustlabs data
@@ -53,7 +53,7 @@
 - [x] pop
 - [x] prox
 - [ ] recycle — **main 구현** `!recycle` 또는 `!재활용`으로 수량·재활용기 종류에 따른 최종 재료 기대값 조회
-- [ ] research      Requires rustlabs data
+- [ ] research — **main 구현** `!research` 또는 `!연구`로 이름·단축 이름·아이템 ID에 해당하는 연구 비용 조회
 - [x] send
 - [x] small — **Rust+ 제한** 소형 오일리그 중무장 과학자 호출과 상자 타이머
 - [ ] stack         Requires rustlabs data

@@ -1,4 +1,5 @@
 {
+    "prefixCommand-research": "research",
     "prefixCommand-recycle": "recycle",
     "recycleInvalidQuantity": "Saisissez un nombre entier positif dans la plage prise en charge.",
     "recycleYieldEach": "Rendement par objet",

@@ -1,4 +1,5 @@
 {
+    "prefixCommand-research": "badanie",
     "prefixCommand-recycle": "recycle",
     "recycleInvalidQuantity": "Podaj dodatnią całkowitą liczbę przedmiotów z obsługiwanego zakresu.",
     "recycleYieldEach": "Uzysk z jednej sztuki",
@@ -238,7 +239,7 @@
     "commandsRecycleDesc": "Display the output of recycling an item.",
     "commandsRecycleQuantityDesc": "The quantity of items to recycle.",
     "commandsRecycleRecyclerTypeDesc": "The recycler type (recycler, shredder, safe-zone-recycler).",
-    "commandsResearchDesc": "Display the cost to research an item.",
+    "commandsResearchDesc": "Sprawdź koszt badań na stole badawczym i w drzewku technologicznym",
     "commandsResetAlarmsDesc": "Reset alarms channel.",
     "commandsResetDesc": "Reset Discord channels.",
     "commandsResetInformationDesc": "Reset information channel.",
@@ -310,7 +311,7 @@
     "couldNotFindPlayer": "Could not find a player {name}.",
     "couldNotFindPlayerId": "Could not find player with id {id}.",
     "couldNotFindRecycleDetails": "Could not find recycle details for {name}.",
-    "couldNotFindResearchDetails": "Could not find research details for {name}.",
+    "couldNotFindResearchDetails": "Brak danych o koszcie badań dla {name}.",
     "couldNotFindRole": "Could not find role: {roleId}",
     "couldNotFindStackDetails": "Nie można znaleźć szczegółów stosu dla {name}.",
     "couldNotFindTeammate": "Could not find teammate: {name}.",

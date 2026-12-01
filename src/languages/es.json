@@ -1,4 +1,5 @@
 {
+    "prefixCommand-research": "research",
     "prefixCommand-recycle": "recycle",
     "recycleInvalidQuantity": "Introduce una cantidad entera positiva dentro del intervalo permitido.",
     "recycleYieldEach": "Resultado por unidad",
@@ -238,7 +239,7 @@
     "commandsRecycleDesc": "Display the output of recycling an item.",
     "commandsRecycleQuantityDesc": "The quantity of items to recycle.",
     "commandsRecycleRecyclerTypeDesc": "The recycler type (recycler, shredder, safe-zone-recycler).",
-    "commandsResearchDesc": "Display the cost to research an item.",
+    "commandsResearchDesc": "Consulta el coste en chatarra en la mesa de investigación y en el árbol tecnológico",
     "commandsResetAlarmsDesc": "Recrear el canal de alarmas.",
     "commandsResetDesc": "Recrear los canales de Discord.",
     "commandsResetInformationDesc": "Recrear el canal de información.",
@@ -310,7 +311,7 @@
     "couldNotFindPlayer": "No se ha encontrado ningún jugador llamado {name}.",
     "couldNotFindPlayerId": "Could not find player with id {id}.",
     "couldNotFindRecycleDetails": "Could not find recycle details for {name}.",
-    "couldNotFindResearchDetails": "Could not find research details for {name}.",
+    "couldNotFindResearchDetails": "No hay datos sobre el coste de investigación de {name}.",
     "couldNotFindRole": "No se pudo encontrar el rol: {roleId}",
     "couldNotFindStackDetails": "Could not find stack details for {name}.",
     "couldNotFindTeammate": "No se pudo encontrar compañero: {name}.",

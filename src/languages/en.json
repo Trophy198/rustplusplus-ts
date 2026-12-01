@@ -1,4 +1,7 @@
 {
+    "prefixCommand-research": "research",
+    "commandsResearchDesc": "Look up scrap costs for the research table and the workbench tech tree",
+    "couldNotFindResearchDetails": "No research cost is listed for {name}.",
     "prefixCommand-recycle": "recycle",
     "recycleInvalidQuantity": "Enter a positive whole number of items within the supported range.",
     "recycleYieldEach": "Output per item",

@@ -235,12 +235,9 @@ The first field shows one pass for one item, including the chance of each output
 
 ## **/research**
 
-> **Display the cost to research an item.**
+Look up an item by name, short name or numeric ID using the bundled RustLabs data. No paired server is required.
 
-Subcommand | Options | Description | Required
----------- | ------- | ----------- | --------
-&nbsp; | `name` | The name of the item to research. | `False`
-&nbsp; | `id` | The id of the item to research. | `False`
+For example, `/research name:arrow.fire` shows that Fire Arrow costs 20 scrap at the research table. On the Tier 1 tech tree, unlocking Fire Arrow itself costs 22 scrap. The full path to it costs 730 scrap including that unlock. An item with only a research table cost in the data shows a single line.
 
 ![Discord Slash Command research Image](images/slash_commands/research.png)
 
@@ -596,10 +593,7 @@ Use `!recycle <item> [quantity] [recycler-type]` in team chat for the expected f
 
 ## **research ingame**
 
-> **Display the cost to research an item.**
-<br>Command: `!research <item-name>`
-<br>Command: `!research Assault Rifle`
-<br>Command: `!research rocket`
+Use `!research <item name, short name or ID>` in team chat. For example, `!research Fire Arrow` shows the same scrap costs as `/research name:arrow.fire`. With the bot language set to Korean, `!연구` also works.
 
 ![In-Game Command research Image](images/ingame_commands/research_ingame.png)
 

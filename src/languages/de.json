@@ -1,4 +1,5 @@
 {
+    "prefixCommand-research": "erforschen",
     "prefixCommand-recycle": "recyceln",
     "recycleInvalidQuantity": "Gib eine positive ganze Stückzahl im unterstützten Bereich ein.",
     "recycleYieldEach": "Ertrag pro Stück",
