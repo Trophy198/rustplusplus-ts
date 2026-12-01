@@ -555,3 +555,185 @@ test('dual-ID watches use Rust+ for teammates and the public roster for outsider
     assert.match(notices[1], /#81.*left/);
     assert.match(notices[2], /#82.*left/);
 });
+
+test('team history counts fresh online intervals, survives restart and never bridges a coverage gap', async t => {
+    const { instance, members, guild, state, create, click, card, restart, fetch } = fixture(t);
+    const advance = pollClock(t);
+    const sample = async (ms = 60_000) => {
+        instance.rpTeamInfo.observedAt = Math.floor((Date.now() + ms) / 1000);
+        await advance(ms);
+    };
+    const row = index => state().trackerMap.submission.history.find(r => r.id === members[index].steamId);
+    const history = async (options = {}) => {
+        let reply;
+        assert.equal(await click('history', { admin: false, editReply: async data => { reply = data; }, ...options }), true);
+        return reply;
+    };
+    await create();
+    assert.ok(card().components[0].components.some(b => b.customId === 'Tracker:history'));
+    assert.match((await history()).content, /No history yet/);
+    const edit = t.mock.method(card(), 'edit');
+    await sample();
+    await sample();
+    assert.equal(edit.mock.callCount(), 0);
+    assert.equal(row(0).onlineSeconds, 60);
+    assert.equal(row(1).onlineSeconds, 0);
+    await advance(); // Only a cached team snapshot was available.
+    await click('refresh');
+    await history();
+    assert.equal(row(0).onlineSeconds, 60);
+    await sample(); // The last two actual observations are 120s apart.
+    assert.equal(row(0).onlineSeconds, 60);
+    members[0].name = members[1].name;
+    members[0].isOnline = false;
+    members[1].isOnline = true;
+    await sample();
+    assert.deepEqual(row(0).events.map(e => e.kind), ['down', 'rename']);
+    assert.deepEqual(row(1).events.map(e => e.kind), ['up']);
+    assert.deepEqual([row(0).onlineSeconds, row(1).onlineSeconds], [60, 0]);
+    await sample();
+    instance.connectionStatus = ConnectionStatus.Disconnected;
+    await sample();
+    instance.connectionStatus = ConnectionStatus.Connected;
+    await sample();
+    instance.sessionId = 2; // Reconnect between ticks without an observable offline tick.
+    await sample();
+    guild.available = false;
+    await sample();
+    guild.available = true;
+    await sample();
+    assert.equal(row(1).onlineSeconds, 60);
+    await sample();
+    assert.equal(row(1).onlineSeconds, 120);
+    restart();
+    await sample();
+    assert.equal(row(1).onlineSeconds, 120);
+    await sample();
+    assert.equal(row(1).onlineSeconds, 180);
+    const reply = await history();
+    assert.match(reply.content, /Helen → Ekawa/);
+    assert.match(reply.content, /Observed online time · 3m/);
+    assert.match(reply.content, /Last seen online/);
+    assert.match(reply.content, /UTC/);
+    assert.deepEqual(reply.allowedMentions.parse, []);
+    assert.equal(await click('history', { admin: false, denied: true }), false);
+    assert.equal(await click('history', { channelId: 'other' }), false);
+    assert.equal(fetch.mock.callCount(), 0);
+});
+
+test('public history separates server and player IDs, handles unavailable and private entries and never refetches on read', async t => {
+    const { state, create, click, fetch, restart } = fixture(t);
+    const advance = pollClock(t);
+    process.env.RPP_BATTLEMETRICS_TOKEN = 'offline-only';
+    const server = state().serverInfoMap.rust;
+    server.battlemetricsId = '8201';
+    let name = 'One', listed = true, denied = false;
+    fetch.mock.mockImplementation(async url => denied ? new Response(null, { status: 403 }) : Response.json({
+        data: { id: new URL(url).pathname.split('/').pop(), type: 'server',
+            attributes: { name: 'Mock', status: 'online', players: listed ? 2 : 0 } },
+        included: listed ? [{ id: '81', type: 'player', attributes: { name, private: false } },
+            { id: '82', type: 'player', attributes: { name: 'Private account', private: true } }] : []
+    }));
+    await create('81 82');
+    const rows = () => state().trackerMap.submission.history;
+    await advance();
+    await advance();
+    assert.equal(rows()[0].onlineSeconds, 60);
+    denied = true;
+    await advance();
+    name = 'Two';
+    denied = false;
+    await advance();
+    assert.equal(rows()[0].onlineSeconds, 60);
+    listed = false;
+    await advance();
+    listed = true;
+    await advance();
+    assert.deepEqual(rows()[0].events.map(e => e.kind), ['rename', 'down', 'up']);
+    server.battlemetricsId = '8202';
+    name = 'Other server';
+    await advance();
+    await advance();
+    restart();
+    assert.deepEqual(rows().map(r => [r.server, r.id, r.onlineSeconds]).sort(),
+        [['8201', '81', 60], ['8202', '81', 60]]);
+    const calls = fetch.mock.callCount();
+    let reply;
+    const read = () => click('history', { admin: false, editReply: async data => { reply = data.content; } });
+    await read();
+    assert.match(reply, /Other server · BattleMetrics #8202/);
+    assert.doesNotMatch(reply, /Two|Private account/);
+    state().serverInfoMap.rust.battlemetricsId = '8201';
+    await read();
+    assert.match(reply, /One → Two/);
+    assert.match(reply, /Appeared on the public roster/);
+    assert.match(reply, /Left the public roster/);
+    assert.doesNotMatch(reply, /Other server|Private account|offline/i);
+    assert.equal(fetch.mock.callCount(), calls);
+});
+
+test('a poll writes both trackers together and retries a failed guild file replacement on an unchanged pass', async t => {
+    const { instance, state, create, restart } = fixture(t);
+    const advance = pollClock(t);
+    await create();
+    await create('', { id: 'other' });
+    const save = t.mock.method(app.guildInstanceManager, 'updateGuildInstance');
+    const rename = t.mock.method(fs, 'renameSync', () => { throw Error('disk full'); });
+    instance.rpTeamInfo.observedAt = Math.floor(Date.now() / 1000) + 60;
+    await advance();
+    assert.equal(save.mock.callCount(), 1);
+    const file = rename.mock.calls[0].arguments[1];
+    assert.equal(JSON.parse(fs.readFileSync(file, 'utf8')).trackerMap.submission.history, undefined);
+    rename.mock.restore();
+    await advance();
+    assert.equal(save.mock.callCount(), 2);
+    restart();
+    assert.equal(state().trackerMap.submission.history.length, 2);
+    assert.deepEqual(state().trackerMap.other.history, state().trackerMap.submission.history);
+    assert.doesNotMatch(JSON.stringify(state().trackerMap.other.history), /token|session/i);
+});
+
+test('tracker history bounds name changes and former members, and attaches long histories in full', async t => {
+    const { TrackerHistory } = require('../dist/src/structures/trackerHistory');
+    const { state, create, click } = fixture(t);
+    await create();
+    const tracker = state().trackerMap.submission;
+    const history = new TrackerHistory();
+    const observe = (at, ids) => {
+        const observations = ids.map(id => ({ source: 'rust', server: 'rust', id, name: 'Name ' + at, online: true,
+            at, session: 's' }));
+        history.record(state(), new Map([[tracker, { observations, current: () => true }]]), at);
+    };
+    observe(1, Array.from({ length: 150 }, (_, i) => String(i + 1)));
+    for (let at = 2; at <= 120; at++) observe(at, ['1']);
+    assert.equal(tracker.history.length, 101);
+    const player = tracker.history.find(r => r.id === '1');
+    assert.equal(player.events.length, 100);
+    assert.equal(player.events[0].at, 21);
+    let data;
+    await click('history', { editReply: async reply => { data = reply; } });
+    assert.equal(data.files.length, 1);
+    assert.equal(data.files[0].name, 'tracker-history.txt');
+    const file = data.files[0].attachment.toString('utf8');
+    assert.match(file, /Name 119 → Name 120/);
+    assert.match(file, /Name 20 → Name 21/);
+    assert.doesNotMatch(file, /Name 19 → Name 20/);
+});
+
+test('cached roster samples cannot backdate a new session or bridge a paused worker', async t => {
+    const { TrackerHistory } = require('../dist/src/structures/trackerHistory');
+    const { state, create } = fixture(t);
+    await create();
+    const tracker = state().trackerMap.submission;
+    const history = new TrackerHistory();
+    const record = (now, at, session) => {
+        const observations = [{ source: 'rust', server: 'rust', id: '1', name: 'Helen', online: true, at, session }];
+        history.record(state(), new Map([[tracker, { observations, current: () => true }]]), now);
+        return tracker.history[0].onlineSeconds;
+    };
+    assert.equal(record(100, 80, 'first'), 0);
+    assert.equal(record(160, 155, 'first'), 55);
+    assert.equal(record(280, 240, 'first'), 55); // Source stamps are 85s apart but the worker missed two minutes.
+    assert.equal(record(310, 300, 'new'), 55);
+    assert.equal(record(370, 360, 'new'), 105);
+});

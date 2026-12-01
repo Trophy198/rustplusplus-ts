@@ -18,7 +18,7 @@ const publicPlayer = z.object({
     attributes: z.object({ name: z.string().trim().min(1), private: z.literal(false) })
 });
 
-type Roster = { kind: 'ok'; server: string; players: { id: string; name: string }[] } |
+type Roster = { kind: 'ok'; server: string; observedAt: number; players: { id: string; name: string }[] } |
     { kind: 'noToken' | 'denied' | 'rateLimit' | 'unavailable' | 'noRoster' | 'invalidId' };
 
 const cache = new Map<string, { expires: number; result: Promise<Roster> }>();
@@ -49,7 +49,8 @@ async function fetchRoster(id: string, token: string): Promise<Roster> {
             if (player.success) players.set(player.data.id, { id: player.data.id, name: player.data.attributes.name });
         }
         if (!players.size && data.attributes.players !== 0) return { kind: 'noRoster' };
-        return { kind: 'ok', server: data.attributes.name, players: [...players.values()] };
+        return { kind: 'ok', server: data.attributes.name, observedAt: Math.floor(Date.now() / 1000),
+            players: [...players.values()] };
     } catch {
         return { kind: 'unavailable' };
     }

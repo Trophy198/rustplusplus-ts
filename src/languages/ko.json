@@ -1,4 +1,13 @@
 {
+    "trackerHistory": "기록",
+    "trackerHistoryEmpty": "아직 기록이 없습니다. 자동 확인에서 추적 중인 플레이어를 처음 확인하면 기록이 시작됩니다.",
+    "trackerHistoryTime": "관측된 접속 시간",
+    "trackerHistorySeen": "마지막 온라인 확인",
+    "trackerHistoryUp": "온라인 전환 확인",
+    "trackerHistoryDown": "오프라인 전환 확인",
+    "trackerHistoryListed": "공개 명단에 등장",
+    "trackerHistoryUnlisted": "공개 명단에서 이탈",
+    "trackerHistoryFile": "전체 트래커 기록을 파일로 첨부했습니다. 시각은 UTC 기준입니다.",
     "trackerAlertLists": "트래커 · {names}",
     "trackerPublicJoined": "{name} (#{id}) 님이 공개 명단에 나타났습니다.",
     "trackerPublicLeft": "{name} (#{id}) 님이 공개 명단에서 사라졌습니다.",

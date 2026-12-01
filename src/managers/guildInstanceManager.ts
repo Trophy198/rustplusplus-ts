@@ -26,6 +26,7 @@ import { log } from '../../index';
 import * as types from '../utils/types';
 import * as vu from '../utils/validationUtils';
 import { Languages, isValidLanguage } from './LocaleManager';
+import { historySchema, type TrackerHistoryRow } from '../structures/trackerHistory';
 
 export const VERSION = 1;
 
@@ -241,6 +242,7 @@ export interface Tracker {
     serverId: types.ServerId;
     battlemetricsId: types.BattlemetricsId | null;
     teamRoster?: boolean;
+    history?: TrackerHistoryRow[];
     title: string;
     image: string;
     clanTag: string;
@@ -404,7 +406,7 @@ export class GuildInstanceManager {
     }
 
     private loadAllGuildInstances(): void {
-        const guildInstanceFiles = fs.readdirSync(this.guildInstanceFilesPath);
+        const guildInstanceFiles = fs.readdirSync(this.guildInstanceFilesPath).filter(file => file.endsWith('.json'));
 
         guildInstanceFiles.forEach((file) => {
             const guildId = path.basename(file, '.json');
@@ -515,11 +517,16 @@ export class GuildInstanceManager {
 
         const guildInstanceFilePath = path.join(this.guildInstanceFilesPath, `${guildId}.json`);
         const guildInstanceString = JSON.stringify(gInstance, null, 2);
+        const temporary = `${guildInstanceFilePath}.${process.pid}.tmp`;
 
         try {
-            fs.writeFileSync(guildInstanceFilePath, guildInstanceString);
+            const previous = fs.statSync(guildInstanceFilePath, { throwIfNoEntry: false });
+            fs.writeFileSync(temporary, guildInstanceString, { mode: 0o600 });
+            if (previous) fs.chmodSync(temporary, previous.mode & 0o777);
+            fs.renameSync(temporary, guildInstanceFilePath);
         }
         catch (error) {
+            try { fs.rmSync(temporary, { force: true }); } catch { /* Keep the last complete guild file. */ }
             log.warn(`Failed to write GuildInstance file '${guildInstanceFilePath}', ${error}`, { guildId: guildId });
             return WriteError.WriteFailed;
         }
@@ -1382,6 +1389,9 @@ export function isValidTracker(object: unknown): object is Tracker {
     errors.push(vu.validateType('serverId', obj.serverId, 'string'));
     errors.push(vu.validateType('battlemetricsId', obj.battlemetricsId, 'string', null));
     if (obj.teamRoster !== undefined) errors.push(vu.validateType('teamRoster', obj.teamRoster, 'boolean'));
+    if (obj.history !== undefined) {
+        errors.push(vu.validateInterface('history', obj.history, value => historySchema.safeParse(value).success));
+    }
     errors.push(vu.validateType('title', obj.title, 'string'));
     errors.push(vu.validateType('image', obj.image, 'string'));
     errors.push(vu.validateType('clanTag', obj.clanTag, 'string'));
@@ -1394,7 +1404,7 @@ export function isValidTracker(object: unknown): object is Tracker {
 
     const objectKeys = Object.keys(object);
     const missingKeys = validKeys.filter(key => !objectKeys.includes(key));
-    const unknownKeys = objectKeys.filter(key => key !== 'teamRoster' && !validKeys.includes(key));
+    const unknownKeys = objectKeys.filter(key => key !== 'teamRoster' && key !== 'history' && !validKeys.includes(key));
     const hasAllRequiredKeys = missingKeys.length === 0;
     const hasOnlyValidKeys = unknownKeys.length === 0;
 

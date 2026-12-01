@@ -84,7 +84,7 @@
 - [x] Trackers — 서버 카드에서 생성, Discord 트래커 채널 복구·새로고침·삭제. 토큰 없이 Rust+ 팀원 상태를 조회하고 BattleMetrics ID는 공개 온라인 명단과 대조
 
 ## Battlemetrics
-- [ ] Class — **부분 이식** 공개 온라인 명단 API 조회와 캐시 구현. 이전 접속·이름 이력 수집은 미구현
+- [ ] Class — **부분 이식** 공개 명단 조회·캐시와 지정한 트래커 대상의 접속 시간·이름 변경 기록 구현. 서버 전체 플레이어 이력은 미구현
 - [x] handler — `/players`·`!player` 요청과 트래커 자동 갱신에서 공개 명단을 조회. 한 주기에 같은 BattleMetrics 서버는 한 번만 조회
 
 ## Modules
@@ -143,7 +143,7 @@
 - [x] travelling vendor despawned
 
 ## Trackers
-- [ ] Class — 접속 시간·이름 변경 이력
+- [x] Class — 트래커의 **기록** 버튼에서 연속 관측한 접속 시간, 이름 변경, 팀원 접속·종료 또는 공개 명단 등장·이탈 확인. 기록은 재시작 후에도 유지
 - [x] Handler — 60초 주기 카드 갱신. Rust+ 팀원 접속·종료는 기존 활동 알림에 트래커 이름을 합산. BattleMetrics는 연속 조회에서 확인된 공개 명단 등장·이탈을 알림. 카드별 전체 멘션·게임 팀 채팅 설정
 
 

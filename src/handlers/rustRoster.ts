@@ -2,10 +2,10 @@ import { isValidAppResponse, type AppInfo, type AppTeamInfo } from 'rustplus-ts'
 import { guildInstanceManager as gim } from '../../index';
 import { ConnectionStatus, type RustPlusInstance } from '../managers/rustPlusManager';
 
-type Snapshot = { team?: AppTeamInfo; info?: AppInfo };
+type Snapshot = { team?: AppTeamInfo; observedAt?: number; info?: AppInfo };
 const snapshots = new WeakMap<RustPlusInstance, {
     session: number; requester: string; token: number; expires: number;
-    team: Promise<AppTeamInfo | undefined>; info?: Promise<AppInfo | undefined>
+    team: Promise<Pick<Snapshot, 'team' | 'observedAt'>>; info?: Promise<AppInfo | undefined>
 }>();
 
 export async function rustRoster(instance: RustPlusInstance | null, includePopulation = true): Promise<Snapshot> {
@@ -18,7 +18,8 @@ export async function rustRoster(instance: RustPlusInstance | null, includePopul
     if (!server?.active || !requester || !pair?.valid ||
         (instance.connectedRelayAccount && instance.connectedRelayAccount !== requester)) return {};
     if (instance.lastServerPollSuccessful && instance.rpTeamInfo && (!includePopulation || instance.rpInfo)) {
-        return { team: instance.rpTeamInfo.appTeamInfo, info: instance.rpInfo?.appInfo };
+        return { team: instance.rpTeamInfo.appTeamInfo, observedAt: instance.rpTeamInfo.observedAt,
+            info: instance.rpInfo?.appInfo };
     }
     // A slow or unavailable map can delay normal polling even when team and population reads work.
     const now = Date.now();
@@ -27,7 +28,8 @@ export async function rustRoster(instance: RustPlusInstance | null, includePopul
         snapshot.token !== pair.playerToken || snapshot.expires <= now) {
         // Reconnection can spend the player's request budget on the map and device subscriptions first.
         const team = instance.rustPlus.getTeamInfoAsync(requester, pair.playerToken, true, 5000)
-            .then(r => isValidAppResponse(r) && !r.error ? r.teamInfo : undefined, () => undefined);
+            .then(r => isValidAppResponse(r) && !r.error && r.teamInfo ?
+                { team: r.teamInfo, observedAt: Math.floor(Date.now() / 1000) } : {}, () => ({}));
         const pending = { session: sessionId, requester, token: pair.playerToken, expires: Infinity, team };
         void team.then(() => { pending.expires = Date.now() + 10000; });
         snapshot = pending;
@@ -42,5 +44,5 @@ export async function rustRoster(instance: RustPlusInstance | null, includePopul
     return instance.sessionId === sessionId && instance.connectionStatus === ConnectionStatus.Connected &&
         current?.serverInfoMap[serverId]?.active && current.serverInfoMap[serverId].requesterSteamId === requester &&
         current.pairingDataMap[serverId]?.[requester]?.valid &&
-        current.pairingDataMap[serverId][requester].playerToken === snapshot.token ? { team, info } : {};
+        current.pairingDataMap[serverId][requester].playerToken === snapshot.token ? { ...team, info } : {};
 }

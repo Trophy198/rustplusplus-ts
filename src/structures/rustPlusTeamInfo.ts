@@ -36,21 +36,23 @@ export function findTeamMembersByName(team: rp.AppTeamInfo, name: string) {
 export class RustPlusTeamInfo {
     public rpInstance: RustPlusInstance;
     public appTeamInfo: rp.AppTeamInfo;
+    public observedAt: number;
     public members: Map<types.SteamId, RustPlusTeamInfoMember>;
     public allOnline: boolean;
     public allOffline: boolean;
 
-    constructor(rpInstance: RustPlusInstance, appTeamInfo: rp.AppTeamInfo) {
+    constructor(rpInstance: RustPlusInstance, appTeamInfo: rp.AppTeamInfo, observedAt = Math.floor(Date.now() / 1000)) {
         this.rpInstance = rpInstance;
         this.appTeamInfo = appTeamInfo;
+        this.observedAt = observedAt;
         this.members = new Map<types.SteamId, RustPlusTeamInfoMember>();
         this.allOnline = false;
         this.allOffline = false;
 
-        this.updateTeamInfo(appTeamInfo);
+        this.updateTeamInfo(appTeamInfo, observedAt);
     }
 
-    public updateTeamInfo(appTeamInfo: rp.AppTeamInfo) {
+    public updateTeamInfo(appTeamInfo: rp.AppTeamInfo, observedAt = Math.floor(Date.now() / 1000)) {
         const gInstance = gim.getGuildInstance(this.rpInstance.guildId) as GuildInstance;
 
         if (this.isLeaderSteamIdChanged(appTeamInfo)) {
@@ -98,6 +100,7 @@ export class RustPlusTeamInfo {
         }
 
         this.appTeamInfo = appTeamInfo;
+        this.observedAt = observedAt;
     }
 
     public isLeaderSteamIdChanged(appTeamInfo: rp.AppTeamInfo): boolean {

@@ -441,6 +441,7 @@ export class RustPlusInstance {
         const teamInfo = await this.pollResponse('teamInfo',
             this.rustPlus.getTeamInfoAsync(steamId, playerToken), version);
         if (!teamInfo || version !== this.pollVersion) return;
+        const teamObservedAt = Math.floor(Date.now() / 1000);
         const mapMarkers = await this.pollResponse('mapMarkers',
             this.rustPlus.getMapMarkersAsync(steamId, playerToken), version);
         if (!mapMarkers || version !== this.pollVersion) return;
@@ -452,11 +453,11 @@ export class RustPlusInstance {
         this.rpTime ??= new RustPlusTime(this, time);
         this.rpMapMarkers ??= new RustPlusMapMarkers(this, mapMarkers);
         if (!this.rpTeamInfo) {
-            this.rpTeamInfo = new RustPlusTeamInfo(this, teamInfo);
+            this.rpTeamInfo = new RustPlusTeamInfo(this, teamInfo, teamObservedAt);
         } else {
             await rpTeamInfoHandler.handler(this, teamInfo, () => version === this.pollVersion);
             if (version !== this.pollVersion) return;
-            this.rpTeamInfo.updateTeamInfo(teamInfo);
+            this.rpTeamInfo.updateTeamInfo(teamInfo, teamObservedAt);
         }
 
         // TODO! timeHandler

@@ -3,6 +3,7 @@ import { ActionRowBuilder, MessageFlags, ModalBuilder, TextInputBuilder, TextInp
 import { guildInstanceManager as gim, localeManager as lm, log } from '../../index';
 import { battleMetricsId } from '../api/battlemetrics';
 import { syncTrackerCard } from '../discordUtils/trackerCards';
+import { trackerHistoryReply } from '../discordUtils/trackerHistory';
 import type { DiscordManager } from '../managers/discordManager';
 import type { Tracker } from '../managers/guildInstanceManager';
 import { updateTrackerPolling } from './trackerPolling';
@@ -14,7 +15,8 @@ export async function handleTrackerControl(dm: DiscordManager,
     const lang = guild?.generalSettings.language ?? null;
     const t = (key: string) => lm.getIntl(lang, key);
     const flags = MessageFlags.Ephemeral;
-    if (!guild || !dm.validPermissions(interaction, action !== 'Tracker:refresh')) {
+    const requiresAdmin = action !== 'Tracker:refresh' && action !== 'Tracker:history';
+    if (!guild || !dm.validPermissions(interaction, requiresAdmin)) {
         await interaction.reply({ content: t('errorDescMissingPermission'), flags });
         return false;
     }
@@ -62,6 +64,10 @@ export async function handleTrackerControl(dm: DiscordManager,
         if (!entry || !interaction.isButton()) return finish('trackerStale');
         const [key, tracker] = entry;
         id = key;
+        if (action === 'Tracker:history') {
+            await interaction.editReply(trackerHistoryReply(guild, tracker));
+            return true;
+        }
         if (action === 'Tracker:delete') {
             delete guild.trackerMap[id];
             if (!gim.updateGuildInstance(guild.guildId)) {

@@ -7,11 +7,13 @@ import { rustRoster } from '../handlers/rustRoster';
 import type { DiscordManager } from '../managers/discordManager';
 import type { GuildInstance, Tracker } from '../managers/guildInstanceManager';
 import { queueCardUpdate } from './discordMessages';
+import type { HistoryObservation, HistorySample } from '../structures/trackerHistory';
 
 export interface TrackerPoll {
     teams: Map<string, ReturnType<typeof rustRoster>>;
     publicRosters: Map<string, ReturnType<typeof getBattleMetricsRoster>>;
     teamMembers: WeakMap<Tracker, ReadonlySet<string>>;
+    historySamples: Map<Tracker, HistorySample>;
     active: (guildId: string) => boolean;
 }
 
@@ -85,6 +87,8 @@ async function trackerContent(guild: GuildInstance, tracker: Tracker, poll?: Tra
     const buttons = new ActionRowBuilder<ButtonBuilder>().addComponents(
         new ButtonBuilder().setCustomId('Tracker:refresh').setLabel(t('trackerRefresh'))
             .setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder().setCustomId('Tracker:history').setLabel(t('trackerHistory'))
+            .setStyle(ButtonStyle.Secondary),
         new ButtonBuilder().setCustomId('Tracker:everyone:' + (tracker.everyone ? 'off' : 'on'))
             .setLabel(t(tracker.everyone ? 'trackerEveryoneOn' : 'trackerEveryoneOff'))
             .setStyle(tracker.everyone ? ButtonStyle.Success : ButtonStyle.Secondary),
@@ -95,6 +99,21 @@ async function trackerContent(guild: GuildInstance, tracker: Tracker, poll?: Tra
             .setStyle(ButtonStyle.Danger));
     const sourceCurrent = () => (!needsPublic || publicServer() === bmId) &&
         (!source || teamSource(guild, tracker.serverId).key === source.key);
+    if (poll) {
+        const observations: HistoryObservation[] = [];
+        for (const player of watched) {
+            const member = player.steamId ? members.get(player.steamId) : undefined;
+            if (member && source && rust?.observedAt !== undefined) {
+                observations.push({ source: 'rust', server: tracker.serverId, id: member.steamId, name: member.name,
+                    online: member.isOnline, at: rust.observedAt, session: source.key });
+            } else if (player.playerId && bmId && roster?.kind === 'ok' && (!player.steamId || (team && !member))) {
+                observations.push({ source: 'bm', server: bmId, id: player.playerId,
+                    name: publicNames.get(player.playerId), online: publicNames.has(player.playerId),
+                    at: roster.observedAt, session: bmId });
+            }
+        }
+        poll.historySamples.set(tracker, { observations, current: sourceCurrent });
+    }
     return { content: { embeds: [embed], components: [buttons], allowedMentions: { parse: [] } }, sourceCurrent };
 }
 

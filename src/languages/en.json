@@ -1,4 +1,13 @@
 {
+    "trackerHistory": "History",
+    "trackerHistoryEmpty": "No history yet. Recording starts when an automatic check observes a tracked player.",
+    "trackerHistoryTime": "Observed online time",
+    "trackerHistorySeen": "Last seen online",
+    "trackerHistoryUp": "Seen online",
+    "trackerHistoryDown": "Seen offline",
+    "trackerHistoryListed": "Appeared on the public roster",
+    "trackerHistoryUnlisted": "Left the public roster",
+    "trackerHistoryFile": "The attached file contains the full tracker history. Times are in UTC.",
     "trackerAlertLists": "Trackers · {names}",
     "trackerPublicJoined": "{name} (#{id}) appeared on the public roster.",
     "trackerPublicLeft": "{name} (#{id}) left the public roster.",

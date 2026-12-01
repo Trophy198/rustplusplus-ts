@@ -2,6 +2,8 @@ import { guildInstanceManager as gim, log } from '../../index';
 import { syncTrackerCard, type TrackerPoll } from '../discordUtils/trackerCards';
 import type { DiscordManager } from '../managers/discordManager';
 import { PublicTrackerAlerts } from './trackerNotifications';
+import { TrackerHistory } from '../structures/trackerHistory';
+import type { GuildInstance } from '../managers/guildInstanceManager';
 
 const POLL_INTERVAL_MS = 60_000;
 const loops = new WeakMap<DiscordManager, { timer?: NodeJS.Timeout }>();
@@ -29,6 +31,8 @@ export function updateTrackerPolling(dm: DiscordManager) {
     if (loops.has(dm)) return;
     const loop: { timer?: NodeJS.Timeout } = {};
     const alerts = new PublicTrackerAlerts();
+    const history = new TrackerHistory();
+    const unsaved = new WeakSet<GuildInstance>();
     loops.set(dm, loop);
     const current = () => loops.get(dm) === loop;
     const schedule = () => {
@@ -38,13 +42,15 @@ export function updateTrackerPolling(dm: DiscordManager) {
     const run = async () => {
         const active = (guildId: string) => current() && dm.client.isReady() &&
             dm.client.guilds.cache.get(guildId)?.available === true;
-        const poll: TrackerPoll = { teams: new Map(), publicRosters: new Map(), teamMembers: new WeakMap(), active };
+        const poll: TrackerPoll = { teams: new Map(), publicRosters: new Map(), teamMembers: new WeakMap(),
+            historySamples: new Map(), active };
         try {
             for (const guildId of dm.client.guilds.cache.keys()) {
                 const guild = gim.getGuildInstance(guildId);
                 if (!guild) continue;
                 if (!active(guildId) || !guild.guildChannelIds.trackers) {
                     alerts.forget(guild);
+                    history.forget(guild);
                     continue;
                 }
                 for (const id of Object.keys(guild.trackerMap)) {
@@ -55,6 +61,11 @@ export function updateTrackerPolling(dm: DiscordManager) {
                         log.warn(`Could not refresh tracker ${id}: ${error}`, { guildId });
                     }
                 }
+                if (active(guildId) && gim.getGuildInstance(guildId) === guild) {
+                    if (history.record(guild, poll.historySamples, Math.floor(Date.now() / 1000))) unsaved.add(guild);
+                    if (unsaved.has(guild) && gim.updateGuildInstance(guildId)) unsaved.delete(guild);
+                } else history.forget(guild);
+                poll.historySamples.clear();
                 await alerts.update(dm, guild, poll);
             }
         } catch (error) {
