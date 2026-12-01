@@ -1,4 +1,5 @@
 {
+    "prefixCommand-craft": "craft",
     "prefixCommand-uptime": "uptime",
     "uptimeConnection": "Připojení Rust+",
     "24HoursInGameTimePassed": "24 Úspěšných herních hodin uplynulo.",

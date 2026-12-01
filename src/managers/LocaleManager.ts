@@ -120,6 +120,11 @@ export class LocaleManager {
         }
     }
 
+    public getPrefixCommandName(locale: Languages, command: string): string {
+        const key = `prefixCommand-${command}`;
+        return this.locales[locale]?.[key] ?? this.locales[this.defaultLanguage]?.[key] ?? command;
+    }
+
     public getIntl(locale: Languages | null, phraseKey: string, parameters: Record<string, string> = {}): string {
 
         locale = locale ?? this.defaultLanguage;

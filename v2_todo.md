@@ -7,7 +7,7 @@
 - [x] alias
 - [x] blacklist
 - [x] cctvcodes
-- [ ] craft         Requires rustlabs data
+- [ ] craft — **main 구현** `/craft`에서 아이템 이름·단축 이름 또는 ID와 제작 횟수로 재료와 시간을 조회
 - [x] credentials
 - [ ] decay         Requires rustlabs data
 - [ ] despawn       Requires rustlabs data
@@ -34,7 +34,7 @@
 - [x] cargo — **Rust+ 제한** 화물선 위치와 입출항
 - [x] chinook — **Rust+ 제한** CH47 위치와 이벤트
 - [x] connection
-- [ ] craft         Requires rustlabs data
+- [ ] craft — **main 구현** `!craft 아이템 [횟수]` 또는 `!제작`으로 저장소의 제작법 조회
 - [x] death
 - [ ] decay         Requires rustlabs data
 - [x] deepsea — **Rust+ 제한** 자판기 마커로 추정하던 활성 시간

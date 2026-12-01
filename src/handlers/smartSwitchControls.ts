@@ -22,7 +22,7 @@ export function switchCommandError(guild: GuildInstance, serverId: string, comma
     if (!/^[\p{L}\p{N}_-]{1,32}$/u.test(command) || /^\d+$/.test(command)) return 'switchInvalidCommand';
     const server = guild.serverInfoMap[serverId];
     const reserved = prefixCommandNames().some(key => key === command ||
-        lm.getIntl(guild.generalSettings.language, `prefixCommand-${key}`).toLowerCase() === command);
+        lm.getPrefixCommandName(guild.generalSettings.language, key).toLowerCase() === command);
     if (reserved || guild.aliases.some(alias => alias.alias.toLowerCase() === command) ||
         [...Object.values(server.smartSwitchConfigMap), ...Object.values(server.smartSwitchGroupConfigMap)]
             .some(entry => entry !== except && entry.command?.toLowerCase() === command)) return 'switchCommandTaken';

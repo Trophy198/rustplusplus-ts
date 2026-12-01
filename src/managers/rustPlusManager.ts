@@ -569,15 +569,8 @@ export class RustPlusInstance {
         const args = messageString.slice(baseCommandStartRaw.length).trim().split(/\s+/).filter(Boolean);
         let command = this.commandNames.find(command => aliasResolvedCommandName === `${command}`);
         if (!command) {
-            const commandNamesCurrentLocale = Object.fromEntries(
-                this.commandNames.map(commandName => {
-                    return [lm.getIntl(language, `prefixCommand-${commandName}`), commandName];
-                })
-            );
-
-            if (Object.hasOwn(commandNamesCurrentLocale, aliasResolvedCommandName)) {
-                command = commandNamesCurrentLocale[aliasResolvedCommandName];
-            }
+            command = this.commandNames.findLast(name =>
+                lm.getPrefixCommandName(language, name) === aliasResolvedCommandName);
         }
         if (!command) {
             if (!inGame) return false;

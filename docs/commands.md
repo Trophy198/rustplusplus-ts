@@ -98,7 +98,7 @@ Subcommand | Options | Description | Required
 ---------- | ------- | ----------- | --------
 &nbsp; | `name` | The name of the item to craft. | `False`
 &nbsp; | `id` | The id of the item to craft. | `False`
-&nbsp; | `quantity` | The quantity of items to craft. | `False`
+&nbsp; | `quantity` | Number of times to craft the recipe (defaults to 1). | `False`
 
 ![Discord Slash Command craft Image](images/slash_commands/craft.png)
 
@@ -422,7 +422,7 @@ In-Game Command | Description
 
 ## **craft ingame**
 
-> **Display the cost to craft an item (Quantity is optional).**
+> **Look up recipe costs and time by item name, short name or numeric ID. Quantity is the number of crafts (defaults to 1).**
 <br>Command: `!craft <item-name> <quantity>`
 <br>Command: `!craft Assault Rifle 10`
 <br>Command: `!craft rocket 100`

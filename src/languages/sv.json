@@ -1,4 +1,5 @@
 {
+    "prefixCommand-craft": "skapa",
     "prefixCommand-uptime": "uptime",
     "uptimeConnection": "Rust+-anslutning",
     "24HoursInGameTimePassed": "24 framgångsrika timmar har passerat i spelet.",

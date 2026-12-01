@@ -1,4 +1,5 @@
 {
+    "prefixCommand-craft": "criar",
     "prefixCommand-uptime": "uptime",
     "uptimeConnection": "Conexão Rust+",
     "24HoursInGameTimePassed": "Já se passaram 24 horas no tempo do jogo.",

@@ -1,4 +1,5 @@
 {
+    "prefixCommand-craft": "herstellen",
     "prefixCommand-uptime": "betriebsdauer",
     "uptimeConnection": "Rust+-Verbindung",
     "24HoursInGameTimePassed": "24 aufeinanderfolgende Stunden sind In-Game verstrichen.",
