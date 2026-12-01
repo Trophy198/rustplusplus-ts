@@ -1,4 +1,7 @@
 {
+    "ttsUsage": "Usa {prefix}tts '<messaggio>'.",
+    "ttsTooLong": "Il nome e il messaggio insieme non possono superare i 2000 caratteri.",
+    "ttsSendFailed": "Invio TTS non riuscito. Controlla il canale della squadra e il permesso del bot di inviare messaggi TTS.",
     "prefixCommand-upkeep": "upkeep",
     "upkeepTargetName": "Nome di un oggetto, nome breve o elemento da costruzione",
     "upkeepTimeLeft": "Tempo rimanente: {time}",

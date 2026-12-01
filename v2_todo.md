@@ -63,7 +63,7 @@
 - [x] timer
 - [x] translate — `!tr`로 영어에서 번역, `!trf`로 출발어·도착어 지정, `!tr language`로 언어 코드 조회
 - [x] travellingvendor — **Rust+ 제한** 이동 상인 위치
-- [ ] tts
+- [x] tts — `!tts 메시지` 또는 `!읽어줘 메시지`로 Discord 팀 채팅 채널에 발신자 이름과 본문을 TTS로 전송
 - [x] unmute
 - [x] upkeep — **main 구현** `!upkeep` 또는 `!유지시간`으로 현재 Rust 서버에 등록된 공구함별 남은 보호 시간과 모니터 상태 조회
 - [x] uptime — **main 구현** `!uptime`은 봇과 현재 Rust+ 연결의 경과 시간을 함께 표시합니다. 재연결하면 서버 연결 시간만 다시 시작합니다.

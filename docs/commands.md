@@ -696,6 +696,10 @@ For example, `!trf ko en 기지로 복귀 중` translates Korean to English. The
 > **Send a Text-To-Speech message to the Discord teamchat channel.** To execute a Text-To-Speech command run `!tts <text>`.
 <br>Command: `!tts <text>`
 
+For example, `!tts Back at base` posts the sender’s name and message to the configured Discord team chat channel.
+You can also use it in the bot’s Discord commands channel. In a Korean guild, `!읽어줘 기지에 도착했어` works too.
+The bot needs **Send TTS Messages** in the destination channel. Playback depends on each listener’s [Discord TTS notification settings](https://support.discord.com/hc/en-us/articles/212517297-Text-to-Speech-101).
+
 ![In-Game Command tts Image](images/ingame_commands/tts_ingame.png)
 
 

@@ -1,4 +1,7 @@
 {
+    "ttsUsage": "{prefix}tts '<mesaj>' kullanın.",
+    "ttsTooLong": "Gönderenin adı ve mesaj toplamda 2000 karakteri geçemez.",
+    "ttsSendFailed": "TTS gönderilemedi. Takım sohbet kanalını ve botun TTS mesajı gönderme iznini kontrol edin.",
     "prefixCommand-upkeep": "upkeep",
     "upkeepTargetName": "Eşya adı, kısa ad veya yapı parçası",
     "upkeepTimeLeft": "Kalan süre: {time}",

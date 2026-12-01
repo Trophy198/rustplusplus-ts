@@ -1,4 +1,9 @@
 {
+    "ttsUsage": "Use {prefix}tts '<message>'.",
+    "ttsTooLong": "Shorten the message. The sender and text together must fit in 2,000 characters.",
+    "ttsSendFailed": "Could not send TTS. Check the team chat channel and the bot’s Send TTS Messages permission.",
+    "userSaid": "{user} said, {text}",
+    "sentTextToSpeech": "Sent TTS to the team chat channel.",
     "commandSyntaxLanguage": "language",
     "languageCode": "Language code: {code}",
     "couldNotFindLanguage": "Unknown language: {language}.",

@@ -1,4 +1,7 @@
 {
+    "ttsUsage": "Verwende {prefix}tts '<Nachricht>'.",
+    "ttsTooLong": "Name und Nachricht dürfen zusammen höchstens 2.000 Zeichen lang sein.",
+    "ttsSendFailed": "TTS konnte nicht gesendet werden. Prüfe den Teamchat-Kanal und die TTS-Sendeberechtigung des Bots.",
     "prefixCommand-upkeep": "erhaltung",
     "upkeepTargetName": "Gegenstandsname, Kurzname oder Bauteil",
     "upkeepTimeLeft": "Noch {time}",

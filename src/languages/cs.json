@@ -1,4 +1,7 @@
 {
+    "ttsUsage": "Použijte {prefix}tts '<zpráva>'.",
+    "ttsTooLong": "Jméno odesílatele a text zprávy mohou mít dohromady nejvýše 2 000 znaků.",
+    "ttsSendFailed": "TTS se nepodařilo odeslat. Zkontrolujte kanál týmového chatu a oprávnění bota odesílat zprávy TTS.",
     "prefixCommand-upkeep": "upkeep",
     "upkeepTargetName": "Název předmětu, jeho krátký název nebo stavební díl",
     "upkeepTimeLeft": "Zbývá {time}",

@@ -56,7 +56,7 @@
 - **timer/timers** - Setup timers.
 - **tr** - Translate from English to another language.
 - **trf** - Translate from one language to another.
-- **tts** - Text-To-Speech (Need to have teamchat open in Discord).
+- **tts** - Send a text-to-speech message to the Discord team chat channel.
 - **unmute** - Unmute rustplusplus In-Game.
 - **upkeep** - Check upkeep of Storage Monitor Tool Cupboards.
 - **uptime** - Display the uptime of rustplusplus and currently connected server.

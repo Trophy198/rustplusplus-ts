@@ -1,4 +1,7 @@
 {
+    "ttsUsage": "Använd {prefix}tts '<meddelande>'.",
+    "ttsTooLong": "Avsändarens namn och meddelandet får tillsammans vara högst 2 000 tecken.",
+    "ttsSendFailed": "Kunde inte skicka TTS. Kontrollera lagets textkanal och botens behörighet att skicka TTS-meddelanden.",
     "prefixCommand-upkeep": "upkeep",
     "upkeepTargetName": "Föremålsnamn, kortnamn eller byggnadsdel",
     "upkeepTimeLeft": "Tid kvar: {time}",

@@ -1,4 +1,7 @@
 {
+    "ttsUsage": "Użyj {prefix}tts '<wiadomość>'.",
+    "ttsTooLong": "Nazwa nadawcy i wiadomość mogą mieć łącznie do 2000 znaków.",
+    "ttsSendFailed": "Nie udało się wysłać TTS. Sprawdź kanał drużyny i uprawnienie bota do wysyłania wiadomości TTS.",
     "prefixCommand-upkeep": "ochrona",
     "upkeepTargetName": "Nazwa przedmiotu, krótka nazwa lub element budynku",
     "upkeepTimeLeft": "Pozostało: {time}",
