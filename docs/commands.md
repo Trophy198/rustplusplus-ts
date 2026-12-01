@@ -155,12 +155,11 @@ Look up the default despawn time for a dropped item in the bundled RustLabs data
 
 ## **/item**
 
-> **Get the details of an item.**
+Use `/item name:Assault Rifle`, `/item name:rifle.ak` or `/item id:1545779598` to see the same item card. The bot uses the bundled RustLabs tables and works without a paired server.
 
-Subcommand | Options | Description | Required
----------- | ------- | ----------- | --------
-&nbsp; | `name` | The name of the item. | `False`
-&nbsp; | `id` | The id of the item. | `False`
+The card shows available values for HP, decay, despawn, stack size, upkeep, crafting ingredients, standard recycler yields and research costs in scrap. A percentage beside a recycler output is the chance of receiving that output.
+
+Building blocks and vehicles also support lookup by name. For example, `/item name:Stone Wall` shows its HP, decay time and upkeep cost. When a vehicle and an inventory item share a name, use the numeric ID for the inventory item.
 
 ![Discord Slash Command item Image](images/slash_commands/item.png)
 

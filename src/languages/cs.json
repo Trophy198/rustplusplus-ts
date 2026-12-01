@@ -1,4 +1,6 @@
 {
+    "itemUpkeepCost": "Náklady na údržbu",
+    "itemNoStats": "Přiložená data pro tuto položku neobsahují žádné statistiky.",
     "prefixCommand-despawn": "despawn",
     "prefixCommand-decay": "decay",
     "decayTargetName": "Název předmětu, stavebního dílu nebo vozidla",

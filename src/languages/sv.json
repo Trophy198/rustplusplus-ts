@@ -1,4 +1,6 @@
 {
+    "itemUpkeepCost": "Underhållskostnad",
+    "itemNoStats": "Det finns ingen statistik för den här posten i medföljande data.",
     "prefixCommand-despawn": "despawn",
     "prefixCommand-decay": "decay",
     "decayTargetName": "Namn på föremålet, byggnadsdelen eller fordonet",

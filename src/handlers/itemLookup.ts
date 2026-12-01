@@ -3,8 +3,14 @@ import type { Languages } from '../managers/LocaleManager';
 import itemCatalog from '../staticFiles/items.json';
 import { findClosestString } from '../utils/utils';
 
-export const items: Record<string, { name: string, shortname: string }> = itemCatalog;
+export const items: Record<string, { name: string, shortname: string, description: string | null }> = itemCatalog;
 const displayNames = [...new Set(Object.values(items).map(item => item.name.toLowerCase()))];
+
+export function formatItemDuration(lang: Languages, seconds: number): string {
+    const unit = seconds % 3600 === 0 ? 'hour' : seconds % 60 === 0 ? 'minute' : 'second';
+    const secondsPerUnit = { second: 1, minute: 60, hour: 3600 };
+    return (seconds / secondsPerUnit[unit]).toLocaleString(lang, { style: 'unit', unit, unitDisplay: 'long' });
+}
 
 export class ItemLookup {
     private readonly keysByName = new Map<string, string>();

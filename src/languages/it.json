@@ -1,4 +1,6 @@
 {
+    "itemUpkeepCost": "Costo di mantenimento",
+    "itemNoStats": "I dati inclusi non contengono statistiche per questa voce.",
     "prefixCommand-despawn": "despawn",
     "prefixCommand-decay": "decadimento",
     "decayTargetName": "Nome dell’oggetto, del blocco da costruzione o del veicolo",

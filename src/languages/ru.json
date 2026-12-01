@@ -1,4 +1,6 @@
 {
+    "itemUpkeepCost": "Стоимость содержания",
+    "itemNoStats": "В комплекте данных нет характеристик для этой записи.",
     "prefixCommand-despawn": "разрушение",
     "prefixCommand-decay": "распад",
     "decayTargetName": "Название предмета, строительного блока или транспорта",

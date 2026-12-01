@@ -1,4 +1,6 @@
 {
+    "itemUpkeepCost": "Bakım maliyeti",
+    "itemNoStats": "Birlikte gelen verilerde bu kayıt için istatistik bulunmuyor.",
     "prefixCommand-despawn": "despawn",
     "prefixCommand-decay": "çürüme",
     "decayTargetName": "Eşya, yapı parçası veya araç adı",

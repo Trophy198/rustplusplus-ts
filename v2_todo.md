@@ -12,7 +12,7 @@
 - [ ] decay — **main 구현** `/decay`로 아이템·건축 부재·탈것의 HP별 예상 부식 시간 조회
 - [ ] despawn — **main 구현** `/despawn`에서 이름·단축 이름 또는 아이템 ID로 바닥에 떨어진 아이템의 기본 소멸 시간 조회
 - [x] help
-- [ ] item
+- [ ] item — **main 구현** `/item`에서 이름·단축 이름·ID로 아이템 정보를, 건축 부재·탈것 이름으로 부식과 유지 비용 등 등록된 수치를 조회
 - [ ] leader — **main 구현** `/leader member`로 팀원에게 위임. 현재 리더의 서버 페어링 사용
 - [x] map
 - [ ] market — **Rust+ 제한** 자판기 상품·가격 조회

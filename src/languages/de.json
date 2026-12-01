@@ -1,4 +1,6 @@
 {
+    "itemUpkeepCost": "Unterhaltskosten",
+    "itemNoStats": "Die mitgelieferten Daten enthalten keine Werte für diesen Eintrag.",
     "prefixCommand-despawn": "despawn",
     "prefixCommand-decay": "zerfall",
     "decayTargetName": "Name des Gegenstands, Bauteils oder Fahrzeugs",
