@@ -33,6 +33,7 @@ import { channelPermissions } from '../templates/channelPermissionsTemplate';
 import * as discordMessages from '../discordUtils/discordMessages';
 import { syncTrackerCard } from '../discordUtils/trackerCards';
 import { stopTrackerPolling, updateTrackerPolling } from '../handlers/trackerPolling';
+import { hasLinkedRoster } from '../handlers/publicRosterPoll';
 import { ConnectionStatus } from './rustPlusManager';
 
 const GLOBAL_SLASH_COMMANDS_DIR = 'discordGlobalSlashCommands'
@@ -555,8 +556,10 @@ export class DiscordManager {
     }
 
     public async setupGuildTrackersChannel(guild: discordjs.Guild) {
-        const trackers = gim.getGuildInstance(guild.id)?.trackerMap ?? {};
-        if (Object.keys(trackers).length) updateTrackerPolling(this);
+        const instance = gim.getGuildInstance(guild.id);
+        if (!instance) return;
+        const trackers = instance.trackerMap;
+        if (Object.keys(trackers).length || hasLinkedRoster(instance)) updateTrackerPolling(this);
         for (const id of Object.keys(trackers)) {
             try {
                 await syncTrackerCard(this, guild.id, id);

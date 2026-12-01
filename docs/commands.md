@@ -221,9 +221,12 @@ The selected Rust server supplies its population and the online/offline status o
 | --- | --- |
 | `/players name` | Show online players. Use `name` for a partial name match or `status` to include offline teammates. |
 | `/players playerid` | Find an exact BattleMetrics player ID in the public online roster. |
+| `/players history` | Show the most recently observed public players on the selected server. Search with `name` (including previous names) or use `playerid` to see one record. |
 | `/players link` / `/players unlink` | As a bot administrator, set or remove the selected Rust server’s BattleMetrics server ID. |
 
 To search beyond your team, set `RPP_BATTLEMETRICS_TOKEN` in the bot environment, restart the bot, then use `/players link`. The token needs BattleMetrics API access. Both search subcommands also accept a one-time `battlemetricsid` server override. Results are scoped to the source shown. Server population can exceed the number of public names. Offline status is available for Rust+ teammates.
+
+With a configured token, linked servers share the 60-second tracker poll, even when no tracker cards exist. History starts with the first successful observation. The bot counts online time between consecutive public sightings up to 90 seconds apart and records when IDs appear, disappear or change names. Observation times are in UTC. A missing name does not establish that a player logged out. Each server keeps currently listed players and its 100 most recently updated former players, with up to 100 changes per player. Unlinking stops collection. Linking the same ID resumes its saved history, while linking a different ID starts a new history for that Rust server.
 
 ## **/recycle**
 

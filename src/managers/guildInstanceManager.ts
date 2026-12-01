@@ -26,7 +26,7 @@ import { log } from '../../index';
 import * as types from '../utils/types';
 import * as vu from '../utils/validationUtils';
 import { Languages, isValidLanguage } from './LocaleManager';
-import { historySchema, type TrackerHistoryRow } from '../structures/trackerHistory';
+import { historySchema, rosterHistorySchema, type TrackerHistoryRow } from '../structures/trackerHistory';
 
 export const VERSION = 1;
 
@@ -266,6 +266,7 @@ export type StorageMonitorConfigMap = { [entityId: types.EntityId]: StorageMonit
 export type SmartSwitchGroupConfigMap = { [groupId: types.GroupId]: SmartSwitchGroupConfig };
 
 export interface ServerInfo {
+    rosterHistory?: { server: string; history: TrackerHistoryRow[] };
     relayServerId?: string;
     /* From FCM notification */
     name: string;
@@ -1484,6 +1485,10 @@ export function isValidServerInfo(object: unknown): object is ServerInfo {
     errors.push(vu.validateType('logo', obj.logo, 'string'));
     errors.push(vu.validateType('url', obj.url, 'string'));
     errors.push(vu.validateType('relayServerId', obj.relayServerId, 'string', undefined));
+    if (obj.rosterHistory !== undefined) {
+        errors.push(vu.validateInterface('rosterHistory', obj.rosterHistory, value =>
+            rosterHistorySchema.safeParse(value).success));
+    }
     errors.push(vu.validateType('ip', obj.ip, 'string'));
     errors.push(vu.validateType('port', obj.port, 'string'));
     errors.push(vu.validateType('messageId', obj.messageId, 'string', null));
@@ -1509,7 +1514,8 @@ export function isValidServerInfo(object: unknown): object is ServerInfo {
 
     const objectKeys = Object.keys(object);
     const missingKeys = validKeys.filter(key => !objectKeys.includes(key));
-    const unknownKeys = objectKeys.filter(key => key !== 'relayServerId' && !validKeys.includes(key));
+    const unknownKeys = objectKeys.filter(key => key !== 'relayServerId' && key !== 'rosterHistory' &&
+        !validKeys.includes(key));
     const hasAllRequiredKeys = missingKeys.length === 0;
     const hasOnlyValidKeys = unknownKeys.length === 0;
 

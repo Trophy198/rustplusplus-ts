@@ -38,7 +38,7 @@ async function commands(t) {
     t.mock.method(instance, 'inGameTeamChatQueueMessage', lines => messages.push(lines));
     const discord = async (sub, options = {}, perms = true) => {
         let msg;
-        const ok = await slash.execute({ validPermissions: (_, admin) => perms === 'admin' || (perms && !admin) }, {
+        const ok = await slash.execute({ client: { token: null }, validPermissions: (_, admin) => perms === 'admin' || (perms && !admin) }, {
             guildId: guild.guildId, options: { getSubcommand: () => sub, getString: key => options[key] ?? null },
             deferReply: async ({ flags }) => assert.equal(flags, MessageFlags.Ephemeral),
             editReply: async reply => { assert.deepEqual(reply.allowedMentions.parse, []); msg = reply.content; }
@@ -158,7 +158,7 @@ test('link and unlink apply only to the selected guild server and only persist w
     const { discord, guild, server } = await commands(t);
     for (const lang of ['en', 'ko']) {
         const schema = slash.getData(lang).toJSON();
-        assert.deepEqual(schema.options.map(s => s.name), ['name', 'playerid', 'link', 'unlink']);
+        assert.deepEqual(schema.options.map(s => s.name), ['name', 'playerid', 'link', 'unlink', 'history']);
     }
     assert.equal((await discord('link', { battlemetricsid: '303' })).ok, false);
     assert.equal((await discord('name', {}, false)).ok, false);

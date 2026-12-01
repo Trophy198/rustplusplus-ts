@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { EmbedBuilder } from 'discord.js';
 import { guildInstanceManager as gim, localeManager as lm, rustPlusManager as rpm, log } from '../../index';
-import { getBattleMetricsRoster } from '../api/battlemetrics';
+import { readPublicRoster } from './publicRosterPoll';
 import type { TrackerPoll } from '../discordUtils/trackerCards';
 import type { DiscordManager } from '../managers/discordManager';
 import type { GuildInstance, Tracker } from '../managers/guildInstanceManager';
@@ -54,9 +54,7 @@ export class PublicTrackerAlerts {
             if (!current()) { this.forget(guild); return; }
             if (!namesByServer.has(watch.bmId)) {
                 // A busy manual refresh may have occupied the card's queue. Share that server's cached request.
-                const read = poll.publicRosters.get(watch.bmId) ?? getBattleMetricsRoster(watch.bmId);
-                poll.publicRosters.set(watch.bmId, read);
-                const roster = await read;
+                const roster = await readPublicRoster(watch.bmId, poll.publicRosters);
                 namesByServer.set(watch.bmId, roster.kind === 'ok' ?
                     new Map(roster.players.map(p => [p.id, p.name])) : null);
             }

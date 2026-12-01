@@ -16,7 +16,7 @@
 - [x] leader — **main 구현** `/leader member`로 팀원에게 위임. 현재 리더의 서버 페어링 사용
 - [x] map
 - [ ] market — **Rust+ 제한** 자판기 상품·가격 조회
-- [x] players — **main 구현** `/players name`은 Rust+ 팀원의 접속 상태와 서버 전체 인원수를 표시합니다. `/players link`로 서버 ID를 연결하고 `.env`에 `RPP_BATTLEMETRICS_TOKEN`을 설정하면 공개 온라인 명단을 이름 또는 `/players playerid`로 검색할 수 있습니다. BattleMetrics API 이용 권한이 필요하며 서버 전체의 오프라인·이름 변경 이력은 제공하지 않습니다.
+- [x] players — **main 구현** `/players name`은 Rust+ 팀원의 접속 상태와 서버 전체 인원수를 표시합니다. `/players link`로 서버 ID를 연결하고 `.env`에 `RPP_BATTLEMETRICS_TOKEN`을 설정하면 공개 온라인 명단을 이름 또는 `/players playerid`로 검색할 수 있습니다. `/players history`에서는 연결 후 관측한 공개 ID의 접속 시간·이름 변경을 조회합니다. 공개 명단 이탈은 오프라인 여부를 확정하지 않습니다.
 - [x] recycle — **main 구현** `/recycle`로 재활용기 종류별 1개 산출물·확률과 지정 수량의 최종 재료 기대값 조회
 - [x] research — **main 구현** `/research`로 연구대 비용, 필요한 작업대 등급과 테크 트리의 개별·누적 해금 비용 조회
 - [x] reset
@@ -84,7 +84,7 @@
 - [x] Trackers — 서버 카드에서 생성, Discord 트래커 채널 복구·새로고침·삭제. 토큰 없이 Rust+ 팀원 상태를 조회하고 BattleMetrics ID는 공개 온라인 명단과 대조
 
 ## Battlemetrics
-- [ ] Class — **부분 이식** 공개 명단 조회·캐시와 지정한 트래커 대상의 접속 시간·이름 변경 기록 구현. 서버 전체 플레이어 이력은 미구현
+- [x] Class — 연결한 서버의 공개 명단 전체에서 ID별 등장·이탈·이름 변경·관측 접속 시간을 보관. `/players history`에서 현재·이전 이름 또는 ID로 조회하며 트래커 카드 없이도 수집
 - [x] handler — `/players`·`!player` 요청과 트래커 자동 갱신에서 공개 명단을 조회. 한 주기에 같은 BattleMetrics 서버는 한 번만 조회
 
 ## Modules

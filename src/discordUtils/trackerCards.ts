@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, ComponentType, DiscordAPIError, EmbedBuilder,
     escapeMarkdown, RESTJSONErrorCodes } from 'discord.js';
 import { guildInstanceManager as gim, localeManager as lm, rustPlusManager as rpm } from '../../index';
-import { getBattleMetricsRoster } from '../api/battlemetrics';
+import { readPublicRoster } from '../handlers/publicRosterPoll';
 import { rustRoster } from '../handlers/rustRoster';
 import type { DiscordManager } from '../managers/discordManager';
 import type { GuildInstance, Tracker } from '../managers/guildInstanceManager';
@@ -11,7 +11,7 @@ import type { HistoryObservation, HistorySample } from '../structures/trackerHis
 
 export interface TrackerPoll {
     teams: Map<string, ReturnType<typeof rustRoster>>;
-    publicRosters: Map<string, ReturnType<typeof getBattleMetricsRoster>>;
+    publicRosters: Map<string, ReturnType<typeof readPublicRoster>>;
     teamMembers: WeakMap<Tracker, ReadonlySet<string>>;
     historySamples: Map<Tracker, HistorySample>;
     active: (guildId: string) => boolean;
@@ -51,7 +51,7 @@ async function trackerContent(guild: GuildInstance, tracker: Tracker, poll?: Tra
     const source = needsTeam ? teamSource(guild, tracker.serverId) : undefined;
     const [rust, roster] = await Promise.all([
         source ? readOnce(poll?.teams, source.key, () => rustRoster(source.instance, false)) : undefined,
-        needsPublic && bmId ? readOnce(poll?.publicRosters, bmId, () => getBattleMetricsRoster(bmId)) : undefined
+        needsPublic && bmId ? readPublicRoster(bmId, poll?.publicRosters) : undefined
     ]);
     const team = rust?.team;
     const members = new Map(team?.members.map(p => [p.steamId, p]));

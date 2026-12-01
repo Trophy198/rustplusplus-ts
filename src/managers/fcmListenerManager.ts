@@ -532,6 +532,7 @@ function storePairedServer(gInstance: GuildInstance, serverId: types.ServerId, b
         markerMap: previous ? previous.markerMap : {},
         noteMap: previous ? previous.noteMap : {},
         battlemetricsId: previous?.battlemetricsId ?? null,
+        rosterHistory: previous?.rosterHistory,
         smartSwitchConfigMap: previous ? previous.smartSwitchConfigMap : {},
         smartAlarmConfigMap: previous ? previous.smartAlarmConfigMap : {},
         storageMonitorConfigMap: previous ? previous.storageMonitorConfigMap : {},

@@ -332,6 +332,9 @@ test('automatic BattleMetrics polling shares a public response, isolates unlinke
         await advance();
         assert.equal(fetch.mock.callCount(), 2); // One at creation, one in the entire poll.
         assert.equal(api.mock.callCount(), 1);
+        for (const server of [state().serverInfoMap.rust, second.serverInfoMap.rust]) {
+            assert.deepEqual(server.rosterHistory.history.map(row => [row.id, row.name]), [['41', 'After']]);
+        }
         assert.equal(card().embed.description, 'After · Online');
         assert.match(card('other-list').embed.description, /42 · Status unknown/);
         assert.match(card('unlinked').embed.description, /players link/);
@@ -736,4 +739,144 @@ test('cached roster samples cannot backdate a new session or bridge a paused wor
     assert.equal(record(280, 240, 'first'), 55); // Source stamps are 85s apart but the worker missed two minutes.
     assert.equal(record(310, 300, 'new'), 55);
     assert.equal(record(370, 360, 'new'), 105);
+});
+
+function publicList(id, entries) {
+    return Response.json({ data: { id, type: 'server', attributes: {
+        status: 'online', name: 'Mock Rust', players: entries.length
+    } }, included: entries.map(([id, name, hidden = false]) => ({
+        type: 'player', id, attributes: { name, private: hidden }
+    })) });
+}
+
+function playersCommand(dm, interaction) {
+    const slash = require('../dist/src/discordGuildSlashCommands/players').default;
+    return async (action, options = {}, overrides = {}) => {
+        let reply;
+        const ok = await slash.execute(dm, interaction('players', {
+            options: { getSubcommand: () => action, getString: key => options[key] ?? null },
+            editReply: async data => { assert.deepEqual(data.allowedMentions.parse, []); reply = data; }, ...overrides
+        }));
+        return { ok, content: reply.content };
+    };
+}
+
+test('a linked server records untracked public players without a tracker channel and searches previous names offline', async t => {
+    const { dm, guild, state, fetch, restart, interaction, messages } = fixture(t);
+    const advance = pollClock(t);
+    const command = playersCommand(dm, interaction);
+    state().guildChannelIds.trackers = null;
+    process.env.RPP_BATTLEMETRICS_TOKEN = 'offline-only';
+    let entries = [['10', 'Alpha'], ['99', 'Hidden', true]];
+    let denied = false;
+    fetch.mock.mockImplementation(async url => denied ? new Response(null, { status: 403 }) :
+        publicList(new URL(url).pathname.split('/').pop(), entries));
+    const rows = () => state().serverInfoMap.other.rosterHistory.history;
+    const row = id => rows().find(row => row.id === id);
+    await command('link', { battlemetricsid: '8501' });
+    await dm.setupGuildTrackersChannel(guild);
+    await advance();
+    assert.equal(rows().length, 1);
+    assert.deepEqual(row('10').events, []);
+    entries = [['10', 'Beta'], ['11', 'Beta'], ['99', 'Hidden', true]];
+    await advance();
+    assert.equal(row('10').onlineSeconds, 60);
+    assert.deepEqual(row('10').events.map(e => e.kind), ['rename']);
+    assert.deepEqual(row('11').events.map(e => e.kind), ['up']);
+    entries = [];
+    await advance();
+    assert.deepEqual(row('11').events.map(e => e.kind), ['up', 'down']);
+    denied = true;
+    await advance();
+    denied = false;
+    entries = [['11', 'Beta']];
+    await advance();
+    assert.equal(row('11').events.length, 2);
+    assert.equal(row('11').onlineSeconds, 0);
+    assert.equal(fetch.mock.callCount(), 5);
+    delete process.env.RPP_BATTLEMETRICS_TOKEN;
+    const prior = await command('history', { name: 'aLPha' }, { admin: false });
+    assert.match(prior.content, /Alpha → Beta/);
+    assert.match(prior.content, /#10/);
+    assert.match(prior.content, /Observed online time · 1m/);
+    assert.match(prior.content, /Left the public roster/);
+    const both = await command('history', { name: 'bet' });
+    assert.match(both.content, /#10/);
+    assert.match(both.content, /#11/);
+    assert.doesNotMatch(both.content, /#99|Hidden/);
+    assert.doesNotMatch((await command('history', { name: 'Hidden' })).content, /Hidden/);
+    assert.equal((await command('history', { playerid: '11' }, { denied: true })).ok, false);
+    assert.equal(fetch.mock.callCount(), 5);
+    assert.equal(messages.size, 0);
+    restart();
+    process.env.RPP_BATTLEMETRICS_TOKEN = 'offline-only';
+    await advance();
+    assert.equal(row('11').onlineSeconds, 0);
+    await advance();
+    assert.equal(row('11').onlineSeconds, 60);
+    assert.deepEqual(state().trackerMap, {});
+    assert.equal(state().serverInfoMap.rust.rosterHistory, undefined);
+});
+
+test('unlink and same-ID relink cannot import an in-flight roster or count the unlinked interval', async t => {
+    const { dm, state, fetch, interaction, restart } = fixture(t);
+    const advance = pollClock(t);
+    const command = playersCommand(dm, interaction);
+    process.env.RPP_BATTLEMETRICS_TOKEN = 'offline-only';
+    let delayed;
+    const live = async url => publicList(new URL(url).pathname.split('/').pop(), [['21', 'Visible']]);
+    fetch.mock.mockImplementation(live);
+    await command('link', { battlemetricsid: '8511' });
+    await advance();
+    await advance();
+    const history = () => state().serverInfoMap.other.rosterHistory.history;
+    assert.equal(history()[0].onlineSeconds, 60);
+    fetch.mock.mockImplementationOnce(() => new Promise(resolve => { delayed = resolve; }));
+    await advance();
+    assert.equal(typeof delayed, 'function');
+    await command('unlink');
+    assert.match((await command('history')).content, /players link/);
+    await command('link', { battlemetricsid: '8511' });
+    delayed(publicList('8511', [['22', 'Stale response']]));
+    await new Promise(r => setImmediate(r));
+    assert.deepEqual(history().map(r => r.id), ['21']);
+    await advance();
+    assert.equal(history()[0].onlineSeconds, 60);
+    const fail = t.mock.method(app.guildInstanceManager, 'updateGuildInstance', () => false);
+    assert.equal((await command('link', { battlemetricsid: '8512' })).ok, false);
+    assert.equal(state().serverInfoMap.other.battlemetricsId, '8511');
+    assert.equal(history()[0].onlineSeconds, 60);
+    fail.mock.restore();
+    await command('link', { battlemetricsid: '8512' });
+    assert.deepEqual(history(), []);
+    await advance();
+    assert.equal(history()[0].server, '8512');
+    assert.equal(history()[0].onlineSeconds, 0);
+    await command('unlink');
+    const calls = fetch.mock.callCount();
+    await advance();
+    assert.equal(fetch.mock.callCount(), calls);
+    restart();
+    await command('link', { battlemetricsid: '8512' });
+    assert.equal(history()[0].name, 'Visible');
+});
+
+test('server history keeps current players and 100 former IDs even when the first roster after restart is empty', async t => {
+    const { dm, guild, state, fetch, restart } = fixture(t);
+    const advance = pollClock(t);
+    state().serverInfoMap.other.battlemetricsId = '8531';
+    process.env.RPP_BATTLEMETRICS_TOKEN = 'offline-only';
+    let entries = Array.from({ length: 160 }, (_, i) => [String(1000 + i), 'Public ' + i]);
+    fetch.mock.mockImplementation(async () => publicList('8531', entries));
+    await dm.setupGuildTrackersChannel(guild);
+    await advance();
+    assert.equal(state().serverInfoMap.other.rosterHistory.history.length, 160);
+    restart();
+    entries = [];
+    await advance();
+    const rows = state().serverInfoMap.other.rosterHistory.history;
+    assert.equal(rows.length, 100);
+    assert.ok(rows.every(r => !r.events.length && r.onlineSeconds === 0));
+    restart();
+    assert.equal(state().serverInfoMap.other.rosterHistory.history.length, 100);
 });

@@ -18,7 +18,8 @@ const publicPlayer = z.object({
     attributes: z.object({ name: z.string().trim().min(1), private: z.literal(false) })
 });
 
-type Roster = { kind: 'ok'; server: string; observedAt: number; players: { id: string; name: string }[] } |
+export type PublicRoster = { kind: 'ok'; server: string; observedAt: number; players: { id: string; name: string }[] };
+type Roster = PublicRoster |
     { kind: 'noToken' | 'denied' | 'rateLimit' | 'unavailable' | 'noRoster' | 'invalidId' };
 
 const cache = new Map<string, { expires: number; result: Promise<Roster> }>();

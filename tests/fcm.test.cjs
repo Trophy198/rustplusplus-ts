@@ -105,6 +105,18 @@ test('two credentials receive only their subscriptions through replacement, remo
         assert.equal(guild.pairingDataMap[key][accounts[0]].playerToken, 100);
         assert.equal(guild.pairingDataMap[key][accounts[1]].playerToken, 101);
     }
+    const linked = guilds[0].serverInfoMap['relay-' + id];
+    linked.battlemetricsId = '9150';
+    const history = { server: '9150', history: [{ source: 'bm', server: '9150', id: '57', name: 'Observer',
+        onlineSeconds: 60, updatedAt: 180, lastOnlineAt: 180, events: [] }] };
+    linked.rosterHistory = history;
+    frame(second, 'repair-server', 'pair', 'pairing', {
+        type: 'server', id, playerId: accounts[1], playerToken: '101', name: 'Repaired', desc: '', img: '', logo: '', url: ''
+    });
+    await tick();
+    const repaired = guilds[0].serverInfoMap['relay-' + id];
+    assert.equal(repaired.name, 'Repaired');
+    assert.equal(repaired.rosterHistory, history);
     const unknownServer = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
     const entityId = '18446744073709551615';
     const pairDevice = (socket, notificationId, owner, entity) => frame(socket, notificationId, 'pair', 'pairing', {

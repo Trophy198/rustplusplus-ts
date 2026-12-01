@@ -24,6 +24,7 @@ import {
     log, credentialsManager as cm, fcmListenerManager as flm, guildInstanceManager as gim,
     rustPlusManager as rpm
 } from '../../index';
+import { hasLinkedRoster } from '../handlers/publicRosterPoll';
 import { updateTrackerPolling } from '../handlers/trackerPolling';
 import { DiscordManager } from '../managers/discordManager';
 import { GuildInstance } from '../managers/guildInstanceManager';
@@ -57,5 +58,5 @@ export async function execute(dm: DiscordManager, guild: discordjs.Guild) {
 
     /* Delete guild instance file last */
     gim.deleteGuildInstance(guild.id);
-    if (Object.keys(gInstance.trackerMap).length) updateTrackerPolling(dm);
+    if (Object.keys(gInstance.trackerMap).length || hasLinkedRoster(gInstance)) updateTrackerPolling(dm);
 }

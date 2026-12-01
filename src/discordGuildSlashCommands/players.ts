@@ -3,6 +3,8 @@ import { ChatInputCommandInteraction, escapeMarkdown, MessageFlags, SlashCommand
 import { guildInstanceManager as gim, localeManager as lm, rustPlusManager as rpm } from '../../index';
 import { battleMetricsId } from '../api/battlemetrics';
 import { lookupPlayers } from '../handlers/players';
+import { serverHistoryReply } from '../discordUtils/trackerHistory';
+import { updateTrackerPolling } from '../handlers/trackerPolling';
 import type { DiscordManager } from '../managers/discordManager';
 import type { Languages } from '../managers/LocaleManager';
 
@@ -24,7 +26,10 @@ export default {
                     .setMaxLength(20)).addStringOption(serverId))
             .addSubcommand(s => s.setName('link').setDescription(t('link'))
                 .addStringOption(o => serverId(o).setRequired(true)))
-            .addSubcommand(s => s.setName('unlink').setDescription(t('unlink')));
+            .addSubcommand(s => s.setName('unlink').setDescription(t('unlink')))
+            .addSubcommand(s => s.setName('history').setDescription(t('history'))
+                .addStringOption(o => o.setName('playerid').setDescription(t('historyId')).setMaxLength(20))
+                .addStringOption(o => o.setName('name').setDescription(t('historyName')).setMaxLength(100)));
     },
     async execute(dm: DiscordManager, interaction: ChatInputCommandInteraction) {
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
@@ -48,15 +53,31 @@ export default {
         if (mapping) {
             if (!selected) return reply('players_selectServer');
             const previous = selected.battlemetricsId;
+            const priorHistory = selected.rosterHistory;
             selected.battlemetricsId = action === 'link' ? bmId : null;
+            if (bmId && action === 'link' && bmId !== previous) {
+                const history = priorHistory?.server === bmId ? priorHistory.history : [];
+                selected.rosterHistory = { server: bmId, history };
+            }
             if (!gim.updateGuildInstance(guild.guildId)) {
                 selected.battlemetricsId = previous;
+                selected.rosterHistory = priorHistory;
                 return reply('errorDescUnknownError');
             }
+            updateTrackerPolling(dm);
             return reply(action === 'link' ? 'players_linked' : 'players_unlinked', true,
                 { server: escapeMarkdown(selected.name), id: bmId ?? '' });
         }
         if (!selected && !bmId) return reply('players_selectServer');
+        if (action === 'history') {
+            if (!selected?.battlemetricsId) return reply('players_noMapping');
+            if (!selected.rosterHistory?.history.length && !process.env.RPP_BATTLEMETRICS_TOKEN?.trim()) {
+                return reply('players_noToken');
+            }
+            const name = interaction.options.getString('name');
+            await interaction.editReply(serverHistoryReply(guild, selected, playerId, name));
+            return true;
+        }
         // Only combine named players and Rust+ team/population from the same server.
         const localId = !bmId || selected?.battlemetricsId === bmId ? selectedId :
             Object.keys(guild.serverInfoMap).find(id => guild.serverInfoMap[id].battlemetricsId === bmId);
