@@ -8,12 +8,12 @@ function client(t, language) {
     const guildId = 'item-' + language;
     guilds.set(guildId, { generalSettings: { language } });
     t.after(() => guilds.delete(guildId));
-    return async (options, allowed = true) => {
+    return async (options, allowed = true, full = false) => {
         let reply;
         const ok = await slash.execute(dm, {
             guildId, allowed, options: { getString: key => options[key] ?? null },
             deferReply: async ({ flags }) => assert.equal(flags, MessageFlags.Ephemeral),
-            editReply: async payload => { reply = typeof payload === 'string' ? payload : payload.embeds[0].toJSON(); }
+            editReply: async payload => { reply = typeof payload === 'string' || full ? payload : payload.embeds[0].toJSON(); }
         });
         assert.equal(ok, allowed);
         return reply;
@@ -28,7 +28,7 @@ test('/item resolves inventory items offline and reports quantities, probabiliti
     const ask = client(t, 'en');
     const command = slash.getData('en').toJSON();
     assert.equal(command.name, 'item');
-    assert.deepEqual(command.options.map(option => option.name), ['name', 'id']);
+    assert.deepEqual(command.options.map(option => option.name), ['name', 'id', 'detail', 'filter']);
     const card = await ask({ name: 'Assault Rifle', id: '-151838493' });
     assert.deepEqual(card, await ask({ name: 'rifle.ak' }));
     assert.deepEqual(card, await ask({ id: '1545779598' }));
@@ -56,12 +56,50 @@ test('/item distinguishes world objects from inventory variants and missing stat
     const inventoryHeli = await ask({ id: '1113514903' });
     assert.equal(inventoryHeli.title, 'Attack Helicopter (1113514903)');
     assert.match(inventoryHeli.description, /helicopter/i);
-    assert.equal(inventoryHeli.footer.text, '저장소 데이터에 이 항목의 세부 수치가 없습니다.');
-    assert.equal((await ask({ name: 'Bradley APC' })).footer.text, inventoryHeli.footer.text);
+    assert.equal(fields(inventoryHeli)['최대 중첩 수량'], '1');
+    assert.equal((await ask({ name: 'Bradley APC' })).footer.text, '저장소 데이터에 이 항목의 세부 수치가 없습니다.');
     assert.equal(await ask({}), '아이템 이름이나 ID를 입력하세요.');
     assert.match(await ask({ id: 'Stone Wall' }), /찾을 수 없습니다/);
     assert.match(await ask({ name: 'zzzz99999' }), /찾을 수 없습니다/);
     const refused = await ask({ name: 'Stone Wall' }, false);
     assert.equal(typeof refused, 'string');
     assert.doesNotMatch(refused, /Stone Wall/);
+});
+
+test('/item durability reads one target, shows every matching row and distinguishes condition from structure damage', async t => {
+    const ask = client(t, 'en');
+    const files = t.mock.method(require('node:fs/promises'), 'readFile');
+    await ask({ name: 'Stone Wall' });
+    assert.equal(files.mock.callCount(), 0);
+    const all = await ask({ name: 'Stone Wall', detail: 'durability' }, true, true);
+    assert.equal(files.mock.callCount(), 1);
+    assert.match(String(files.mock.calls[0].arguments[0]), /durability[/\\]buildingBlocks-/);
+    const card = all.embeds[0].toJSON();
+    assert.ok(card.description.length <= 4096);
+    assert.match(card.footer.text, /RustLabs/);
+    const attachment = all.files[0].attachment.toString('utf8');
+    assert.equal(attachment.split('\n').length - 1, 267);
+    assert.match(attachment, /Assault Rifle \(guns \/ hard\).*5\.56 Rifle Ammo ×2,000/);
+    assert.match(attachment, /melee \/ soft/);
+    const filtered = await ask({ name: 'Stone Wall', detail: 'durability', filter: 'PIckaxe' });
+    assert.ok(filtered.description.split('\n').every(s => s.toLowerCase().includes('pickaxe')));
+    const vest = await ask({ name: 'ballistic.vest', detail: 'durability' });
+    assert.equal(fields(vest)['Maximum item condition (game data)'], '300');
+    const furnace = await ask({ id: '-1999722522', detail: 'durability', filter: 'nonexistent' });
+    assert.match(furnace.description, /No matching rows/);
+    assert.equal(typeof await ask({ name: 'Stone Wall', detail: 'durability' }, false), 'string');
+});
+
+test('/item smelting searches by device, input or output and preserves time, wood, quantity and chance', async t => {
+    const ask = client(t, 'en');
+    const query = (name, filter) => ask({ name, detail: 'smelting', filter });
+    const oven = await query('furnace', 'metal.ore');
+    assert.match(oven.description, /Furnace · Metal Ore → Metal Fragments ×1 · 3\.33 sec · Wood ×1\.67/);
+    const input = await query('metal.ore', 'electric');
+    assert.match(input.description, /Electric Furnace · Metal Ore → Metal Fragments/);
+    assert.doesNotMatch(input.description, /Wood/);
+    const output = await query('charcoal', 'furnace.large');
+    assert.match(output.description, /Large Furnace · Wood → Charcoal ×1 · 75%/);
+    assert.match((await query('rifle.ak', '')).description, /No matching rows/);
+    assert.match(await ask({ name: 'furnace', filter: 'metal' }), /Choose a detail/);
 });

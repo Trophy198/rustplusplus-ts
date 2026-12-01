@@ -13,6 +13,17 @@ execFileSync(process.execPath, [require.resolve('typescript/bin/tsc'), '-p', pat
 
 fs.copyFileSync(path.join(__dirname, '.env.template'), path.join(output, '../scripts/.env.template'));
 
+// Load only the selected target when serving a durability lookup on a small bot host.
+const durabilityDir = path.join(output, 'staticFiles', 'durability');
+fs.mkdirSync(durabilityDir, { recursive: true });
+const durability = JSON.parse(fs.readFileSync(path.join(source, 'staticFiles', 'rustlabsDurabilityData.json'), 'utf8'));
+for (const [group, targets] of Object.entries(durability)) {
+    for (const [key, rows] of Object.entries(targets)) {
+        const file = group + '-' + Buffer.from(key).toString('base64url') + '.json';
+        fs.writeFileSync(path.join(durabilityDir, file), JSON.stringify(rows));
+    }
+}
+
 for (const directory of ['languages', 'resources', 'staticFiles']) {
     fs.cpSync(path.join(source, directory), path.join(output, directory), { recursive: true });
 }

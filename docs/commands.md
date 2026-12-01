@@ -162,6 +162,12 @@ The card shows available values for HP, decay, despawn, stack size, upkeep, craf
 
 Building blocks and vehicles also support lookup by name. For example, `/item name:Stone Wall` shows its HP, decay time and upkeep cost. When a vehicle and an inventory item share a name, use the numeric ID for the inventory item.
 
+Use `/item name:Stone Wall detail:durability filter:pickaxe` for the listed tool quantity, side, time and resource costs. On inventory items, the durability view also shows the game's maximum condition when applicable. Use `/item name:furnace detail:smelting` for furnace recipes, or `/item name:metal.ore detail:smelting` to find furnaces that accept the material. Large result sets include a full text attachment.
+
+The repository checks the public Rust Dedicated Server depot daily for item IDs, names, descriptions, stack sizes and maximum condition. A changed catalog reaches an installed bot on its next code update, build and restart. To import an installed server's files yourself, run `node scripts/process_items.js "/path/to/RustDedicated/Bundles/items"`. Add `--check` to report pending changes without writing. The importer retains retired IDs for older inventories and rejects incomplete imports covering less than 90% of known IDs.
+
+The game item JSON does not include the tool-versus-target tables or furnace recipes. Those views use the bundled RustLabs snapshots (durability data last updated September 2024, smelting November 2023). On 1 December 2026 the public furnace page listed seven smelting rows and the bundled furnace table contained eight. For manual comparison, build the bot and run `node scripts/process_rustlabs.js`. On a successful crawl it writes candidate tables to `temp/rustlabs-import/`. HTTP or markup failures leave the bundled tables intact. [Rust Dedicated Server](https://wiki.facepunch.com/rust/Creating-a-server) · [RustLabs furnace table](https://wiki.rustclash.com/item/furnace)
+
 ![Discord Slash Command item Image](images/slash_commands/item.png)
 
 

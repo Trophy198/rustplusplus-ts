@@ -24,7 +24,7 @@ const Axios = require('axios');
 const Fs = require('fs');
 const Path = require('path');
 
-const Utils = require('../utils/utils.js');
+const Utils = require('../dist/src/utils/utils.js');
 
 
 /* Constants */
@@ -108,7 +108,7 @@ const RUSTLABS_ALL_OTHER_REGEX = /\/entity\/(.*?)">(.*?)</gm
 
 /* Global variables */
 
-const ITEMS = JSON.parse(Fs.readFileSync(Path.join(__dirname, '..', 'staticFiles', 'items.json'), 'utf8'));
+const ITEMS = JSON.parse(Fs.readFileSync(Path.join(__dirname, '..', 'src', 'staticFiles', 'items.json'), 'utf8'));
 
 const rustlabsLootContainers = new Object();
 const rustlabsBuildingBlocks = new Object();
@@ -135,9 +135,10 @@ rustlabsUpkeepData['other'] = new Object();
 
 async function scrape(url) {
     try {
-        return await Axios.get(url);
+        return await Axios.get(url, { timeout: 20000 });
     }
     catch (e) {
+        console.error('RustLabs request failed:', e.message);
         return {};
     }
 }
@@ -216,6 +217,7 @@ async function processAllItems() {
         ]);
     }
 
+    if (!rustlabsItemNames.length) throw new Error('No items found in RustLabs index');
     rustlabsItemNames.sort();
     const rustlabsNumberOfItems = rustlabsItemNames.length;
 
@@ -268,6 +270,7 @@ async function processAllBuildingBlocks() {
         ]);
     }
 
+    if (!rustlabsBuildingBlockNames.length) throw new Error('No building blocks found in RustLabs index');
     rustlabsBuildingBlockNames.sort();
     const rustlabsNumberOfBuildingBlocks = rustlabsBuildingBlockNames.length;
 
@@ -312,6 +315,7 @@ async function processAllOther() {
         ]);
     }
 
+    if (!rustlabsOtherNames.length) throw new Error('No entities found in RustLabs index');
     rustlabsOtherNames.sort();
     const rustlabsNumberOfOther = rustlabsOtherNames.length;
 
@@ -1026,19 +1030,20 @@ function processItemUpkeep(rustlabsName, shortname, name, data, type = 'items') 
 async function main() {
     await processAll();
 
-    /* Populate the json files */
-    Fs.writeFileSync(`${__dirname}/rustlabsBuildingBlocks.json`, JSON.stringify(rustlabsBuildingBlocks, null, 2));
-    Fs.writeFileSync(`${__dirname}/rustlabsOther.json`, JSON.stringify(rustlabsOther, null, 2));
+    const output = Path.join(__dirname, '..', 'temp', 'rustlabs-import');
+    Fs.mkdirSync(output, { recursive: true });
+    Fs.writeFileSync(`${output}/rustlabsBuildingBlocks.json`, JSON.stringify(rustlabsBuildingBlocks, null, 2));
+    Fs.writeFileSync(`${output}/rustlabsOther.json`, JSON.stringify(rustlabsOther, null, 2));
 
-    Fs.writeFileSync(`${__dirname}/rustlabsCraftData.json`, JSON.stringify(rustlabsCraftData, null, 2));
-    Fs.writeFileSync(`${__dirname}/rustlabsResearchData.json`, JSON.stringify(rustlabsResearchData, null, 2));
-    Fs.writeFileSync(`${__dirname}/rustlabsRecycleData.json`, JSON.stringify(rustlabsRecycleData, null, 2));
-    Fs.writeFileSync(`${__dirname}/rustlabsDurabilityData.json`, JSON.stringify(rustlabsDurabilityData, null, 2));
-    Fs.writeFileSync(`${__dirname}/rustlabsSmeltingData.json`, JSON.stringify(rustlabsSmeltingData, null, 2));
-    Fs.writeFileSync(`${__dirname}/rustlabsDespawnData.json`, JSON.stringify(rustlabsDespawnData, null, 2));
-    Fs.writeFileSync(`${__dirname}/rustlabsStackData.json`, JSON.stringify(rustlabsStackData, null, 2));
-    Fs.writeFileSync(`${__dirname}/rustlabsDecayData.json`, JSON.stringify(rustlabsDecayData, null, 2));
-    Fs.writeFileSync(`${__dirname}/rustlabsUpkeepData.json`, JSON.stringify(rustlabsUpkeepData, null, 2));
+    Fs.writeFileSync(`${output}/rustlabsCraftData.json`, JSON.stringify(rustlabsCraftData, null, 2));
+    Fs.writeFileSync(`${output}/rustlabsResearchData.json`, JSON.stringify(rustlabsResearchData, null, 2));
+    Fs.writeFileSync(`${output}/rustlabsRecycleData.json`, JSON.stringify(rustlabsRecycleData, null, 2));
+    Fs.writeFileSync(`${output}/rustlabsDurabilityData.json`, JSON.stringify(rustlabsDurabilityData, null, 2));
+    Fs.writeFileSync(`${output}/rustlabsSmeltingData.json`, JSON.stringify(rustlabsSmeltingData, null, 2));
+    Fs.writeFileSync(`${output}/rustlabsDespawnData.json`, JSON.stringify(rustlabsDespawnData, null, 2));
+    Fs.writeFileSync(`${output}/rustlabsStackData.json`, JSON.stringify(rustlabsStackData, null, 2));
+    Fs.writeFileSync(`${output}/rustlabsDecayData.json`, JSON.stringify(rustlabsDecayData, null, 2));
+    Fs.writeFileSync(`${output}/rustlabsUpkeepData.json`, JSON.stringify(rustlabsUpkeepData, null, 2));
 }
 
 main();

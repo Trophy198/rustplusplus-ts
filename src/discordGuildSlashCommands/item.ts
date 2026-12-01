@@ -3,6 +3,8 @@ import { guildInstanceManager as gim, localeManager as lm } from '../../index';
 import { formatItemDuration, formatMaterial, ItemLookup, items, workbenchTier } from '../handlers/itemLookup';
 import { formatRecycleYield, recycleYield } from '../handlers/recycle';
 import { researchCostLines } from '../handlers/research';
+import { itemDetails } from '../handlers/itemDetails';
+import { itemStackSize } from '../handlers/stack';
 import { upkeepMaterials } from '../handlers/upkeep';
 import type { DiscordManager } from '../managers/discordManager';
 import type { Languages } from '../managers/LocaleManager';
@@ -44,8 +46,8 @@ function itemCard(lang: Languages, key: string, name: string) {
     }
     const dropped = entry(despawn, key);
     if (dropped) field(label('despawnTime'), formatItemDuration(lang, dropped.time));
-    const stack = entry(stacks, key);
-    if (stack) field(label('stackSize'), stack.quantity);
+    const stack = itemStackSize(key);
+    if (stack) field(label('stackSize'), stack);
     const maintenance = upkeepMaterials(key);
     if (maintenance.length) field(label('itemUpkeepCost'), maintenance.join('\n'));
 
@@ -67,7 +69,12 @@ export default {
     getData(lang: Languages) {
         return new SlashCommandBuilder().setName('item').setDescription(lm.getIntl(lang, 'commandsItemDesc'))
             .addStringOption(o => o.setName('name').setDescription(lm.getIntl(lang, 'theNameOfTheItem')))
-            .addStringOption(o => o.setName('id').setDescription(lm.getIntl(lang, 'theIdOfTheItem')));
+            .addStringOption(o => o.setName('id').setDescription(lm.getIntl(lang, 'theIdOfTheItem')))
+            .addStringOption(o => o.setName('detail').setDescription(lm.getIntl(lang, 'itemDetailChoice')).addChoices(
+                { name: lm.getIntl(lang, 'itemDurability'), value: 'durability' },
+                { name: lm.getIntl(lang, 'itemSmelting'), value: 'smelting' }))
+            .addStringOption(o => o.setName('filter').setDescription(lm.getIntl(lang, 'itemDetailFilter'))
+                .setMaxLength(80));
     },
     async execute(dm: DiscordManager, interaction: ChatInputCommandInteraction) {
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
@@ -80,8 +87,13 @@ export default {
         const lang = guild.generalSettings.language;
         const name = interaction.options.getString('name')?.trim();
         const result = targets.resolve(lang, name || interaction.options.getString('id') || '', !name);
-        const reply = typeof result === 'string' ? result : { embeds: [itemCard(lang, result.key, result.name)] };
-        await interaction.editReply(reply);
+        const detail = interaction.options.getString('detail');
+        const filter = interaction.options.getString('filter') ?? '';
+        if (typeof result === 'string') await interaction.editReply(result);
+        else if (detail === 'durability' || detail === 'smelting') {
+            await interaction.editReply(await itemDetails(lang, result.key, result.name, detail, filter));
+        } else if (filter) await interaction.editReply(lm.getIntl(lang, 'itemChooseDetail'));
+        else await interaction.editReply({ embeds: [itemCard(lang, result.key, result.name)] });
         return true;
     }
 };

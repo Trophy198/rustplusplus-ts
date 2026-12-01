@@ -1,0 +1,55 @@
+name: Update Rust item catalog
+on:
+  schedule:
+    - cron: '37 4 * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/update-items.yml'
+      - 'scripts/process_items.js'
+
+permissions:
+  contents: write
+concurrency:
+  group: update-rust-items
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Download item definitions from the public dedicated-server depot
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --fail --location --silent --show-error --retry 3 -o downloader.zip \
+            https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_3.4.0/DepotDownloader-linux-x64.zip
+          echo 'a999dec66b4850fc961bd50366696d23c2d0fad7b18790e6a5647b2f19097a53  downloader.zip' | sha256sum --check
+          unzip -q downloader.zip -d downloader
+          chmod +x downloader/DepotDownloader
+          printf '%s\n' 'regex:^Bundles/items/[^/]+\.json$' > item-files.txt
+          downloader/DepotDownloader -app 258550 -depot 258554 -os linux -filelist item-files.txt -dir rust-items
+      - name: Validate and refresh the catalog
+        run: |
+          node --test tests/item-import.test.cjs
+          node scripts/process_items.js "$RUNNER_TEMP/rust-items/Bundles/items"
+          node scripts/process_items.js "$RUNNER_TEMP/rust-items/Bundles/items" --check
+      - name: Commit changed definitions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- src/staticFiles/items.json; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- src/staticFiles/items.json
+          git commit -m 'Update Rust item catalog from the public Steam depot'
+          gh auth setup-git
+          git push origin HEAD:"$GITHUB_REF_NAME"

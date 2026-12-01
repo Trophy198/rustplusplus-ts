@@ -3,7 +3,8 @@ import type { Languages } from '../managers/LocaleManager';
 import itemCatalog from '../staticFiles/items.json';
 import { findClosestString } from '../utils/utils';
 
-export const items: Record<string, { name: string, shortname: string, description: string | null }> = itemCatalog;
+export const items: Record<string, { name: string; shortname: string; description: string | null;
+    stackable?: number; maxCondition?: number }> = itemCatalog;
 const displayNames = [...new Set(Object.values(items).map(item => item.name.toLowerCase()))];
 
 export function formatMaterial({ id, quantity }: { id: string, quantity: number | string }): string {
