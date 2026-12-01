@@ -31,6 +31,7 @@ import * as types from '../utils/types';
 import { GuildInstance, GuildChannelIds, SettingsMessages } from './guildInstanceManager';
 import { channelPermissions } from '../templates/channelPermissionsTemplate';
 import * as discordMessages from '../discordUtils/discordMessages';
+import { syncTrackerCard } from '../discordUtils/trackerCards';
 import { ConnectionStatus } from './rustPlusManager';
 
 const GLOBAL_SLASH_COMMANDS_DIR = 'discordGlobalSlashCommands'
@@ -302,10 +303,10 @@ export class DiscordManager {
         await this.setupGuildSmartSwitchGroupsChannel(guild);
         await this.setupGuildSmartAlarmsChannel(guild, true);
         await this.setupGuildStorageMonitorsChannel(guild, true);
+        await this.setupGuildTrackersChannel(guild);
 
         // TODO! Add setup functions for:
         // - information
-        // - trackers
     }
 
     public async setupGuildCategory(guild: discordjs.Guild, enforceChannelPermissions: boolean = false) {
@@ -551,7 +552,16 @@ export class DiscordManager {
         }
     }
 
-    // TODO! setupGuildTrackersChannel
+    public async setupGuildTrackersChannel(guild: discordjs.Guild) {
+        const trackers = gim.getGuildInstance(guild.id)?.trackerMap ?? {};
+        for (const id of Object.keys(trackers)) {
+            try {
+                await syncTrackerCard(this, guild.id, id);
+            } catch (error) {
+                log.warn(`Could not restore tracker ${id}: ${error}`, { guildId: guild.id });
+            }
+        }
+    }
 
     public logInteraction(interaction: discordjs.Interaction, status: 'Initiated' | 'Completed') {
         const type = interaction.type;

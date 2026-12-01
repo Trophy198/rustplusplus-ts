@@ -223,7 +223,7 @@ async function setupChannel(dm: DiscordManager, interaction: discordjs.ChatInput
     else if (channelName === 'storageMonitors') {
         await dm.setupGuildStorageMonitorsChannel(guild, true, true);
     }
-    //else if (channelName === 'trackers') {
-    //	continue; // TODO! Implement trackers setup function
-    //}
+    else if (channelName === 'trackers') {
+        await dm.setupGuildTrackersChannel(guild);
+    }
 }

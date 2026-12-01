@@ -99,6 +99,6 @@
 - Easily access rustplusplus settings via the Discord Text-Channel `settings`.
 - Run In-Game commands either from In-Game teamchat or from Discord Text-Channel `commands`.
 - Communicate with teammates from In-Game to Discord and vice versa.
-- Get activity information in the `activity` Text-Channel on Discord. Information such as Smart Devices not reachable, Teammate connect/disconnect/leave/join/death, Smart Alarms notify when triggered, Server went offline/online, Map Wipe Detection, Storage Monitor Decay Notification, Tracker notifications etc...
-- Create Battlemetrics Trackers to track players or groups.
+- Get activity information in the `activity` Text-Channel on Discord. Information such as Smart Devices not reachable, Teammate connect/disconnect/leave/join/death, Smart Alarms notify when triggered, Server went offline/online, Map Wipe Detection, Storage Monitor Decay Notification, etc.
+- Create and refresh Discord tracker cards for your Rust+ team or specified BattleMetrics player IDs.
 - Get Facepunch news in Discord.

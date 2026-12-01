@@ -81,7 +81,7 @@
 - [x] Guild channels
 - [x] Server list
 - [x] Settings menu
-- [ ] Trackers
+- [x] Trackers — 서버 카드에서 생성, Discord 트래커 채널 복구·새로고침·삭제. 토큰 없이 Rust+ 팀원 상태를 조회하고 BattleMetrics ID는 공개 온라인 명단과 대조
 
 ## Battlemetrics
 - [ ] Class — **부분 이식** 공개 온라인 명단 API 조회와 캐시 구현. 이전 접속·이름 이력 수집은 미구현
@@ -143,8 +143,8 @@
 - [x] travelling vendor despawned
 
 ## Trackers
-- [ ] Class
-- [ ] Handler
+- [ ] Class — 접속 시간·이름 변경 이력
+- [ ] Handler — 주기 갱신 및 접속·종료 알림
 
 
 ## Other todo:

@@ -239,7 +239,8 @@ export interface MarketSubscriptionList {
 export interface Tracker {
     name: string;
     serverId: types.ServerId;
-    battlemetricsId: types.BattlemetricsId;
+    battlemetricsId: types.BattlemetricsId | null;
+    teamRoster?: boolean;
     title: string;
     image: string;
     clanTag: string;
@@ -1379,7 +1380,8 @@ export function isValidTracker(object: unknown): object is Tracker {
     const errors: (vu.ValidationError | null)[] = [];
     errors.push(vu.validateType('name', obj.name, 'string'));
     errors.push(vu.validateType('serverId', obj.serverId, 'string'));
-    errors.push(vu.validateType('battlemetricsId', obj.battlemetricsId, 'string'));
+    errors.push(vu.validateType('battlemetricsId', obj.battlemetricsId, 'string', null));
+    if (obj.teamRoster !== undefined) errors.push(vu.validateType('teamRoster', obj.teamRoster, 'boolean'));
     errors.push(vu.validateType('title', obj.title, 'string'));
     errors.push(vu.validateType('image', obj.image, 'string'));
     errors.push(vu.validateType('clanTag', obj.clanTag, 'string'));
@@ -1392,7 +1394,7 @@ export function isValidTracker(object: unknown): object is Tracker {
 
     const objectKeys = Object.keys(object);
     const missingKeys = validKeys.filter(key => !objectKeys.includes(key));
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = objectKeys.filter(key => key !== 'teamRoster' && !validKeys.includes(key));
     const hasAllRequiredKeys = missingKeys.length === 0;
     const hasOnlyValidKeys = unknownKeys.length === 0;
 

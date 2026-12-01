@@ -20,6 +20,7 @@
 
 import { manageSwitch, switchCardTarget } from './smartSwitchControls';
 import { manageGroupCard, switchGroupCardTarget } from './smartSwitchGroupControls';
+import { handleTrackerControl } from './trackerControls';
 import * as discordjs from 'discord.js';
 
 import { guildInstanceManager as gim, rustPlusManager as rpm, localeManager as lm } from '../../index';
@@ -32,6 +33,7 @@ import * as discordModals from '../discordUtils/discordModals';
 
 export async function buttonHandler(dm: DiscordManager, interaction: discordjs.ButtonInteraction):
     Promise<boolean> {
+    if (interaction.customId.startsWith('Tracker:')) return handleTrackerControl(dm, interaction);
     if (interaction.customId.startsWith('SwitchGroup:')) return manageGroupCard(dm, interaction);
     if (interaction.customId === 'SwitchGroupOn' || interaction.customId === 'SwitchGroupOff') {
         return handleSwitchGroup(dm, interaction);

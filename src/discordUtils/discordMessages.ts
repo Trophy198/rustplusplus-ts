@@ -247,7 +247,9 @@ export async function sendServerMessage(dm: DiscordManager, guildId: types.Guild
             await discordSelectMenus.getRequesterSteamIdSelectMenu(dm, guildId, serverId),
             discordButtons.getServerButtons(guildId, serverId, connectionStatus),
             new discordjs.ActionRowBuilder<discordjs.ButtonBuilder>()
-                .addComponents(discordButtons.createSwitchGroupButton(gInstance))]
+                .addComponents(discordButtons.createSwitchGroupButton(gInstance), new discordjs.ButtonBuilder()
+                    .setCustomId('Tracker:create').setStyle(discordjs.ButtonStyle.Primary)
+                    .setLabel(lm.getIntl(gInstance.generalSettings.language, 'createTrackerCap')))]
     };
 
     const message = await dm.sendUpdateMessage(guildId, content, gInstance.guildChannelIds.servers, serverInfo.
@@ -261,13 +263,13 @@ export async function sendServerMessage(dm: DiscordManager, guildId: types.Guild
 }
 
 // Serialize creation and coalesce edits so a burst of broadcasts leaves one card with the latest value.
-const deviceCards = new Map<string, { dirty: boolean; done: Promise<void> }>();
+const cardUpdates = new Map<string, { dirty: boolean; done: Promise<void> }>();
 
 export async function sendSmartSwitchMessage(dm: DiscordManager, guildId: types.GuildId, serverId: types.ServerId,
     entityId: types.EntityId): Promise<void> {
     const groups = gim.getGuildInstance(guildId)?.serverInfoMap[serverId]?.smartSwitchGroupConfigMap ?? {};
     await Promise.all([
-        queueDeviceCard(JSON.stringify(['switch', guildId, serverId, entityId]),
+        queueCardUpdate(JSON.stringify(['switch', guildId, serverId, entityId]),
             () => updateSmartSwitchCard(dm, guildId, serverId, entityId)),
         ...Object.entries(groups).filter(([, group]) => group.smartSwitches.includes(entityId))
             .map(([id]) => sendSmartSwitchGroupMessage(dm, guildId, serverId, id))
@@ -275,7 +277,7 @@ export async function sendSmartSwitchMessage(dm: DiscordManager, guildId: types.
 }
 
 export function sendSmartSwitchGroupMessage(dm: DiscordManager, guildId: string, serverId: string, groupId: string) {
-    return queueDeviceCard(JSON.stringify(['switchGroup', guildId, serverId, groupId]), async () => {
+    return queueCardUpdate(JSON.stringify(['switchGroup', guildId, serverId, groupId]), async () => {
         const guild = gim.getGuildInstance(guildId);
         const server = guild?.serverInfoMap[serverId];
         const group = server?.smartSwitchGroupConfigMap[groupId];
@@ -322,14 +324,14 @@ export function sendSmartSwitchGroupMessage(dm: DiscordManager, guildId: string,
     });
 }
 
-function queueDeviceCard(key: string, update: () => Promise<void>) {
-    const pending = deviceCards.get(key);
+export function queueCardUpdate(key: string, update: () => Promise<void>) {
+    const pending = cardUpdates.get(key);
     if (pending) {
         pending.dirty = true;
         return pending.done;
     }
     const job = { dirty: true, done: Promise.resolve() };
-    deviceCards.set(key, job);
+    cardUpdates.set(key, job);
     job.done = (async () => {
         try {
             while (job.dirty) {
@@ -337,7 +339,7 @@ function queueDeviceCard(key: string, update: () => Promise<void>) {
                 await update();
             }
         } finally {
-            deviceCards.delete(key);
+            cardUpdates.delete(key);
         }
     })();
     return job.done;
@@ -382,7 +384,7 @@ async function updateSmartSwitchCard(dm: DiscordManager, guildId: types.GuildId,
 
 export function sendSmartAlarmMessage(dm: DiscordManager, guildId: types.GuildId, serverId: types.ServerId,
     entityId: types.EntityId) {
-    return queueDeviceCard(JSON.stringify(['alarm', guildId, serverId, entityId]), async () => {
+    return queueCardUpdate(JSON.stringify(['alarm', guildId, serverId, entityId]), async () => {
         const guild = gim.getGuildInstance(guildId);
         const server = guild?.serverInfoMap[serverId];
         const device = server?.smartAlarmConfigMap[entityId];
@@ -409,7 +411,7 @@ export function sendSmartAlarmMessage(dm: DiscordManager, guildId: types.GuildId
 
 export function sendStorageMonitorMessage(dm: DiscordManager, guildId: types.GuildId, serverId: types.ServerId,
     entityId: types.EntityId) {
-    return queueDeviceCard(JSON.stringify(['storage', guildId, serverId, entityId]), async () => {
+    return queueCardUpdate(JSON.stringify(['storage', guildId, serverId, entityId]), async () => {
         const guild = gim.getGuildInstance(guildId);
         const server = guild?.serverInfoMap[serverId];
         const device = server?.storageMonitorConfigMap[entityId];

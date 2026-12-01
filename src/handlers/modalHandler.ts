@@ -18,6 +18,7 @@
 
 */
 
+import { handleTrackerControl } from './trackerControls';
 import { manageGroupCard } from './smartSwitchGroupControls';
 import { manageSwitch } from './smartSwitchControls';
 import * as discordjs from 'discord.js';
@@ -30,6 +31,7 @@ import * as discordMessages from '../discordUtils/discordMessages';
 
 export async function modalHandler(dm: DiscordManager, interaction: discordjs.ModalSubmitInteraction):
     Promise<boolean> {
+    if (interaction.customId.startsWith('Tracker:')) return handleTrackerControl(dm, interaction);
     if (interaction.customId.startsWith('SwitchGroup:')) return manageGroupCard(dm, interaction);
     const switchEdit = /^SmartSwitchEdit(\[.*\])$/.exec(interaction.customId);
     if (switchEdit) return manageSwitch(dm, interaction, 'edit', switchEdit[1]);
