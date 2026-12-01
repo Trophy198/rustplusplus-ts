@@ -1,4 +1,9 @@
 {
+    "prefixCommand-recycle": "переработка",
+    "recycleInvalidQuantity": "Введите целое положительное количество предметов в допустимом диапазоне.",
+    "recycleYieldEach": "Выход с одного предмета",
+    "recycleExpected": "Ожидаемые итоговые материалы",
+    "recycleNoYield": "Для предмета {name} нет данных о выходе в устройстве «{recycler}».",
     "itemUpkeepCost": "Стоимость содержания",
     "itemNoStats": "В комплекте данных нет характеристик для этой записи.",
     "prefixCommand-despawn": "разрушение",

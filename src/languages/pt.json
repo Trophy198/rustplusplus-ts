@@ -1,4 +1,9 @@
 {
+    "prefixCommand-recycle": "reciclar",
+    "recycleInvalidQuantity": "Introduza uma quantidade inteira positiva dentro do intervalo suportado.",
+    "recycleYieldEach": "Rendimento por item",
+    "recycleExpected": "Materiais finais esperados",
+    "recycleNoYield": "Não há resultados registados para {name} em {recycler}.",
     "itemUpkeepCost": "Custo de manutenção",
     "itemNoStats": "Os dados incluídos não contêm estatísticas para esta entrada.",
     "prefixCommand-despawn": "despawn",

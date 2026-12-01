@@ -1,4 +1,9 @@
 {
+    "prefixCommand-recycle": "riciclo",
+    "recycleInvalidQuantity": "Inserisci un numero intero positivo di oggetti entro i limiti supportati.",
+    "recycleYieldEach": "Resa per oggetto",
+    "recycleExpected": "Materiali finali attesi",
+    "recycleNoYield": "Nessun risultato registrato per {name} con {recycler}.",
     "itemUpkeepCost": "Costo di mantenimento",
     "itemNoStats": "I dati inclusi non contengono statistiche per questa voce.",
     "prefixCommand-despawn": "despawn",

@@ -1,4 +1,9 @@
 {
+    "prefixCommand-recycle": "recycle",
+    "recycleInvalidQuantity": "Desteklenen aralıkta pozitif bir tam sayı girin.",
+    "recycleYieldEach": "Eşya başına çıktı",
+    "recycleExpected": "Beklenen nihai malzemeler",
+    "recycleNoYield": "{recycler} için {name} çıktısı listelenmemiş.",
     "itemUpkeepCost": "Bakım maliyeti",
     "itemNoStats": "Birlikte gelen verilerde bu kayıt için istatistik bulunmuyor.",
     "prefixCommand-despawn": "despawn",

@@ -226,13 +226,9 @@ To search beyond your team, set `RPP_BATTLEMETRICS_TOKEN` in the bot environment
 
 ## **/recycle**
 
-> **Display the output of recycling an item.**
+Use `/recycle name:Assault Rifle quantity:10` to look up an item by display name or short name. You can also pass its signed numeric `id`. The default is one item in a standard recycler. Select `safe-zone-recycler` or `shredder` under `recycler-type` to use its own yield table.
 
-Subcommand | Options | Description | Required
----------- | ------- | ----------- | --------
-&nbsp; | `name` | The name of the item to recycle. | `False`
-&nbsp; | `id` | The id of the item to recycle. | `False`
-&nbsp; | `quantity` | The quantity of items to recycle. | `False`
+The first field shows one pass for one item, including the chance of each output. The second shows the average total after recycling intermediate components in the same machine for the full quantity. For example, one rifle has a 60% chance to return a Rifle Body in the standard recycler and a 40% chance in the safe-zone recycler. Actual runs can vary. Low Grade Fuel is kept when produced by another item. Looking up the fuel itself shows what it yields.
 
 ![Discord Slash Command recycle Image](images/slash_commands/recycle.png)
 
@@ -593,10 +589,7 @@ Use `!player <part of a name>` to find an online player or `!players` to list na
 
 ## **recycle ingame**
 
-> **Display the output of recycling an item (Quantity is optional).**
-<br>Command: `!recycle <item-name> <quantity>`
-<br>Command: `!recycle Assault Rifle 10`
-<br>Command: `!recycle rocket 100`
+Use `!recycle <item> [quantity] [recycler-type]` in team chat for the expected final materials. For example, `!recycle Workbench Level 2` looks up one workbench and `!recycle Workbench Level 2 3 safe-zone-recycler` looks up three. With the bot language set to Korean, `!재활용` also works.
 
 ![In-Game Command recycle Image](images/ingame_commands/recycle_ingame.png)
 

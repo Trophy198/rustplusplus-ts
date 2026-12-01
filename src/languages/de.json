@@ -1,4 +1,9 @@
 {
+    "prefixCommand-recycle": "recyceln",
+    "recycleInvalidQuantity": "Gib eine positive ganze Stückzahl im unterstützten Bereich ein.",
+    "recycleYieldEach": "Ertrag pro Stück",
+    "recycleExpected": "Erwartete Endmaterialien",
+    "recycleNoYield": "Für {name} ist bei {recycler} kein Ertrag angegeben.",
     "itemUpkeepCost": "Unterhaltskosten",
     "itemNoStats": "Die mitgelieferten Daten enthalten keine Werte für diesen Eintrag.",
     "prefixCommand-despawn": "despawn",

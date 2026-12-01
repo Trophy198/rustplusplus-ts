@@ -1,4 +1,9 @@
 {
+    "prefixCommand-recycle": "recycle",
+    "recycleInvalidQuantity": "Ange ett positivt heltal inom det tillåtna intervallet.",
+    "recycleYieldEach": "Utbyte per föremål",
+    "recycleExpected": "Förväntat slutmaterial",
+    "recycleNoYield": "Det finns inget angivet utbyte för {name} i {recycler}.",
     "itemUpkeepCost": "Underhållskostnad",
     "itemNoStats": "Det finns ingen statistik för den här posten i medföljande data.",
     "prefixCommand-despawn": "despawn",

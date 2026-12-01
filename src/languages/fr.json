@@ -1,4 +1,9 @@
 {
+    "prefixCommand-recycle": "recycle",
+    "recycleInvalidQuantity": "Saisissez un nombre entier positif dans la plage prise en charge.",
+    "recycleYieldEach": "Rendement par objet",
+    "recycleExpected": "Matériaux finaux attendus",
+    "recycleNoYield": "Aucun résultat pour {name} avec {recycler} dans les données.",
     "itemUpkeepCost": "Coût d’entretien",
     "itemNoStats": "Les données fournies ne contiennent aucune statistique pour cette entrée.",
     "prefixCommand-despawn": "despawn",

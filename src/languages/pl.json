@@ -1,4 +1,9 @@
 {
+    "prefixCommand-recycle": "recycle",
+    "recycleInvalidQuantity": "Podaj dodatnią całkowitą liczbę przedmiotów z obsługiwanego zakresu.",
+    "recycleYieldEach": "Uzysk z jednej sztuki",
+    "recycleExpected": "Oczekiwane materiały końcowe",
+    "recycleNoYield": "Brak danych o uzysku dla {name} w urządzeniu {recycler}.",
     "itemUpkeepCost": "Koszt utrzymania",
     "itemNoStats": "Dołączone dane nie zawierają statystyk dla tej pozycji.",
     "prefixCommand-despawn": "despawn",

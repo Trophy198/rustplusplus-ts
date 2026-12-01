@@ -1,6 +1,7 @@
 import { type ChatInputCommandInteraction, EmbedBuilder, MessageFlags, SlashCommandBuilder } from 'discord.js';
 import { guildInstanceManager as gim, localeManager as lm } from '../../index';
 import { formatItemDuration, ItemLookup, items } from '../handlers/itemLookup';
+import { formatRecycleYield, recycleYield } from '../handlers/recycle';
 import type { DiscordManager } from '../managers/discordManager';
 import type { Languages } from '../managers/LocaleManager';
 import blocks from '../staticFiles/rustlabsBuildingBlocks.json';
@@ -8,7 +9,6 @@ import craft from '../staticFiles/rustlabsCraftData.json';
 import decay from '../staticFiles/rustlabsDecayData.json';
 import despawn from '../staticFiles/rustlabsDespawnData.json';
 import other from '../staticFiles/rustlabsOther.json';
-import recycling from '../staticFiles/rustlabsRecycleData.json';
 import research from '../staticFiles/rustlabsResearchData.json';
 import stacks from '../staticFiles/rustlabsStackData.json';
 import upkeep from '../staticFiles/rustlabsUpkeepData.json';
@@ -64,14 +64,8 @@ function itemCard(lang: Languages, key: string, name: string) {
         const tier = recipe.workbench ? ` (${workbench(recipe.workbench)})` : '';
         field(label('craft') + tier, recipe.ingredients.map(material).join('\n'));
     }
-    const recycler = entry(recycling, key)?.recycler;
-    if (recycler) {
-        const yields = recycler.yield.map(row => {
-            const chance = row.probability.toLocaleString(lang, { style: 'percent' });
-            return row.probability === 1 ? material(row) : `${material(row)} (${chance})`;
-        });
-        field(label('recycle'), yields.join('\n'));
-    }
+    const yields = recycleYield(key, 'recycler');
+    if (yields) field(label('recycle'), yields.map(row => formatRecycleYield(lang, row)).join('\n'));
     const costs = entry(research, key);
     if (costs) {
         const lines = [];

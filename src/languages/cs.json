@@ -1,4 +1,9 @@
 {
+    "prefixCommand-recycle": "recycle",
+    "recycleInvalidQuantity": "Zadejte kladný celý počet předmětů v podporovaném rozsahu.",
+    "recycleYieldEach": "Výtěžek z jednoho kusu",
+    "recycleExpected": "Očekávané výsledné suroviny",
+    "recycleNoYield": "Pro {name} nejsou v zařízení {recycler} uvedeny žádné výstupy.",
     "itemUpkeepCost": "Náklady na údržbu",
     "itemNoStats": "Přiložená data pro tuto položku neobsahují žádné statistiky.",
     "prefixCommand-despawn": "despawn",
