@@ -15,7 +15,8 @@ test('two credentials receive only their subscriptions through replacement, remo
     const sockets = new Map();
     const accounts = ['76561198000000001', '76561198000000002'];
     const credentials = Object.fromEntries(accounts.map((steamId, i) => [steamId, {
-        discordUserId: 'user' + i, gcm: { androidId: '100000000' + i, securityToken: 'token' + i }
+        expireDate: Math.floor(Date.now() / 1000) + 3600, discordUserId: 'user' + i,
+        gcm: { androidId: '100000000' + i, securityToken: 'token' + i }
     }]));
     const guilds = accounts.map((steamId, i) => ({
         newsReceiver: steamId, generalSettings: { language: 'en' },
@@ -24,14 +25,25 @@ test('two credentials receive only their subscriptions through replacement, remo
     }));
     const sent = [];
     const alarmPosts = [];
+    const newsNonces = new Map();
     const dm = {
         getGuildIdsForUser: async () => ['0', '1'],
+        getCredentialSteamIdsFromGuildId: async () => accounts.slice().reverse(),
         sendUpdateMessage: async (guild, content, channel) => {
-            if (content.enforceNonce) {
+            if (content.enforceNonce && !content.components) {
                 alarmPosts.push([guild, channel, content.embeds[0].data.description]);
                 return { id: String(alarmPosts.length) };
             }
-            return sent.push([channel, content.embeds[0].data.description]);
+            const message = content.embeds[0].data.description;
+            if (content.enforceNonce) {
+                const previous = newsNonces.get(content.nonce);
+                if (previous) {
+                    assert.deepEqual(previous, [guild, message]);
+                    return { id: content.nonce };
+                }
+                newsNonces.set(content.nonce, [guild, message]);
+            }
+            return sent.push([channel, message]);
         }
     };
     const index = require.resolve('../index.ts');
@@ -111,7 +123,8 @@ test('two credentials receive only their subscriptions through replacement, remo
         onlineSeconds: 60, updatedAt: 180, lastOnlineAt: 180, events: [] }] };
     linked.rosterHistory = history;
     frame(second, 'repair-server', 'pair', 'pairing', {
-        type: 'server', id, playerId: accounts[1], playerToken: '101', name: 'Repaired', desc: '', img: '', logo: '', url: ''
+        type: 'server', id, playerId: accounts[1], playerToken: '101', name: 'Repaired',
+        desc: '', img: '', logo: '', url: ''
     });
     await tick();
     const repaired = guilds[0].serverInfoMap['relay-' + id];
@@ -153,6 +166,15 @@ test('two credentials receive only their subscriptions through replacement, remo
     notify(first, 'wrong-account', 'wrong', accounts[1]);
     await tick();
     assert.deepEqual(sent, [['channel0', 'A'], ['channel1', 'B']]);
+
+    const latest = credentials[accounts[0]].expireDate;
+    notify(first, 'first-copy', 'same bulletin');
+    await tick();
+    credentials[accounts[0]].expireDate = 0;
+    notify(second, 'second-copy', 'same bulletin');
+    await tick();
+    assert.deepEqual(sent.splice(2), [['channel0', 'same bulletin'], ['channel1', 'same bulletin']]);
+    credentials[accounts[0]].expireDate = latest;
 
     const storageServer = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
     const monitor = { type: 'entity', entityType: '3', entityName: 'Storage Monitor', id: storageServer, entityId,
@@ -229,7 +251,7 @@ test('two credentials receive only their subscriptions through replacement, remo
     notify(second, 'still-B', 'B active');
     notify(replacement, 'new-A', 'A replaced');
     await tick();
-    assert.deepEqual(sent.slice(2), [['channel1', 'B active'], ['channel0', 'A replaced']]);
+    assert.deepEqual(sent.slice(2).sort(), [['channel0', 'A replaced'], ['channel1', 'B active']]);
 
     let finish;
     waitForCheckIn = new Promise(resolve => { finish = resolve; });
@@ -249,4 +271,20 @@ test('two credentials receive only their subscriptions through replacement, remo
     assert.equal(replacement.destroyed, true);
     assert.equal(manager.isListenerActive(accounts[0]), false);
     assert.equal(manager.isListenerActive(accounts[1]), true);
+
+    // An existing guild with a null preference starts receiving automatically.
+    guilds[0].newsReceiver = null;
+    credentials[accounts[0]].expireDate = Math.floor(Date.now() / 1000);
+    notify(second, 'new-bulletin', 'news for both guilds');
+    await tick();
+    assert.deepEqual(sent.slice(-2), [['channel0', 'news for both guilds'], ['channel1', 'news for both guilds']]);
+    guilds[0].newsReceiver = accounts[0];
+    const before = sent.length;
+    notify(second, 'other-delivery', 'news for both guilds');
+    await tick();
+    assert.equal(sent.length, before);
+    credentials[accounts[1]].expireDate = 0;
+    notify(second, 'all-expired', 'expired');
+    await tick();
+    assert.equal(sent.length, before);
 });

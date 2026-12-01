@@ -26,6 +26,7 @@ import * as types from '../utils/types';
 import { DiscordManager } from "../managers/discordManager";
 import { GuildInstance } from '../managers/guildInstanceManager';
 import { Credentials } from '../managers/credentialsManager';
+import { getNewsCandidates } from './newsReceiver';
 import { autocompleteLeader } from '../discordGuildSlashCommands/leader';
 import { autocompleteGroup } from '../discordGuildSlashCommands/switchgroup';
 import { fetchSteamProfile } from '../api/steam';
@@ -127,6 +128,13 @@ async function autocompleteCredentialsHandler(dm: DiscordManager, interaction: d
     if (!guildId) return interaction.respond([]);
 
     switch (interaction.options.getSubcommand()) {
+        case 'news': {
+            if (!dm.validPermissions(interaction, true)) return interaction.respond([]);
+            const input = interaction.options.getFocused().toLowerCase();
+            const candidates = await getNewsCandidates(dm, guildId);
+            const values = ['auto', ...candidates].filter(value => value.includes(input));
+            return interaction.respond(values.slice(0, 25).map(value => ({ name: value, value })));
+        }
         case 'remove': {
             const discordUserId = interaction.user.id;
 

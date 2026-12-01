@@ -20,6 +20,7 @@
 
 /* eslint-disable-next-line @typescript-eslint/no-require-imports */
 const PushReceiverClient = require('@liamcottle/push-receiver/src/client');
+import { getNewsCandidates, selectNewsReceiver } from '../handlers/newsReceiver';
 import { deliverSmartAlarm } from '../handlers/smartAlarmHandler';
 import { pairingServerKey } from '../utils/rustRelay';
 import { isUint64String } from 'rustplus-ts';
@@ -436,7 +437,7 @@ export class FcmListenerManager {
                         log.info(`${fn} ${ChannelIds.NEWS}: ${NewsTypes.NEWS}`, logParam);
                         if (!vu.isValidObject(body, NewsNewsBodySchema)) return;
 
-                        newsNews(this, steamId, title, message, body);
+                        await newsNews(this, steamId, title, message, body);
                     } break;
 
                     default: {
@@ -685,11 +686,11 @@ async function newsNews(flm: FcmListenerManager, steamId: types.SteamId, title: 
         return;
     }
 
-    const associatedGuilds = await dm.getGuildIdsForUser(credentials.discordUserId);
+    const associatedGuilds = await flm.dm.getGuildIdsForUser(credentials.discordUserId);
     for (const guildId of associatedGuilds) {
-        const gInstance = gim.getGuildInstance(guildId) as GuildInstance;
-
-        if (steamId === gInstance.newsReceiver) {
+        const candidates = await getNewsCandidates(flm.dm, guildId);
+        const guild = gim.getGuildInstance(guildId);
+        if (guild && steamId === selectNewsReceiver(guild.newsReceiver, candidates)) {
             await discordMessages.sendFcmNewsNewsMessage(flm.dm, guildId, title, message, body);
         }
     }

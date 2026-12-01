@@ -148,7 +148,4 @@
 
 
 ## Other todo:
-- gInstance.newsReceiver:
-    - Decide when this should be set. Perhaps set as soon as the first credentials are added?
-    - Perhaps in the future this could be set automatically based on which credentials are not expired etc
-    - Make it possible to set this from a slash command?
+- [x] gInstance.newsReceiver — Discord 서버별 Rust 뉴스 수신 계정을 자동 선택. 관리자는 `/credentials news`에서 조회·지정하거나 `auto`로 복귀. 지정 계정의 인증이 만료되거나 멤버가 떠나면 유효한 계정으로 대체

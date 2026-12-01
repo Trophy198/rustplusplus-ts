@@ -1,4 +1,11 @@
 {
+    "credentialsNewsCommand": "View or choose the Rust news receiver for this Discord server",
+    "credentialsNewsOption": "Steam ID or auto. Leave empty to see the current receiver.",
+    "credentialsNewsInvalid": "Choose an unexpired Steam account registered to a member of this Discord server.",
+    "credentialsNewsSaveFailed": "Could not save the news receiver setting.",
+    "credentialsNewsStatus": "News preference: {preference} · Current receiver: {receiver}",
+    "credentialsNewsAuto": "Automatic",
+    "credentialsNewsNone": "No eligible account",
     "itemDurability": "Durability",
     "itemSmelting": "Smelting",
     "itemCondition": "Maximum item condition (game data)",

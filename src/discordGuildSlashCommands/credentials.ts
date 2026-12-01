@@ -18,10 +18,12 @@
 
 */
 
+import { getNewsCandidates, selectNewsReceiver } from '../handlers/newsReceiver';
 import { normalizeRelayToken } from '../utils/rustRelay';
 import * as discordjs from 'discord.js';
 
-import { log, config, localeManager as lm, credentialsManager as cm, fcmListenerManager as flm } from '../../index';
+import { log, config, localeManager as lm, credentialsManager as cm, fcmListenerManager as flm,
+	guildInstanceManager as gim } from '../../index';
 import * as discordMessages from '../discordUtils/discordMessages';
 import { DiscordManager } from '../managers/discordManager';
 import * as types from '../utils/types';
@@ -74,6 +76,12 @@ export default {
 				.setName('info')
 				.setDescription(lm.getIntl(language, 'slashCommandDescCredentialsInfo')))
 			.addSubcommand(subcommand => subcommand
+				.setName('news')
+				.setDescription(lm.getIntl(language, 'credentialsNewsCommand'))
+				.addStringOption(option => option.setName('steam_id')
+					.setDescription(lm.getIntl(language, 'credentialsNewsOption'))
+					.setAutocomplete(true)))
+			.addSubcommand(subcommand => subcommand
 				.setName('list')
 				.setDescription(lm.getIntl(language, 'slashCommandDescCredentialsList')));
 	},
@@ -106,6 +114,9 @@ export default {
 			case 'info': {
 				return await executeInfo(dm, interaction);
 			} break;
+
+			case 'news':
+				return executeNews(dm, interaction);
 
 			case 'list': {
 				return await executeList(dm, interaction);
@@ -289,6 +300,37 @@ async function executeInfo(dm: DiscordManager, interaction: discordjs.ChatInputC
 	log.info(`${fn} ${id} Successfully displaying credentials information for ` +
 		`${interaction.user.username} (${interaction.user.id}).`, logParam);
 
+	return true;
+}
+
+async function executeNews(dm: DiscordManager, interaction: discordjs.ChatInputCommandInteraction): Promise<boolean> {
+	const guildId = interaction.guildId as types.GuildId;
+	const guild = gim.getGuildInstance(guildId);
+	const language = guild?.generalSettings.language ?? null;
+	if (!guild || !dm.validPermissions(interaction, true)) {
+		await interaction.editReply(lm.getIntl(language, 'errorDescMissingPermission'));
+		return false;
+	}
+	const requested = interaction.options.getString('steam_id')?.trim();
+	const candidates = await getNewsCandidates(dm, guildId);
+	if (requested !== undefined) {
+		if (requested !== 'auto' && !candidates.includes(requested)) {
+			await interaction.editReply(lm.getIntl(language, 'credentialsNewsInvalid'));
+			return false;
+		}
+		const previous = guild.newsReceiver;
+		guild.newsReceiver = requested === 'auto' ? null : requested;
+		if (guild.newsReceiver !== previous && !gim.updateGuildInstance(guildId)) {
+			guild.newsReceiver = previous;
+			await interaction.editReply(lm.getIntl(language, 'credentialsNewsSaveFailed'));
+			return false;
+		}
+	}
+	const receiver = selectNewsReceiver(guild.newsReceiver, candidates);
+	await interaction.editReply(lm.getIntl(language, 'credentialsNewsStatus', {
+		preference: guild.newsReceiver ?? lm.getIntl(language, 'credentialsNewsAuto'),
+		receiver: receiver ?? lm.getIntl(language, 'credentialsNewsNone')
+	}));
 	return true;
 }
 

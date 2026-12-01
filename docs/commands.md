@@ -117,12 +117,15 @@ Subcommand | Options | Description | Required
 &nbsp; | `steam_id` | Steam ID. | `True`
 &nbsp; | `issued_date` | Issued date of the credentials. | `True`
 &nbsp; | `expire_date` | Expire date of the credentials. | `True`
-&nbsp; | `hoster` | Should be hoster. | `False`
-`remove` | &nbsp; | Remove Credentials. | &nbsp;
-&nbsp; | `steam_id` | Steam ID. | `False`
-`show` | &nbsp; | Show all registered Credentials. | &nbsp;
-`set_hoster` | &nbsp; | Set the hoster. | &nbsp;
-&nbsp; | `steam_id` | Steam ID. | `False`
+&nbsp; | `rustplus_auth_token` | Rust+ login token for the Facepunch relay. | `False`
+`remove` | &nbsp; | Remove your credentials. | &nbsp;
+&nbsp; | `steam_id` | Steam ID. | `True`
+`info` | &nbsp; | Show your registered credentials and their associated Discord servers. | &nbsp;
+`list` | &nbsp; | List credentials for this Discord server (administrator). | &nbsp;
+`news` | &nbsp; | Show the preferred and currently selected Rust news receiver (administrator). | &nbsp;
+&nbsp; | `steam_id` | Choose a server member’s unexpired Steam account or enter `auto`. | `False`
+
+In automatic mode, news uses the member account whose credentials expire last. A saved preference takes priority whenever eligible. If it expires or its owner leaves, the bot uses automatic selection until the preferred account is eligible again.
 
 ![Discord Slash Command credentials Image](images/slash_commands/credentials.png)
 

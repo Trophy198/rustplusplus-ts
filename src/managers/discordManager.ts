@@ -1050,8 +1050,7 @@ export class DiscordManager {
         const steamIds: types.SteamId[] = [];
 
         for (const [discordUserId, associatedSteamIds] of Object.entries(discordUserIdToSteamIdsMap)) {
-            const guildIds = await this.getGuildIdsForUser(discordUserId);
-            if (guildIds.includes(guildId)) {
+            if (await this.getMember(guildId, discordUserId)) {
                 steamIds.push(...associatedSteamIds);
             }
         }

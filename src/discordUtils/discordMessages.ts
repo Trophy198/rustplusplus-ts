@@ -19,7 +19,7 @@
 */
 
 import * as discordjs from 'discord.js';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import * as path from 'path';
 import { projectRoot } from '../utils/runtimePaths';
 import * as rp from 'rustplus-ts';
@@ -591,6 +591,10 @@ export async function sendFcmNewsNewsMessage(dm: DiscordManager, guildId: types.
     const gInstance = gim.getGuildInstance(guildId) as GuildInstance;
 
     const content = {
+        // FCM may deliver the same bulletin again to a different account during failover.
+        nonce: createHash('sha256').update(JSON.stringify([guildId, body.url, title, message]))
+            .digest('hex').slice(0, 24),
+        enforceNonce: true,
         embeds: [discordEmbeds.getFcmNewsNewsEmbed(guildId, title, message)],
         components: [discordButtons.getFcmNewsNewsButton(guildId, body)]
     }
