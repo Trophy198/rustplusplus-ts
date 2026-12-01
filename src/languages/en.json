@@ -1,4 +1,8 @@
 {
+    "prefixCommand-stack": "stack",
+    "commandsStackDesc": "Look up the default stack size of an item",
+    "couldNotFindStackDetails": "No stack size is listed for {name}.",
+    "stackSizeOfItem": "{item} · Maximum per slot: {quantity}",
     "prefixCommand-research": "research",
     "commandsResearchDesc": "Look up scrap costs for the research table and the workbench tech tree",
     "couldNotFindResearchDetails": "No research cost is listed for {name}.",

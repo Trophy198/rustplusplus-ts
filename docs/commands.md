@@ -27,6 +27,7 @@ Slash Command | Description
 [**/research**](commands.md#research) | Display the cost to research an item.
 [**/reset**](commands.md#reset) | Reset Discord channels.
 [**/role**](commands.md#role) | Set/Clear a specific role that will be able to see the rustplusplus category content.
+[**/stack**](commands.md#stack) | Look up the default stack size of an item.
 [**/storagemonitor**](commands.md#storagemonitors) | Operations on Storage Monitors.
 [**/switch**](commands.md#switch) | Operations on Smart Switches.
 [**/upkeep**](commands.md#upkeep) | Get the upkeep cost of an item.
@@ -273,6 +274,13 @@ Subcommand | Options | Description | Required
 ![Discord Slash Command role Image](images/slash_commands/role.png)
 
 
+## **/stack**
+
+Look up the default limit for one inventory slot in the bundled RustLabs data. Use an item name or short name with `name`, or a signed numeric item ID with `id`. No paired server is required.
+
+For example, `/stack id:-151838493` returns 1000 for Wood and `/stack name:Rope` returns 50 ft.
+
+
 ## **/storagemonitors**
 
 > **Operations on Storage Monitors.**
@@ -364,6 +372,7 @@ In-Game Command | Description
 [**research**](commands.md#research-ingame) | Display the cost to research an item.
 [**send**](commands.md#send) | Send a message to a discord user.
 [**small**](commands.md#small) | Get information about Small Oil Rig (Time till crate unlocks, time since last trigger).
+[**stack**](commands.md#stack-ingame) | Look up the default stack size of an item.
 [**steamid**](commands.md#steamid) | Get the steamid of a teammate.
 [**team**](commands.md#team) | Get the names of all members in the team.
 [**time**](commands.md#time) | Get the current time In-Game and time till day/night.
@@ -612,6 +621,11 @@ Use `!research <item name, short name or ID>` in team chat. For example, `!resea
 <br>Command: `!small`
 
 ![In-Game Command small Image](images/ingame_commands/small_ingame.png)
+
+
+## **stack ingame**
+
+Use `!stack <item name, short name or ID>` in team chat. For example, `!stack metal.fragments` returns 1000. With the bot language set to Korean, `!스택` also works.
 
 
 ## **steamid**

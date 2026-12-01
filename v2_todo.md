@@ -21,7 +21,7 @@
 - [ ] research — **main 구현** `/research`로 연구대 비용, 필요한 작업대 등급과 테크 트리의 개별·누적 해금 비용 조회
 - [x] reset
 - [x] role
-- [ ] stack         Requires rustlabs data
+- [ ] stack — **main 구현** `/stack`으로 이름·단축 이름·아이템 ID에 해당하는 한 슬롯의 기본 중첩 한도 조회
 - [x] storagemonitor
 - [x] smartswitch
 - [ ] upkeep
@@ -56,7 +56,7 @@
 - [ ] research — **main 구현** `!research` 또는 `!연구`로 이름·단축 이름·아이템 ID에 해당하는 연구 비용 조회
 - [x] send
 - [x] small — **Rust+ 제한** 소형 오일리그 중무장 과학자 호출과 상자 타이머
-- [ ] stack         Requires rustlabs data
+- [ ] stack — **main 구현** `!stack` 또는 `!스택`으로 한 슬롯의 기본 중첩 한도 조회
 - [ ] steamid — **main 구현** `!steamid`는 팀 채팅 발신자의 Steam ID를, `!steamid 이름`은 현재 팀원의 Steam ID를 표시합니다. 이름 일부로도 검색할 수 있습니다.
 - [x] team
 - [x] time
