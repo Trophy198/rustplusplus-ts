@@ -18,7 +18,7 @@ const oldPluginButton = 'GeneralSetting-fcmAlarmPluginNotifyInGame';
 const expected = ['generalSettingsHeader', 'language', 'voiceGender', 'inGameChatFunctionalityEnabled',
     'inGameChatBotUnmuted', 'inGameChatTrademark', 'inGameChatCommandPrefix', 'inGameChatCommandsEnabled',
     'inGameChatMessageDelay', 'leaderCommand', 'inGameChatNotifySmartSwitchChangedFromDiscord', 'inGameChatNotify',
-    'fcmAlarmNotify', 'fcmAlarmPluginNotify'];
+    'mapWipeNotifyEveryone', 'fcmAlarmNotify', 'fcmAlarmPluginNotify'];
 function fixture(t) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rpp-settings-'));
     t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
@@ -84,7 +84,7 @@ test('upgrade retires old cards, preserves IDs and preferences, and edits the Ra
     await sync(false);
     assert.deepEqual([...messages.keys()], expected);
     assert.deepEqual(expected.map(k => refs[k]), expected);
-    assert.deepEqual(edits, ['fcmAlarmPluginNotify']);
+    assert.deepEqual(edits, ['mapWipeNotifyEveryone', 'fcmAlarmPluginNotify']);
     const controls = messages.get('fcmAlarmPluginNotify').components[0].components.map(c => c.customId);
     assert.deepEqual(controls, ['GeneralSetting-fcmAlarmPluginNotify', 'GeneralSetting-fcmAlarmPluginNotifyEveryone',
         'GeneralSetting-fcmAlarmPluginNotifyActiveServer']);
@@ -92,7 +92,7 @@ test('upgrade retires old cards, preserves IDs and preferences, and edits the Ra
     assert.deepEqual(saved.settingsMessages, refs);
     assert.deepEqual([saved.generalSettings, saved.eventNotificationSettings], preferences);
     await sync(false);
-    assert.deepEqual(edits, ['fcmAlarmPluginNotify']);
+    assert.deepEqual(edits, ['mapWipeNotifyEveryone', 'fcmAlarmPluginNotify']);
 });
 
 test('fresh, concurrent and refresh setups create one set of cards and recover missing active messages', async t => {
@@ -125,7 +125,7 @@ test('cleanup preserves foreign and shared messages and retries temporary failur
     await sync(false);
     assert.ok(messages.has('foreign'));
     assert.ok(refs.leaderCommand && refs.leaderCommand !== 'foreign');
-    assert.equal(refs.mapWipeNotifyEveryone, null);
+    assert.ok(refs.mapWipeNotifyEveryone && refs.mapWipeNotifyEveryone !== refs.language);
     assert.equal(refs.ch47Spawned, null);
     assert.equal(refs.ch47Despawned, 'retry-delete');
     assert.equal(refs.voiceGender, 'retry-active');
@@ -165,4 +165,21 @@ test('leader settings use the saved card, require admin permission and persist b
     const saved = JSON.parse(fs.readFileSync(path.join(dir, 'test.json')));
     assert.equal(saved.generalSettings.leaderCommandEnabled, false);
     assert.equal(saved.generalSettings.leaderCommandOnlyPaired, true);
+});
+
+test('only an admin using the current wipe settings card can enable the everyone mention', async t => {
+    const { dm, state, guild, sync, dir } = fixture(t);
+    await sync(false);
+    t.mock.method(dm, 'validPermissions', (i, admin) => admin && i.admin);
+    t.mock.method(require('../dist/src/discordUtils/discordMessages'), 'updateSetting', async () => {});
+    const click = (id, admin) => buttonHandler(dm, {
+        guildId: guild.id, customId: 'GeneralSetting-mapWipeNotifyEveryone',
+        message: { id }, admin, async deferUpdate() {} });
+    const id = state.settingsMessages.mapWipeNotifyEveryone;
+    assert.equal(state.generalSettings.mapWipeNotifyEveryone, false);
+    assert.equal(await click(id, false), false);
+    assert.equal(await click('retired', true), false);
+    assert.equal(await click(id, true), true);
+    const saved = JSON.parse(fs.readFileSync(path.join(dir, 'test.json')));
+    assert.equal(saved.generalSettings.mapWipeNotifyEveryone, true);
 });

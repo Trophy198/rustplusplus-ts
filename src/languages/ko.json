@@ -657,6 +657,8 @@
     "mapSalt": "지도 솔트",
     "mapSeed": "지도 시드",
     "mapSize": "지도 크기",
+    "settingMapWipeNotifyEveryoneTitle": "맵 와이프 전체 멘션",
+    "settingMapWipeNotifyEveryoneDesc": "활성화하면 활동 채널의 맵 와이프 알림에 @everyone을 포함합니다.",
     "mapWipeDetectedNotifySetting": "맵 초기화가 감지되면 {group}에게 알릴까요?",
     "markerAdded": "[{location}]에 {name} 마커가 추가되었습니다.",
     "markerDoesNotExist": "{name} 마커가 없습니다.",

@@ -36,6 +36,7 @@ import {
 } from './guildInstanceManager';
 import { sendServerMessage } from '../discordUtils/discordMessages';
 import { StorageMonitors } from '../handlers/storageMonitorHandler';
+import { observeMapWipe } from '../handlers/mapWipe';
 import { deliverSmartAlarm } from '../handlers/smartAlarmHandler';
 import { teamActivity, deliverTeamActivity } from '../handlers/rustPlusTeamInfoHandler';
 import { clearRoster, observeRoster } from '../handlers/rustRoster';
@@ -440,6 +441,13 @@ export class RustPlusInstance {
         const info = initialInfo ?? await this.pollResponse('info',
             this.rustPlus.getInfoAsync(steamId, playerToken), version);
         if (!info || version !== this.pollVersion) return;
+        const current = () => version === this.pollVersion && this.isCurrentRequester(steamId, playerToken);
+        await observeMapWipe(gInstance, this.serverId, info.wipeTime, current, async () => {
+            // Only a confirmed new wipe needs a map outside normal connection setup.
+            const response = await this.rustPlus.getMapAsync(steamId, playerToken, false, 10000);
+            return rp.isValidAppResponse(response) && !response.error ? response.map?.jpgImage : undefined;
+        });
+        if (version !== this.pollVersion) return;
         const time = await this.pollResponse('time', this.rustPlus.getTimeAsync(steamId, playerToken), version);
         if (!time || version !== this.pollVersion) return;
         const teamRevision = this.teamBroadcastRevision;
@@ -476,7 +484,7 @@ export class RustPlusInstance {
         await informationChannelHandler.handler(this, () => version === this.pollVersion);
     }
 
-    private currentTeamRequester(steamId: string, token: number) {
+    private isCurrentRequester(steamId: string, token: number) {
         const guild = gim.getGuildInstance(this.guildId);
         const server = guild?.serverInfoMap[this.serverId];
         const pair = guild?.pairingDataMap[this.serverId]?.[steamId];
@@ -489,14 +497,14 @@ export class RustPlusInstance {
         const guild = gim.getGuildInstance(this.guildId);
         const pair = guild?.pairingDataMap[this.serverId]?.[playerId];
         // Team notes are personal. On direct connections another paired player's frames can share the socket.
-        if (!teamInfo || !pair || !this.currentTeamRequester(playerId, pair.playerToken)) return;
+        if (!teamInfo || !pair || !this.isCurrentRequester(playerId, pair.playerToken)) return;
         ++this.teamBroadcastRevision;
         return this.applyTeamInfo(teamInfo, playerId, pair.playerToken, Math.floor(Date.now() / 1000), true);
     }
 
     private applyTeamInfo(team: rp.AppTeamInfo, steamId: string, token: number, observedAt: number,
         broadcast = false) {
-        if (!this.currentTeamRequester(steamId, token)) return;
+        if (!this.isCurrentRequester(steamId, token)) return;
         const version = this.pollVersion;
         const previous = this.teamRequester?.steamId === steamId && this.teamRequester.token === token ?
             this.rpTeamInfo : null;
@@ -507,7 +515,7 @@ export class RustPlusInstance {
         this.teamRequester = { steamId, token };
         observeRoster(this, steamId, token, team, observedAt);
         if (events.length) {
-            const current = () => version === this.pollVersion && this.currentTeamRequester(steamId, token);
+            const current = () => version === this.pollVersion && this.isCurrentRequester(steamId, token);
             this.teamNotifications = this.teamNotifications.then(() => deliverTeamActivity(this, events, current))
                 .catch(error => { this.lg.warn(`Team activity failed: ${error}`); });
         }
@@ -791,21 +799,17 @@ export class RustPlusInstance {
             this.rustPlus.getInfoAsync(steamId, playerToken), version);
         if (!info || version !== this.pollVersion) return;
         this.rpInfo = new RustPlusInfo(this, info);
-        const map = await this.pollResponse('map',
-            this.rustPlus.getMapAsync(steamId, playerToken, true, 180_000), version);
+        const mapRequest = this.pollResponse('map', this.rustPlus.getMapAsync(steamId, playerToken, true, 180_000),
+            version);
+        const current = () => version === this.pollVersion && this.isCurrentRequester(steamId, playerToken);
+        const [map] = await Promise.all([
+            mapRequest,
+            observeMapWipe(gInstance, this.serverId, info.wipeTime, current, async () => (await mapRequest)?.jpgImage)
+        ]);
         if (!map || version !== this.pollVersion) return;
 
-        if (this.rpMap !== null) {
-            if (this.rpMap.isJpgImageChanged(map)) {
-                // TODO! Notify that the map was wiped
-                console.log('MAP WAS WIPED')
-            }
-
-            this.rpMap.updateMap(map);
-        }
-        else {
-            this.rpMap = new RustPlusMap(this, map);
-        }
+        if (this.rpMap) this.rpMap.updateMap(map);
+        else this.rpMap = new RustPlusMap(this, map);
         const mapPath = await this.rpMap.writeImage();
 
         if (version !== this.pollVersion) return;

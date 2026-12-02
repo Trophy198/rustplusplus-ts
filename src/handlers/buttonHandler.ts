@@ -31,6 +31,12 @@ import { GuildInstance } from '../managers/guildInstanceManager';
 import * as discordMessages from '../discordUtils/discordMessages';
 import * as discordModals from '../discordUtils/discordModals';
 
+const settingsToggles = {
+    'GeneralSetting-leaderCommandEnabled': ['leaderCommand', 'leaderCommandEnabled'],
+    'GeneralSetting-leaderCommandOnlyPaired': ['leaderCommand', 'leaderCommandOnlyPaired'],
+    'GeneralSetting-mapWipeNotifyEveryone': ['mapWipeNotifyEveryone', 'mapWipeNotifyEveryone']
+} as const;
+
 export async function buttonHandler(dm: DiscordManager, interaction: discordjs.ButtonInteraction):
     Promise<boolean> {
     if (interaction.customId.startsWith('Tracker:')) return handleTrackerControl(dm, interaction);
@@ -45,20 +51,18 @@ export async function buttonHandler(dm: DiscordManager, interaction: discordjs.B
         return handleSmartSwitch(dm, interaction, switchAction[1], switchAction[2]);
     }
     /* General settings */
-    if (interaction.customId === 'GeneralSetting-leaderCommandEnabled' ||
-        interaction.customId === 'GeneralSetting-leaderCommandOnlyPaired') {
+    if (Object.hasOwn(settingsToggles, interaction.customId)) {
+        const [card, key] = settingsToggles[interaction.customId as keyof typeof settingsToggles];
         await interaction.deferUpdate();
         const guild = interaction.guildId && gim.getGuildInstance(interaction.guildId);
-        if (!guild || !interaction.message?.id || guild.settingsMessages.leaderCommand !== interaction.message.id ||
+        if (!guild || !interaction.message?.id || guild.settingsMessages[card] !== interaction.message.id ||
             !dm.validPermissions(interaction, true)) return false;
-        const key = interaction.customId === 'GeneralSetting-leaderCommandEnabled' ?
-            'leaderCommandEnabled' : 'leaderCommandOnlyPaired';
         guild.generalSettings[key] = !guild.generalSettings[key];
         if (!gim.updateGuildInstance(guild.guildId)) {
             guild.generalSettings[key] = !guild.generalSettings[key];
             return false;
         }
-        await discordMessages.updateSetting(dm, guild.guildId, 'leaderCommand');
+        await discordMessages.updateSetting(dm, guild.guildId, card);
         return true;
     }
     if (interaction.customId === 'GeneralSetting-inGameChatFunctionalityEnabled') {

@@ -805,6 +805,7 @@
     "vendingMachine": "Vending Machine",
     "westOfGrid": "West of grid {outside}",
     "westOfGridShort": "W of grid {outside}",
+    "wipeDetected": "Server wipe detected",
     "xSeconds": "{seconds} Second(s)",
     "youDontHaveAnyCredentials": "You don't have any credentials configured.",
     "yourBaseIsUnderAttack": "Your base is under attack!"

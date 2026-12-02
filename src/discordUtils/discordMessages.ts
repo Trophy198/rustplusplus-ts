@@ -533,6 +533,32 @@ async function updateInformationTeamCard(dm: DiscordManager, rpInstance: RustPlu
  * Notifications based messages
  */
 
+export async function sendMapWipeNotification(dm: DiscordManager, guild: GuildInstance, serverId: string,
+    wipeTime: number, image: Uint8Array | undefined, current: () => boolean) {
+    const channel = guild.guildChannelIds.activity;
+    if (!channel) return false;
+    const everyone = guild.generalSettings.mapWipeNotifyEveryone;
+    const embed = discordEmbeds.getEmbed({
+        title: lm.getIntl(guild.generalSettings.language, 'wipeDetected'),
+        description: `<t:${wipeTime}:F>`, footer: { text: guild.serverInfoMap[serverId].name },
+        color: discordEmbeds.colorHexToNumber(constants.COLOR_DEFAULT)
+    });
+    const content: discordjs.MessageCreateOptions = {
+        embeds: [embed], content: everyone ? '@everyone' : '', allowedMentions: { parse: everyone ? ['everyone'] : [] },
+        nonce: createHash('sha256').update(JSON.stringify(['wipe', guild.guildId, serverId, wipeTime]))
+            .digest('hex').slice(0, 24), enforceNonce: true
+    };
+    if (image?.byteLength) {
+        const file = new discordjs.AttachmentBuilder(Buffer.from(image.buffer, image.byteOffset, image.byteLength),
+            { name: 'map.jpg' });
+        embed.setImage('attachment://map.jpg');
+        if (await dm.sendUpdateMessage(guild.guildId, { ...content, files: [file] }, channel)) return true;
+        if (!current() || guild.guildChannelIds.activity !== channel) return false;
+        embed.setImage(null);
+    }
+    return !!await dm.sendUpdateMessage(guild.guildId, content, channel);
+}
+
 export async function sendSmartAlarmNotification(dm: DiscordManager, guildId: string, serverId: string,
     title: string, message: string, everyone: boolean, nonce: string) {
     const guild = gim.getGuildInstance(guildId);
@@ -695,6 +721,7 @@ export const settingsCards = {
     leaderCommand,
     inGameChatNotifySmartSwitchChangedFromDiscord,
     inGameChatNotify,
+    mapWipeNotifyEveryone,
     fcmAlarmNotify,
     fcmAlarmPluginNotify,
 } satisfies Partial<Record<keyof SettingsMessages, (guildId: types.GuildId) => discordjs.MessageCreateOptions>>;
@@ -915,6 +942,20 @@ function inGameChatNotify(guildId: types.GuildId) {
         components: [
             discordButtons.getSettingInGameChatNotifyButtons(guildId)
         ]
+    };
+}
+
+function mapWipeNotifyEveryone(guildId: types.GuildId) {
+    const { generalSettings } = gim.getGuildInstance(guildId) as GuildInstance;
+    const { language, mapWipeNotifyEveryone: enabled } = generalSettings;
+    return {
+        embeds: [discordEmbeds.getEmbed({ title: lm.getIntl(language, 'settingMapWipeNotifyEveryoneTitle'),
+            description: lm.getIntl(language, 'settingMapWipeNotifyEveryoneDesc'),
+            color: discordEmbeds.colorHexToNumber(constants.COLOR_DEFAULT) })],
+        components: [new discordjs.ActionRowBuilder<discordjs.ButtonBuilder>().addComponents(
+            new discordjs.ButtonBuilder().setCustomId('GeneralSetting-mapWipeNotifyEveryone')
+                .setLabel(lm.getIntl(language, enabled ? 'buttonEnabled' : 'buttonDisabled'))
+                .setStyle(enabled ? discordjs.ButtonStyle.Success : discordjs.ButtonStyle.Secondary))]
     };
 }
 

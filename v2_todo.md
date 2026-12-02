@@ -67,7 +67,7 @@
 - [x] unmute
 - [x] upkeep — **main 구현** `!upkeep` 또는 `!유지시간`으로 현재 Rust 서버에 등록된 공구함별 남은 보호 시간과 모니터 상태 조회
 - [x] uptime — **main 구현** `!uptime`은 봇과 현재 Rust+ 연결의 경과 시간을 함께 표시합니다. 재연결하면 서버 연결 시간만 다시 시작합니다.
-- [x] wipe
+- [x] wipe — `!wipe`로 초기화 후 경과 시간 조회. Rust+ 서버의 `wipeTime`이 증가하면 Discord 활동 채널에 새 와이프 시각과 수신 가능한 지도를 게시. 첫 관측·같은 와이프 재연결은 알림 생략. `#settings`에서 전체 멘션 설정
 
 ## Other not prioritised new commands
 - [x] monument — 게임 내 `!monument` 또는 `!기념물`로 발신자에게 가장 가까운 기념물 이름과 마커까지의 직선거리(m)를 조회. 격자 안이면 위치도 표시

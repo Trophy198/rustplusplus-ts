@@ -266,6 +266,7 @@ export type StorageMonitorConfigMap = { [entityId: types.EntityId]: StorageMonit
 export type SmartSwitchGroupConfigMap = { [groupId: types.GroupId]: SmartSwitchGroupConfig };
 
 export interface ServerInfo {
+    lastWipeTime?: number;
     rosterHistory?: { server: string; history: TrackerHistoryRow[] };
     relayServerId?: string;
     /* From FCM notification */
@@ -1485,6 +1486,10 @@ export function isValidServerInfo(object: unknown): object is ServerInfo {
     errors.push(vu.validateType('logo', obj.logo, 'string'));
     errors.push(vu.validateType('url', obj.url, 'string'));
     errors.push(vu.validateType('relayServerId', obj.relayServerId, 'string', undefined));
+    if (obj.lastWipeTime !== undefined) {
+        errors.push(vu.validateInterface('lastWipeTime', obj.lastWipeTime,
+            value => typeof value === 'number' && Number.isSafeInteger(value) && value > 0 && value <= 0xffffffff));
+    }
     if (obj.rosterHistory !== undefined) {
         errors.push(vu.validateInterface('rosterHistory', obj.rosterHistory, value =>
             rosterHistorySchema.safeParse(value).success));
@@ -1515,7 +1520,7 @@ export function isValidServerInfo(object: unknown): object is ServerInfo {
     const objectKeys = Object.keys(object);
     const missingKeys = validKeys.filter(key => !objectKeys.includes(key));
     const unknownKeys = objectKeys.filter(key => key !== 'relayServerId' && key !== 'rosterHistory' &&
-        !validKeys.includes(key));
+        key !== 'lastWipeTime' && !validKeys.includes(key));
     const hasAllRequiredKeys = missingKeys.length === 0;
     const hasOnlyValidKeys = unknownKeys.length === 0;
 

@@ -417,13 +417,16 @@ export class DiscordManager {
         const keys = Object.keys(messages) as (keyof SettingsMessages)[];
         const active = Object.keys(discordMessages.settingsCards) as (keyof typeof discordMessages.settingsCards)[];
         const activeIds = new Set(active.map(key => messages[key]));
+        const claimed = new Set<string>();
         const retired = keys.filter(key => !discordMessages.isSettingsCard(key) && messages[key]);
         for (const key of [...active, ...retired]) {
             if (instance.guildChannelIds.settings !== channelId) return;
             const id = messages[key];
             try {
-                // A retired reference must never delete a message that still serves an active setting.
-                const shared = !discordMessages.isSettingsCard(key) && activeIds.has(id);
+                // One active card owns each message, even when an older install stored the ID twice.
+                const activeCard = discordMessages.isSettingsCard(key);
+                const shared = activeCard ? !!id && claimed.has(id) : activeIds.has(id);
+                if (activeCard && id) claimed.add(id);
                 let message;
                 if (id && !shared) {
                     try {
@@ -442,10 +445,15 @@ export class DiscordManager {
                         row.type === discordjs.ComponentType.ActionRow && row.components.some(component =>
                             'customId' in component &&
                             component.customId === 'GeneralSetting-fcmAlarmPluginNotifyInGame'));
+                    const needsWipeButton = key === 'mapWipeNotifyEveryone' && !own?.components.some(row =>
+                        row.type === discordjs.ComponentType.ActionRow && row.components.some(component =>
+                            'customId' in component && component.customId === 'GeneralSetting-mapWipeNotifyEveryone'));
                     if (!own) {
                         nextId = (await channel.send(discordMessages.settingsCards[key](guildId))).id;
                     } else {
-                        if (update || hasOldButton) await own.edit(discordMessages.settingsCards[key](guildId));
+                        if (update || hasOldButton || needsWipeButton) {
+                            await own.edit(discordMessages.settingsCards[key](guildId));
+                        }
                         nextId = own.id;
                     }
                 } else if (own) {
