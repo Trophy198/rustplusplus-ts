@@ -9,7 +9,7 @@
 - [x] camera — **main 구현** `/camera id`로 개인 CCTV·드론·터렛의 현재 화면을 사진으로 조회. 서버에 접속하지 않은 페어링 계정이 필요하며 HD 보기는 미지원
 - [x] cctvcodes
 - [x] craft — **main 구현** `/craft`에서 아이템 이름·단축 이름 또는 ID와 제작 횟수로 재료와 시간을 조회
-- [x] credentials
+- [x] credentials — 등록한 Discord 서버에만 페어링·알림 적용. 여러 서버에서 쓰려면 각각 `/credentials add`
 - [x] decay — **main 구현** `/decay`로 아이템·건축 부재·탈것의 HP별 예상 부식 시간 조회
 - [x] despawn — **main 구현** `/despawn`에서 이름·단축 이름 또는 아이템 ID로 바닥에 떨어진 아이템의 기본 소멸 시간 조회
 - [x] help
@@ -76,7 +76,7 @@
 
 ## Setup functions
 - [x] Smart switches
-- [x] Smart alarms — 여러 서버 동시 연결 지원. 연결하지 않은 서버의 알람은 페어링한 사람이 봇을 쓰는 Discord 서버가 하나일 때 자동으로, 여러 개면 설정을 켠 곳에만 알림
+- [x] Smart alarms — 여러 서버 동시 연결 지원. 연결하지 않은 서버의 알람은 페어링한 사람이 계정을 등록한 Discord 서버가 하나일 때 자동으로, 여러 개면 설정을 켠 곳에만 알림
 - [x] Storage monitors
 - [x] Smart switch groups — **main 구현** 서버·개별 스위치 카드의 그룹 만들기 버튼, 여러 스위치 동시 선택, 재연결 및 `/reset channel` 후 복구. `/switchgroup`에서 생성·편집·삭제와 멤버 추가·제거
 - [x] Guild category

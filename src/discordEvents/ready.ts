@@ -26,6 +26,7 @@ import {
 } from '../../index';
 import { sendWebSetupNotice } from '../handlers/webNotices';
 import { DiscordManager } from '../managers/discordManager';
+import { registeredGuildIds } from '../utils/credentialGuilds';
 import * as types from '../utils/types';
 import { GuildInstance } from '../managers/guildInstanceManager';
 
@@ -56,35 +57,34 @@ export async function execute(dm: DiscordManager) {
 
     /* Check if credentials have no associated guilds */
     for (const [owner, registeredIds] of Object.entries(cm.getDiscordUserIdToSteamIdsMap())) {
-        const associatedGuilds = await dm.getGuildIdsForUser(owner);
-        const steamIds = registeredIds.filter(id => cm.getCredentials(id)?.discordUserId === owner);
-        const notAssociatedGuilds = activeGuildIds.filter(guildId =>
-            !associatedGuilds.includes(guildId));
+        const memberGuildIds = await dm.getGuildIdsForUser(owner);
+        for (const steamId of registeredIds) {
+            const credentials = cm.getCredentials(steamId);
+            if (credentials?.discordUserId !== owner) continue;
+            const associatedGuilds = registeredGuildIds(credentials, memberGuildIds);
 
-        /* Remove pairingData associated with the steamId of the removed member */
-        for (const guildId of notAssociatedGuilds) {
-            const gInstance = gim.getGuildInstance(guildId) as GuildInstance;
+            /* Remove pairingData from guilds the owner left or did not add the credentials in */
+            for (const guildId of activeGuildIds) {
+                if (associatedGuilds.includes(guildId)) continue;
+                const gInstance = gim.getGuildInstance(guildId) as GuildInstance;
 
-            let changed = false;
-            for (const [serverId, pairings] of Object.entries(gInstance.pairingDataMap)) {
-                for (const steamId of steamIds) {
+                let changed = false;
+                for (const [serverId, pairings] of Object.entries(gInstance.pairingDataMap)) {
                     if (pairings[steamId]) {
                         delete pairings[steamId];
                         changed = true;
                     }
+
+                    if (Object.keys(pairings).length === 0) {
+                        delete gInstance.pairingDataMap[serverId];
+                        changed = true;
+                    }
                 }
 
-                if (Object.keys(pairings).length === 0) {
-                    delete gInstance.pairingDataMap[serverId];
-                    changed = true;
-                }
+                if (changed) gim.updateGuildInstance(guildId);
             }
 
-            if (changed) gim.updateGuildInstance(guildId);
-        }
-
-        /* If no longer associated with any guilds, stop fcm listener and remove credentials */
-        for (const steamId of steamIds) {
+            /* If no longer associated with any guilds, stop fcm listener and remove credentials */
             if (associatedGuilds.length === 0) {
                 flm.stopListener(steamId);
                 cm.deleteCredentials(steamId);

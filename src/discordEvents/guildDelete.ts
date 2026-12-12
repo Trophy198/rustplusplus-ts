@@ -28,6 +28,7 @@ import { hasLinkedRoster } from '../handlers/publicRosterPoll';
 import { updateTrackerPolling } from '../handlers/trackerPolling';
 import { DiscordManager } from '../managers/discordManager';
 import { GuildInstance } from '../managers/guildInstanceManager';
+import { registeredGuildIds } from '../utils/credentialGuilds';
 
 export const name = 'guildDelete';
 export const once = false;
@@ -42,9 +43,11 @@ export async function execute(dm: DiscordManager, guild: discordjs.Guild) {
 
     /* Check if credentials have no associated guilds */
     for (const [owner, steamIds] of Object.entries(cm.getDiscordUserIdToSteamIdsMap())) {
-        if ((await dm.getGuildIdsForUser(owner)).length > 0) continue;
+        const memberGuildIds = await dm.getGuildIdsForUser(owner);
         for (const steamId of steamIds) {
-            if (cm.getCredentials(steamId)?.discordUserId !== owner) continue;
+            const credentials = cm.getCredentials(steamId);
+            if (credentials?.discordUserId !== owner) continue;
+            if (registeredGuildIds(credentials, memberGuildIds).length > 0) continue;
             flm.stopListener(steamId);
             cm.deleteCredentials(steamId);
         }

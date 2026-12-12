@@ -20,14 +20,10 @@
 
 import * as discordjs from 'discord.js';
 
-import {
-    log, credentialsManager as cm, fcmListenerManager as flm, guildInstanceManager as gim,
-    rustPlusManager as rpm
-} from '../../index';
-import * as discordMessages from '../discordUtils/discordMessages';
-import { ConnectionStatus } from '../managers/rustPlusManager';
+import { log, credentialsManager as cm, fcmListenerManager as flm } from '../../index';
+import { removePairings } from '../handlers/pairings';
 import { DiscordManager } from '../managers/discordManager';
-import { GuildInstance } from '../managers/guildInstanceManager';
+import { registeredGuildIds } from '../utils/credentialGuilds';
 
 export const name = 'guildMemberRemove';
 export const once = false;
@@ -43,43 +39,12 @@ export async function execute(dm: DiscordManager, member: discordjs.GuildMember)
     const registeredIds = cm.getCredentialSteamIdsFromDiscordUserId(member.id);
     const guilds = registeredIds.length ? await dm.getGuildIdsForUser(member.id) : [];
     const associatedSteamIds = registeredIds.filter(id => cm.getCredentials(id)?.discordUserId === member.id);
-    if (guilds.length === 0) {
-        for (const steamId of associatedSteamIds) {
-            flm.stopListener(steamId);
-            cm.deleteCredentials(steamId);
-        }
+    for (const steamId of associatedSteamIds) {
+        const credentials = cm.getCredentials(steamId);
+        if (!credentials || registeredGuildIds(credentials, guilds).length > 0) continue;
+        flm.stopListener(steamId);
+        cm.deleteCredentials(steamId);
     }
 
-    /* Remove pairingData associated with the removed member */
-    const gInstance = gim.getGuildInstance(member.guild.id) as GuildInstance;
-    for (const [serverId, steamIds] of Object.entries(gInstance.pairingDataMap)) {
-        for (const steamId of Object.keys(steamIds)) {
-            if (associatedSteamIds.includes(steamId)) {
-                delete steamIds[steamId];
-            }
-        }
-
-        if (Object.keys(steamIds).length === 0) {
-            delete gInstance.pairingDataMap[serverId];
-        }
-    }
-
-    /* If the member was a requester for any server, clear it */
-    for (const [serverId, serverInfo] of Object.entries(gInstance.serverInfoMap)) {
-        if (serverInfo.requesterSteamId === null) continue;
-
-        if (associatedSteamIds.includes(serverInfo.requesterSteamId)) {
-            serverInfo.requesterSteamId = null;
-
-            let connectionStatus = ConnectionStatus.Disconnected;
-            const rpInstance = rpm.getInstance(member.guild.id, serverId);
-            if (rpInstance) {
-                connectionStatus = rpInstance.connectionStatus;
-            }
-
-            await discordMessages.sendServerMessage(dm, member.guild.id, serverId, connectionStatus);
-        }
-    }
-
-    gim.updateGuildInstance(member.guild.id);
+    await removePairings(dm, member.guild.id, associatedSteamIds);
 }

@@ -308,13 +308,16 @@ export function sendSmartSwitchGroupMessage(dm: DiscordManager, guildId: string,
                 .setStyle(discordjs.ButtonStyle.Danger).setDisabled(disabled),
             new discordjs.ButtonBuilder().setCustomId('SwitchGroup:edit').setLabel(lm.getIntl(lang, 'groupButton_edit'))
                 .setStyle(discordjs.ButtonStyle.Primary),
+            new discordjs.ButtonBuilder().setCustomId('SwitchGroup:delete').setEmoji('🗑️')
+                .setStyle(discordjs.ButtonStyle.Secondary));
+        const memberButtons = new discordjs.ActionRowBuilder<discordjs.ButtonBuilder>().addComponents(
             new discordjs.ButtonBuilder().setCustomId('SwitchGroup:add').setLabel(lm.getIntl(lang, 'groupButton_add'))
-                .setStyle(discordjs.ButtonStyle.Secondary),
+                .setStyle(discordjs.ButtonStyle.Success),
             new discordjs.ButtonBuilder().setCustomId('SwitchGroup:remove')
-                .setLabel(lm.getIntl(lang, 'groupButton_remove')).setStyle(discordjs.ButtonStyle.Secondary)
+                .setLabel(lm.getIntl(lang, 'groupButton_remove')).setStyle(discordjs.ButtonStyle.Danger)
                 .setDisabled(!members.length));
-        const message = await dm.sendUpdateMessage(guildId, { embeds: [embed], components: [buttons] },
-            channel, group.messageId);
+        const message = await dm.sendUpdateMessage(guildId, { embeds: [embed],
+            components: [buttons, memberButtons] }, channel, group.messageId);
         if (!message) return;
         const current = gim.getGuildInstance(guildId)?.serverInfoMap[serverId];
         if (!current?.active || current.smartSwitchGroupConfigMap[groupId] !== group) {
@@ -753,7 +756,7 @@ function leaderCommand(guildId: string) {
     const paired = lm.getIntl(settings.language, 'buttonOnlyPaired');
     const toggle = (key: 'leaderCommandEnabled' | 'leaderCommandOnlyPaired', label: string) =>
         new discordjs.ButtonBuilder().setCustomId('GeneralSetting-' + key).setLabel(label)
-            .setStyle(settings[key] ? discordjs.ButtonStyle.Success : discordjs.ButtonStyle.Secondary);
+            .setStyle(settings[key] ? discordjs.ButtonStyle.Success : discordjs.ButtonStyle.Danger);
     return { embeds: [new discordjs.EmbedBuilder().setTitle(lm.getIntl(settings.language, 'settingLeaderCommandTitle'))
         .setDescription(lm.getIntl(settings.language, 'settingLeaderCommandDesc', { buttonName: paired }))],
     components: [new discordjs.ActionRowBuilder<discordjs.ButtonBuilder>().addComponents(
@@ -955,7 +958,7 @@ function mapWipeNotifyEveryone(guildId: types.GuildId) {
         components: [new discordjs.ActionRowBuilder<discordjs.ButtonBuilder>().addComponents(
             new discordjs.ButtonBuilder().setCustomId('GeneralSetting-mapWipeNotifyEveryone')
                 .setLabel(lm.getIntl(language, enabled ? 'buttonEnabled' : 'buttonDisabled'))
-                .setStyle(enabled ? discordjs.ButtonStyle.Success : discordjs.ButtonStyle.Secondary))]
+                .setStyle(enabled ? discordjs.ButtonStyle.Success : discordjs.ButtonStyle.Danger))]
     };
 }
 

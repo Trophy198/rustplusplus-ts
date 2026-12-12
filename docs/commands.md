@@ -125,19 +125,21 @@ Subcommand | Options | Description | Required
 
 Subcommand | Options | Description | Required
 ---------- | ------- | ----------- | --------
-`add` | &nbsp; | Add Credentials. | &nbsp;
+`add` | &nbsp; | Add Credentials to this Discord server. | &nbsp;
 &nbsp; | `gcm_android_id` | GCM Android ID. | `True`
 &nbsp; | `gcm_security_token` | GCM Security Token. | `True`
 &nbsp; | `steam_id` | Steam ID. | `True`
 &nbsp; | `issued_date` | Issued date of the credentials. | `True`
 &nbsp; | `expire_date` | Expire date of the credentials. | `True`
 &nbsp; | `rustplus_auth_token` | Rust+ login token for the Facepunch relay. | `False`
-`remove` | &nbsp; | Remove your credentials. | &nbsp;
+`remove` | &nbsp; | Remove your credentials from this Discord server. | &nbsp;
 &nbsp; | `steam_id` | Steam ID. | `True`
 `info` | &nbsp; | Show your registered credentials and their associated Discord servers. | &nbsp;
 `list` | &nbsp; | List credentials for this Discord server (administrator). | &nbsp;
 `news` | &nbsp; | Show the preferred and currently selected Rust news receiver (administrator). | &nbsp;
 &nbsp; | `steam_id` | Choose a server member’s unexpired Steam account or enter `auto`. | `False`
+
+Credentials work only in the Discord servers where you ran `/credentials add`. Servers and devices you pair in game show up there and nowhere else. To use the same account in another Discord server, run the command there too.
 
 In automatic mode, news uses the member account whose credentials expire last. A saved preference takes priority whenever eligible. If it expires or its owner leaves, the bot uses automatic selection until the preferred account is eligible again.
 

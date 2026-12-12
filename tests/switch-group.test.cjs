@@ -129,7 +129,7 @@ test('group card edits and changes members by ID, with submit-time permission an
     const message = { id: group.messageId };
     const buttonIds = cards.get(message.id).buttons.map(b => b.custom_id);
     assert.deepEqual(buttonIds, ['SwitchGroupOn', 'SwitchGroupOff', 'SwitchGroup:edit',
-        'SwitchGroup:add', 'SwitchGroup:remove']);
+        'SwitchGroup:delete', 'SwitchGroup:add', 'SwitchGroup:remove']);
     let shown;
     const open = action => buttonHandler(dm, { ...base, message, customId: 'SwitchGroup:' + action,
         isButton: () => true, showModal: modal => { shown = modal.toJSON(); } });
@@ -158,7 +158,14 @@ test('group card edits and changes members by ID, with submit-time permission an
     assert.equal(await submit(typed), true);
     assert.deepEqual(group.smartSwitches, [pump]);
     for (let i = 1; i <= 24; i++) delete server.smartSwitchConfigMap[String(i)];
-    await command('delete', { group: groupId });
+    const trash = allowed => buttonHandler(dm, { ...base, allowed, message, customId: 'SwitchGroup:delete',
+        isButton: () => true, async reply() {} });
+    assert.equal(await trash(false), false);
+    assert.ok(server.smartSwitchGroupConfigMap[groupId]);
+    assert.equal(await trash(true), true);
+    assert.deepEqual(server.smartSwitchGroupConfigMap, {});
+    assert.ok(!cards.has(message.id));
+    assert.equal(await trash(true), false);
     assert.equal(await submit(typed), false);
 });
 
@@ -233,7 +240,7 @@ test('timed game command reverses confirmed switches, rejects invalid durations 
 
 test('create groups from server and switch cards with a name and optional initial switches', async t => {
     const { instance, server, devices, card } = await setup(t);
-    const { base } = controls(instance);
+    const { base, command, replies } = controls(instance);
     const { modalHandler } = require('../dist/src/handlers/modalHandler');
     server.messageId = 'server-card';
     const customId = 'SwitchGroup:create';
@@ -256,4 +263,12 @@ test('create groups from server and switch cards with a name and optional initia
     const groups = Object.values(server.smartSwitchGroupConfigMap);
     assert.deepEqual(groups.map(g => g.smartSwitches), [[light, pump], []]);
     assert.deepEqual(groups.map(g => g.command), ['garage-lights', 'garage-lights-2']);
+    assert.match(replies.at(-1), /groupSaved(?!Offline)|changes saved/);
+
+    // Without a connection there is no card yet. The reply has to say so.
+    server.active = false;
+    assert.equal(await submit(server.messageId, []), true);
+    assert.match(replies.at(-1), /groupSavedOffline|Connect the bot/);
+    assert.equal(await command('create', { name: 'Pool', command: 'pool' }), true);
+    assert.match(replies.at(-1), /groupSavedOffline|Connect the bot/);
 });

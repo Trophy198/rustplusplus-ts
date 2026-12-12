@@ -31,6 +31,7 @@ import {
     ROLE_CHANNELS
 } from '../managers/guildInstanceManager';
 import { CctvCodes } from '../utils/cctvCodes';
+import { getCredentialGuildIds } from '../utils/credentialGuilds';
 import * as constants from '../utils/constants';
 import { DiscordManager } from '../managers/discordManager';
 import * as types from '../utils/types';
@@ -197,7 +198,7 @@ export async function getCredentialsExpiredEmbed(dm: DiscordManager, steamId: ty
     const title = lm.getIntl(language, 'embedTitleCredentialsExpired');
 
     const guildNames: string[] = [];
-    for (const guildId of await dm.getGuildIdsForUser(credentials.discordUserId)) {
+    for (const guildId of await getCredentialGuildIds(dm, credentials)) {
         const guild = await dm.getGuild(guildId);
         if (guild) guildNames.push(`[${guild.name}](https://discord.com/channels/${guild.id})`);
     }
@@ -383,7 +384,7 @@ export async function getCredentialsInfoEmbed(dm: DiscordManager, interaction: d
         const credentials = cm.getCredentials(steamId) as Credentials;
 
         const guildNames: string[] = [];
-        for (const guildId of await dm.getGuildIdsForUser(credentials.discordUserId)) {
+        for (const guildId of await getCredentialGuildIds(dm, credentials)) {
             const guild = await dm.getGuild(guildId);
             if (guild) guildNames.push(`[${guild.name}](https://discord.com/channels/${guild.id})`);
         }

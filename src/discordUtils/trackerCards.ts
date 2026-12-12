@@ -86,15 +86,15 @@ async function trackerContent(guild: GuildInstance, tracker: Tracker, poll?: Tra
         .setDescription(lines.join('\n')).setFooter({ text: footer.slice(0, 256) });
     const buttons = new ActionRowBuilder<ButtonBuilder>().addComponents(
         new ButtonBuilder().setCustomId('Tracker:refresh').setLabel(t('trackerRefresh'))
-            .setStyle(ButtonStyle.Secondary),
+            .setStyle(ButtonStyle.Primary),
         new ButtonBuilder().setCustomId('Tracker:history').setLabel(t('trackerHistory'))
-            .setStyle(ButtonStyle.Secondary),
+            .setStyle(ButtonStyle.Primary),
         new ButtonBuilder().setCustomId('Tracker:everyone:' + (tracker.everyone ? 'off' : 'on'))
             .setLabel(t(tracker.everyone ? 'trackerEveryoneOn' : 'trackerEveryoneOff'))
-            .setStyle(tracker.everyone ? ButtonStyle.Success : ButtonStyle.Secondary),
+            .setStyle(tracker.everyone ? ButtonStyle.Success : ButtonStyle.Danger),
         new ButtonBuilder().setCustomId('Tracker:inGame:' + (tracker.inGame ? 'off' : 'on'))
             .setLabel(t(tracker.inGame ? 'trackerGameOn' : 'trackerGameOff'))
-            .setStyle(tracker.inGame ? ButtonStyle.Success : ButtonStyle.Secondary),
+            .setStyle(tracker.inGame ? ButtonStyle.Success : ButtonStyle.Danger),
         new ButtonBuilder().setCustomId('Tracker:delete').setEmoji('🗑️').setLabel(t('trackerDelete'))
             .setStyle(ButtonStyle.Danger));
     const sourceCurrent = () => (!needsPublic || publicServer() === bmId) &&

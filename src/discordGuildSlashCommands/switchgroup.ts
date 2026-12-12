@@ -1,7 +1,7 @@
 import { ChatInputCommandInteraction, MessageFlags, SlashCommandBuilder, SlashCommandStringOption,
     type AutocompleteInteraction } from 'discord.js';
 import { guildInstanceManager as gim, localeManager as lm } from '../../index';
-import { changeSwitchGroup } from '../handlers/smartSwitchGroupControls';
+import { changeSwitchGroup, groupCreatedText } from '../handlers/smartSwitchGroupControls';
 import type { DiscordManager } from '../managers/discordManager';
 import type { Languages } from '../managers/LocaleManager';
 
@@ -70,10 +70,15 @@ export default {
         };
         if (!guild || !dm.validPermissions(interaction)) return reply('errorDescMissingPermission');
         const serverId = interaction.options.getString('server', true);
-        const error = await changeSwitchGroup(dm, guild, serverId, interaction.options.getSubcommand(), {
+        const action = interaction.options.getSubcommand();
+        const error = await changeSwitchGroup(dm, guild, serverId, action, {
             groupId: interaction.options.getString('group'), member: interaction.options.getString('switch'),
             name: interaction.options.getString('name'), command: interaction.options.getString('command')
         });
+        if (!error && action === 'create') {
+            await interaction.editReply(groupCreatedText(guild, serverId));
+            return true;
+        }
         return reply(error ?? 'groupSaved', !error);
     }
 };

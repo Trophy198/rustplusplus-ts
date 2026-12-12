@@ -22,6 +22,7 @@ import * as discordjs from 'discord.js';
 import * as rp from 'rustplus-ts';
 
 import { log, guildInstanceManager as gim, credentialsManager as cm, localeManager as lm } from '../../index';
+import { getCredentialGuildIds } from '../utils/credentialGuilds';
 import * as types from '../utils/types';
 import { DiscordManager } from "../managers/discordManager";
 import { GuildInstance } from '../managers/guildInstanceManager';
@@ -98,7 +99,7 @@ async function autocompleteCredentialsHandler(dm: DiscordManager, interaction: d
             const steamIds = cm.getCredentialSteamIds();
             for (const steamId of steamIds) {
                 const credentials = cm.getCredentials(steamId) as Credentials;
-                const associatedGuilds = await dm.getGuildIdsForUser(credentials.discordUserId);
+                const associatedGuilds = await getCredentialGuildIds(dm, credentials);
                 if (associatedGuilds.includes(guildId)) {
                     if (credentials.discordUserId === discordUserId) {
                         filteredSteamIds.push({ name: steamId, value: steamId });

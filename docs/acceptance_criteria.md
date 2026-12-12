@@ -2,6 +2,7 @@
 
 ## Acceptance Criteria - Credentials
 - [x] Credentials can be added using the /credentials add slash command.
+- [x] Credentials only apply to the Discord servers they were added in.
 - [x] Credentials can be removed using the /credentials remove slash command.
 - [x] Credentials can be removed when guildDelete event is triggered and the associated discordUserId no longer belongs to any guild.
 - [x] Credentials can be removed when guildMemberRemove event is triggered and the associated discordUserId no longer belongs to any guild.

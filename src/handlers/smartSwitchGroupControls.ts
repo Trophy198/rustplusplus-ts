@@ -69,6 +69,15 @@ export async function changeSwitchGroup(dm: DiscordManager, guild: GuildInstance
     } else await sendSmartSwitchGroupMessage(dm, guild.guildId, serverId, groupId);
 }
 
+/* Cards exist only for servers the bot is connected to, so say where the group is until then. */
+export function groupCreatedText(guild: GuildInstance, serverId: string) {
+    const lang = guild.generalSettings.language, server = guild.serverInfoMap[serverId];
+    const channelId = guild.guildChannelIds.smartSwitchGroups;
+    const channel = channelId ? '<#' + channelId + '>' : '';
+    if (server.active || !channel) return (lm.getIntl(lang, 'groupSaved') + ' ' + channel).trim();
+    return lm.getIntl(lang, 'groupSavedOffline', { server: server.name, channel });
+}
+
 export function switchGroupCardTarget(guild: GuildInstance, messageId?: string) {
     if (!messageId) return;
     for (const [serverId, server] of Object.entries(guild.serverInfoMap)) {
@@ -128,14 +137,17 @@ export async function manageGroupCard(dm: DiscordManager, interaction: ButtonInt
             await changeSwitchGroup(dm, guild, from.serverId, 'create', {
                 name: interaction.fields.getTextInputValue('name'), members
             });
-        const channelId = guild.guildChannelIds.smartSwitchGroups;
-        await interaction.editReply(lm.getIntl(lang, error ?? 'groupSaved') +
-            (!error && from.server.active && channelId ? ' <#' + channelId + '>' : ''));
+        await interaction.editReply(error ? lm.getIntl(lang, error) : groupCreatedText(guild, from.serverId));
         return !error;
     }
     const target = switchGroupCardTarget(guild, interaction.message?.id);
     if (!target) return respond('groupUnavailable');
     const { server, group, groupId, serverId } = target;
+    if (action === 'delete' && interaction.isButton()) {
+        await interaction.deferUpdate();
+        const error = await changeSwitchGroup(dm, guild, serverId, action, { groupId });
+        return error ? respond(error) : true;
+    }
     if (!['edit', 'add', 'remove'].includes(action)) return respond('groupUnavailable');
     if (interaction.isButton()) {
         const modal = new ModalBuilder().setCustomId(interaction.customId)

@@ -45,6 +45,9 @@ export interface CommandData {
     execute: (dm: DiscordManager, interaction: discordjs.ChatInputCommandInteraction) => Promise<boolean>;
 }
 
+/* Command options that must not end up in the log. */
+const secretOptions = new Set(['password', 'gcm_android_id', 'gcm_security_token', 'rustplus_auth_token']);
+
 export class DiscordManager {
     public client: discordjs.Client;
     public readySinceMs: number | null = null;
@@ -448,10 +451,15 @@ export class DiscordManager {
                     const needsWipeButton = key === 'mapWipeNotifyEveryone' && !own?.components.some(row =>
                         row.type === discordjs.ComponentType.ActionRow && row.components.some(component =>
                             'customId' in component && component.customId === 'GeneralSetting-mapWipeNotifyEveryone'));
+                    // Older cards used grey for settings that are off.
+                    const hasGreyButton = own?.components.some(row =>
+                        row.type === discordjs.ComponentType.ActionRow && row.components.some(component =>
+                            component.type === discordjs.ComponentType.Button &&
+                            component.style === discordjs.ButtonStyle.Secondary));
                     if (!own) {
                         nextId = (await channel.send(discordMessages.settingsCards[key](guildId))).id;
                     } else {
-                        if (update || hasOldButton || needsWipeButton) {
+                        if (update || hasOldButton || needsWipeButton || hasGreyButton) {
                             await own.edit(discordMessages.settingsCards[key](guildId));
                         }
                         nextId = own.id;
@@ -618,7 +626,7 @@ export class DiscordManager {
                         /* Check if this is an actual option with a value (not a subcommand container) */
                         if (item.value !== undefined) {
                             optionsFound = true;
-                            const value = item.name === 'password' ? '(hidden)' : item.value;
+                            const value = secretOptions.has(item.name) ? '(hidden)' : item.value;
                             extendedLogging += `[${item.name}]: ${value}, `;
                         }
                     }
@@ -1073,7 +1081,8 @@ export class DiscordManager {
 
         for (const [discordUserId, associatedSteamIds] of Object.entries(discordUserIdToSteamIdsMap)) {
             if (await this.getMember(guildId, discordUserId)) {
-                steamIds.push(...associatedSteamIds);
+                steamIds.push(...associatedSteamIds.filter(steamId =>
+                    cm.getCredentials(steamId)?.guildIds?.includes(guildId) ?? true));
             }
         }
 

@@ -52,6 +52,7 @@ export interface Credentials {
     gcm: Gcm;
     rustplusAuthToken?: string;
     discordUserId: types.UserId;
+    guildIds?: types.GuildId[]; /* Discord servers the credentials were added in. Missing in older files. */
     issueDate: types.Timestamp;
     expireDate: types.Timestamp;
     expirationNotified: boolean;
@@ -351,11 +352,17 @@ export function isValidCredentials(object: unknown): object is Credentials {
     errors.push(vu.validateType('expireDate', obj.expireDate, 'number'));
     errors.push(vu.validateType('expirationNotified', obj.expirationNotified, 'boolean'));
 
+    if (obj.guildIds !== undefined && !(Array.isArray(obj.guildIds) &&
+        obj.guildIds.every(guildId => typeof guildId === 'string'))) {
+        errors.push({ key: 'guildIds', value: obj.guildIds, expected: 'string[]' });
+    }
+
     const filteredErrors = errors.filter((error): error is vu.ValidationError => error !== null);
 
+    const optionalKeys = ['rustplusAuthToken', 'guildIds'];
     const objectKeys = Object.keys(object);
     const missingKeys = validKeys.filter(key => !objectKeys.includes(key));
-    const unknownKeys = objectKeys.filter(key => key !== 'rustplusAuthToken' && !validKeys.includes(key));
+    const unknownKeys = objectKeys.filter(key => !optionalKeys.includes(key) && !validKeys.includes(key));
     const hasAllRequiredKeys = missingKeys.length === 0;
     const hasOnlyValidKeys = unknownKeys.length === 0;
 

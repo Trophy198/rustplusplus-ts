@@ -208,7 +208,7 @@ export async function getRequesterSteamIdSelectMenu(dm: DiscordManager, guildId:
     const language = gInstance.generalSettings.language;
     const server = gInstance.serverInfoMap[serverId] as ServerInfo;
     const identifier = JSON.stringify({ 'serverId': serverId });
-    const serverPairingDataMap = gInstance.pairingDataMap[serverId];
+    const serverPairingDataMap = gInstance.pairingDataMap[serverId] ?? {};
 
     const options: discordjs.SelectMenuComponentOptionData[] = [];
     options.push({

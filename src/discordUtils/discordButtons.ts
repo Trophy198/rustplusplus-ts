@@ -48,6 +48,9 @@ export enum ButtonConnectionTypes {
 
 /**
  * Button help functions
+ *
+ * Colours: toggles are green when on and red when off, actions are blue, adding is green and removing is red.
+ * Grey is only for the trash can, because a grey button looks disabled.
  */
 
 export function getButton(options: discordjs.ButtonComponentData): discordjs.ButtonBuilder {
@@ -219,7 +222,7 @@ export function getSmartSwitchButtons(guildId: types.GuildId, serverId: types.Se
     return new discordjs.ActionRowBuilder<discordjs.ButtonBuilder>().addComponents(getButton({
         customId: `SmartSwitch${action}${identifier}`,
         label: lm.getIntl(language, active === undefined ? 'smartSwitchRefresh' : active ? 'buttonOff' : 'buttonOn'),
-        style: active === undefined ? discordjs.ButtonStyle.Secondary :
+        style: active === undefined ? discordjs.ButtonStyle.Primary :
             active ? discordjs.ButtonStyle.Danger : discordjs.ButtonStyle.Success,
         disabled: !connected,
         type: discordjs.ComponentType.Button

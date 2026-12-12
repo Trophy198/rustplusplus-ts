@@ -22,6 +22,7 @@
 const PushReceiverClient = require('@liamcottle/push-receiver/src/client');
 import { getNewsCandidates, selectNewsReceiver } from '../handlers/newsReceiver';
 import { deliverSmartAlarm } from '../handlers/smartAlarmHandler';
+import { getCredentialGuildIds } from '../utils/credentialGuilds';
 import { pairingServerKey } from '../utils/rustRelay';
 import { isUint64String } from 'rustplus-ts';
 import { z } from 'zod';
@@ -468,7 +469,7 @@ async function pairingServer(flm: FcmListenerManager, steamId: types.SteamId,
         return;
     }
 
-    const associatedGuilds = await dm.getGuildIdsForUser(credentials.discordUserId);
+    const associatedGuilds = await getCredentialGuildIds(dm, credentials);
     for (const guildId of associatedGuilds) {
         const gInstance = gim.getGuildInstance(guildId) as GuildInstance;
         const serverId = pairingServerKey(gInstance.serverInfoMap, body);
@@ -583,7 +584,7 @@ async function alarmAlarm(flm: FcmListenerManager, steamId: types.SteamId, title
     body: AlarmAlarmBody, data: FcmNotification) {
     const credentials = cm.getCredentials(steamId);
     if (!credentials || (body.playerId && body.playerId !== steamId)) return;
-    const guilds = await dm.getGuildIdsForUser(credentials.discordUserId);
+    const guilds = await getCredentialGuildIds(dm, credentials);
     for (const guildId of guilds) {
         const guild = gim.getGuildInstance(guildId);
         if (!guild) continue;
@@ -596,8 +597,8 @@ async function alarmAlarm(flm: FcmListenerManager, steamId: types.SteamId, title
         const entityId = body.entityId;
         if (entityId && server.smartAlarmConfigMap[entityId] && !ownersAlarms.includes(entityId)) continue;
         const paired = entityId ? ownersAlarms.includes(entityId) : ownersAlarms.length > 0;
-        // Pairing stores an alarm in every guild of its owner. Without a connection that shows which guild plays on
-        // the server, only an owner with a single guild is certain. Other guilds have to ask for these alerts.
+        // Pairing stores an alarm in every guild the credentials were added in. Without a connection that shows which
+        // guild plays on the server, only a single guild is certain. Other guilds have to ask for these alerts.
         const isOwnServer = server.active || guilds.length === 1;
         if (!(paired && isOwnServer) && !guild.generalSettings.fcmAlarmNotify) continue;
 
@@ -625,7 +626,7 @@ async function alarmPlugin(flm: FcmListenerManager, steamId: types.SteamId, titl
 
     log.info(`${fn} alarmPlugin: ${title}: ${message}`, logParam);
 
-    const associatedGuilds = await dm.getGuildIdsForUser(credentials.discordUserId);
+    const associatedGuilds = await getCredentialGuildIds(dm, credentials);
     for (const guildId of associatedGuilds) {
         const gInstance = gim.getGuildInstance(guildId) as GuildInstance;
 
@@ -659,7 +660,7 @@ async function teamLogin(flm: FcmListenerManager, steamId: types.SteamId, body: 
         return;
     }
 
-    const associatedGuilds = await dm.getGuildIdsForUser(credentials.discordUserId);
+    const associatedGuilds = await getCredentialGuildIds(dm, credentials);
     for (const guildId of associatedGuilds) {
         const gInstance = gim.getGuildInstance(guildId) as GuildInstance;
 
@@ -690,7 +691,7 @@ async function newsNews(flm: FcmListenerManager, steamId: types.SteamId, title: 
         return;
     }
 
-    const associatedGuilds = await flm.dm.getGuildIdsForUser(credentials.discordUserId);
+    const associatedGuilds = await getCredentialGuildIds(flm.dm, credentials);
     for (const guildId of associatedGuilds) {
         const candidates = await getNewsCandidates(flm.dm, guildId);
         const guild = gim.getGuildInstance(guildId);

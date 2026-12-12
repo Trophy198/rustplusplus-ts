@@ -26,6 +26,8 @@ import { log, config, localeManager as lm, credentialsManager as cm, fcmListener
 	guildInstanceManager as gim } from '../../index';
 import * as discordMessages from '../discordUtils/discordMessages';
 import { DiscordManager } from '../managers/discordManager';
+import { getCredentialGuildIds } from '../utils/credentialGuilds';
+import { removePairings } from '../handlers/pairings';
 import * as types from '../utils/types';
 import * as constants from '../utils/constants';
 import { Credentials, VERSION } from '../managers/credentialsManager';
@@ -175,6 +177,7 @@ async function executeAdd(dm: DiscordManager, interaction: discordjs.ChatInputCo
 			securityToken: gcmSecurityToken
 		},
 		discordUserId: discordUserId,
+		guildIds: [...new Set([...(oldCredentials?.guildIds ?? []), guildId])],
 		issueDate: issueDate,
 		expireDate: expireDate,
 		expirationNotified: false
@@ -198,7 +201,7 @@ async function executeAdd(dm: DiscordManager, interaction: discordjs.ChatInputCo
 	flm.startListener(steamId);
 
 	const guildNames: string[] = [];
-	for (const guildId of await dm.getGuildIdsForUser(newCredentials.discordUserId)) {
+	for (const guildId of await getCredentialGuildIds(dm, newCredentials)) {
 		const guild = await dm.getGuild(guildId);
 		if (guild) guildNames.push(`[${guild.name}](https://discord.com/channels/${guild.id})`);
 	}
@@ -238,7 +241,8 @@ async function executeRemove(dm: DiscordManager, interaction: discordjs.ChatInpu
 	}
 
 	const credentials = cm.getCredentials(steamId);
-	if (!credentials) {
+	const associatedGuilds = credentials ? await getCredentialGuildIds(dm, credentials) : [];
+	if (!credentials || (associatedGuilds.length > 0 && !associatedGuilds.includes(guildId))) {
 		const parameters = {
 			steamId: `${constants.GET_STEAM_PROFILE_LINK_STEAMID(steamId)}`
 		};
@@ -257,19 +261,26 @@ async function executeRemove(dm: DiscordManager, interaction: discordjs.ChatInpu
 		return false;
 	}
 
-	const associatedGuilds = await dm.getGuildIdsForUser(credentials.discordUserId);
-	flm.stopListener(steamId);
-	cm.deleteCredentials(steamId);
-
-	const guildNames: string[] = [];
-	for (const guildId of associatedGuilds) {
-		const guild = await dm.getGuild(guildId);
-		if (guild) guildNames.push(`[${guild.name}](https://discord.com/channels/${guild.id})`);
+	/* Other Discord servers keep the credentials they were added in. */
+	const remainingGuilds = associatedGuilds.filter(associatedGuild => associatedGuild !== guildId);
+	if (remainingGuilds.length > 0) {
+		const previous = credentials.guildIds;
+		credentials.guildIds = remainingGuilds;
+		if (!cm.updateCredentials(steamId)) {
+			credentials.guildIds = previous;
+			await interaction.editReply('Could not save credentials.');
+			return false;
+		}
+		await removePairings(dm, guildId, [steamId]);
+	}
+	else {
+		flm.stopListener(steamId);
+		cm.deleteCredentials(steamId);
 	}
 
 	const parameters = {
 		steamId: `${constants.GET_STEAM_PROFILE_LINK_STEAMID(steamId)}`,
-		guilds: `${guildNames.join(', ')}`
+		guilds: `[${interaction.guild?.name}](https://discord.com/channels/${guildId})`
 	};
 	await discordMessages.sendDefaultMessage(dm, interaction, 'slashCommandSuccessTitleCredentialsRemove',
 		'slashCommandSuccessDescCredentialsRemove', parameters);

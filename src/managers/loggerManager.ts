@@ -36,6 +36,19 @@ function colorizeLevel(level: string): string {
     }
 }
 
+/* Tokens reach the log with payloads that could not be handled. Nested JSON has its quotes escaped. */
+const secretFields = new RegExp('(\\\\*"(?:playerToken|securityToken|rustplusAuthToken|token|salt|hash)' +
+    '\\\\*"\\s*:\\s*)(?:\\\\*"[^"\\\\]*\\\\*"|-?\\d+)', 'g');
+
+export function redactSecrets(text: string): string {
+    return text.replace(secretFields, '$1(hidden)');
+}
+
+const redact = winston.format(info => {
+    if (typeof info.message === 'string') info.message = redactSecrets(info.message);
+    return info;
+});
+
 export function createLogger(logFilePath: string): winston.Logger {
     /* Custom format to include additional metadata */
     const customFormatConsole = winston.format.combine(
@@ -54,6 +67,7 @@ export function createLogger(logFilePath: string): winston.Logger {
 
     const logger = winston.createLogger({
         level: 'debug', /* Log level */
+        format: redact(),
         transports: [
             /* Console transport */
             new winston.transports.Console({

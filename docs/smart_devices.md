@@ -42,7 +42,7 @@ Smart Switches can also be controlled from within the game through teamchat via 
 
 ![Image of a Smart Switch Group](images/smart_devices/smart_switch_group.png)
 
-To create a Smart Switch Group, click the `CREATE GROUP` button located under appropriate server in the `servers` Text-Channel on Discord. This will create the Smart Switch Group embed above located in the `switchgroups` Text-Channel on Discord. The Group above is called `Turrets` and have the entity id `518`. The Custom Command for this group is `!t` and the Group have three Smart Switches connected to it.
+To create a Smart Switch Group, click the `CREATE SWITCH GROUP` button located under appropriate server in the `servers` Text-Channel on Discord. This will create the Smart Switch Group embed above located in the `switchgroups` Text-Channel on Discord. If the bot is not connected to the server, the embed appears once it connects. The Group above is called `Turrets` and have the entity id `518`. The Custom Command for this group is `!t` and the Group have three Smart Switches connected to it.
 <br><br>
 The Smart Switch Group can be turned ON/OFF by clicking the `TURN ON` / `TURN OFF` button at the bottom. By clicking on the `EDIT` button, you can edit things such as the `Name` and the `Custom Command` for the Smart Switch Group. To add a Smart Switch to the Group you click the `ADD SWITCH` button and if you want to remove a Smart Switch from the Group you click the `REMOVE SWITCH` button. You provide the entity id of the Smart Switch you want to add/remove. To remove the Smart Switch Group, just click the trashcan button.
 
@@ -65,7 +65,7 @@ The image above is what a paired Smart Alarm looks like in Discord. In this case
 <br><br>
 By clicking the `@everyone` button you decide if the @everyone tag should be used in Discord when the Smart Alarm gets triggered. By clicking on the `EDIT` button, you can edit things such as the `Name`, `Message` and the `Custom Command` for the Smart Alarm. To remove the Smart Alarm, just click the trashcan button.
 <br><br>
-There are a few more settings for Smart Alarms that can be found in the `settings` channel. The bot can be connected to several servers at once, and paired Smart Alarms always notify while it is connected to their server. Without a connection they also notify if the player who paired them uses the bot in one Discord server only. The first setting turns on notifications for all alarms of servers without a connection, including alarms that are not paired with the bot. The second one lets you decide if Smart Alarms should notify In-Game when triggered.
+There are a few more settings for Smart Alarms that can be found in the `settings` channel. The bot can be connected to several servers at once, and paired Smart Alarms always notify while it is connected to their server. Without a connection they also notify if the player who paired them added their credentials in one Discord server only. The first setting turns on notifications for all alarms of servers without a connection, including alarms that are not paired with the bot. The second one lets you decide if Smart Alarms should notify In-Game when triggered.
 
 
 ## Storage Monitors

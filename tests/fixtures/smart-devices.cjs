@@ -155,7 +155,7 @@ async function setup(t, relay = false, type = rp.AppEntityType.Switch, first = u
         await sleep(1); // Include a genuine edit/create race window.
         const id = existingId ?? 'card-' + (cards.size + 1);
         const embed = content.embeds[0].toJSON();
-        const buttons = content.components[0]?.toJSON().components;
+        const buttons = content.components.flatMap(row => row.toJSON().components);
         const button = buttons?.[0];
         cards.set(id, { button, buttons, state: embed.fields?.at(-1)?.value, embed });
         return { id };
