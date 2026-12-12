@@ -102,6 +102,10 @@ async function setup(t, relay = false, type = rp.AppEntityType.Switch) {
                 if (relay) assert.equal(request.playerId, relayAccount);
                 sim.teamReplies.push({ from: request.playerId, text: request.sendTeamMessage.message });
                 body = { success: {} };
+            } else if (sim.camera && request.cameraSubscribe) {
+                assert.equal(request.playerToken, 100 + accounts.indexOf(request.playerId));
+                if (relay) assert.equal(request.playerId, relayAccount);
+                body = sim.camera(request, rays => send(socket, { broadcast: { cameraRays: rays } }));
             } else if (request.getInfo) body = { info: sim.info ?? {} };
             else if (request.getTime && sim.time) body = { time: sim.time };
             else if (request.getMapMarkers && sim.markers) body = { mapMarkers: { markers: sim.markers } };

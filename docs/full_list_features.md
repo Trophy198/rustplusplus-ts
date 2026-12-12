@@ -4,6 +4,7 @@
 - **/alarm** - Change image of paired Smart Alarms.
 - **/alias** - Create an alias for a command/sequence of characters.
 - **/blacklist** - Blacklist a user from using the bot.
+- **/camera** - Take a picture from a CCTV camera, drone or turret.
 - **/cctv** - Get cctv camera codes for monuments.
 - **/craft** - Display the cost to craft an item.
 - **/credentials** - Setup Credentials.

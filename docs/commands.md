@@ -12,6 +12,7 @@ Slash Command | Description
 [**/alarm**](commands.md#alarm) | Operations on Smart Alarms.
 [**/alias**](commands.md#alias) | Create an alias for a command/sequence of characters.
 [**/blacklist**](commands.md#blacklist) | Blacklist a user from using the bot.
+[**/camera**](commands.md#camera) | Take a picture from a CCTV camera, drone or turret.
 [**/cctv**](commands.md#cctv) | Posts CCTV codes for a monument.
 [**/craft**](commands.md#craft) | Display the cost to craft an item.
 [**/credentials**](commands.md#credentials) | Set/Clear the Credentials for the user account.
@@ -79,6 +80,18 @@ Subcommand | Options | Description | Required
 `show` | &nbsp; | Show blacklisted users. | &nbsp;
 
 ![Discord Slash Command blacklist Image](images/slash_commands/blacklist.png)
+
+
+## **/camera**
+
+> **Take a picture from a CCTV camera, drone or turret.**
+
+Subcommand | Options | Description | Required
+---------- | ------- | ----------- | --------
+&nbsp; | `id` | The identifier set on the camera in the game. | `True`
+&nbsp; | `server` | The paired Rust server. | `False`
+
+Rust+ shows cameras only to an account that is not playing on the server. The bot tries every paired account until one is accepted. Monument cameras cannot be viewed through Rust+. The picture is a simple ray image, not the HD view of the Rust+ app.
 
 
 ## **/cctv**

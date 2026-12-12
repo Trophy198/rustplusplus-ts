@@ -6,6 +6,7 @@
 - [x] smartalarm
 - [x] alias
 - [x] blacklist
+- [x] camera — **main 구현** `/camera id`로 개인 CCTV·드론·터렛의 현재 화면을 사진으로 조회. 서버에 접속하지 않은 페어링 계정이 필요하며 HD 보기는 미지원
 - [x] cctvcodes
 - [x] craft — **main 구현** `/craft`에서 아이템 이름·단축 이름 또는 ID와 제작 횟수로 재료와 시간을 조회
 - [x] credentials

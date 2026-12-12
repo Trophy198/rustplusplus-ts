@@ -55,7 +55,7 @@ export async function autocompleteHandler(dm: DiscordManager, interaction: disco
     else if (commandName === 'smartalarm') {
         await autocompleteSmartalarmHandler(dm, interaction);
     }
-    else if (commandName === 'leader') {
+    else if (commandName === 'leader' || commandName === 'camera') {
         await autocompleteLeader(dm, interaction);
     }
     else if (commandName === 'switchgroup') {

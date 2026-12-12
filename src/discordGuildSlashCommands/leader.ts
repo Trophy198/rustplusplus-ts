@@ -6,7 +6,7 @@ import type { GuildInstance } from '../managers/guildInstanceManager';
 import type { DiscordManager } from '../managers/discordManager';
 import type { Languages } from '../managers/LocaleManager';
 
-function selectedServer(guild: GuildInstance, raw: string | null) {
+export function selectedServer(guild: GuildInstance, raw: string | null) {
     const active = Object.keys(guild.serverInfoMap).filter(id => guild.serverInfoMap[id].active);
     const id = raw ?? guild.serverToView ?? (active.length === 1 ? active[0] : undefined);
     return id && active.includes(id) ? id : undefined;
