@@ -45,7 +45,8 @@ const FORWARDING_HEADERS = [
 ];
 
 export interface WebGuildStore {
-    getGuildInstance(guildId: types.GuildId): Pick<GuildInstance, 'webPassword'> | null | undefined;
+    getGuildInstance(guildId: types.GuildId):
+        Pick<GuildInstance, 'webPassword' | 'webSetupNoticeDone'> | null | undefined;
     updateGuildInstance(guildId: types.GuildId): boolean;
 }
 
@@ -120,14 +121,17 @@ export class WebAuth {
         const guild = this.guilds.getGuildInstance(guildId);
         if (!guild) return false;
 
-        const previous = guild.webPassword;
-        const assign = (value: WebPassword | undefined) => {
+        const { webPassword: previous, webSetupNoticeDone: noticeDone } = guild;
+        const assign = (value: WebPassword | undefined, done: boolean | undefined) => {
             if (value) guild.webPassword = value;
             else delete guild.webPassword;
+            if (done) guild.webSetupNoticeDone = true;
+            else delete guild.webSetupNoticeDone;
         };
-        assign(record);
+        // Whoever sets or removes a code knows about the page, so the setup notice is not needed any more.
+        assign(record, true);
         if (this.guilds.updateGuildInstance(guildId)) return true;
-        assign(previous);
+        assign(previous, noticeDone);
         return false;
     }
 

@@ -358,7 +358,7 @@ Subcommand | Options | Description | Required
 `link` | &nbsp; | Show the address of the page. | &nbsp;
 `disable` | &nbsp; | Remove the code, so nobody can open the page. Administrators only. | &nbsp;
 
-The page replays where team members were on the map. The bot host turns it on, see [Team timeline](../README.md#team-timeline). Each Discord server has its own code, and a login only shows that server's data. A browser stays logged in for 30 days. Five wrong codes pause an address for five minutes, and after 20 wrong codes the code is discarded and the Discord server is notified.
+The page replays where team members were on the map. The bot host turns it on, see [Team timeline](../README.md#team-timeline). While no code is set, the bot explains the setup once in the `commands` channel. Each Discord server has its own code, and a login only shows that server's data. A browser stays logged in for 30 days. Five wrong codes pause an address for five minutes, and after 20 wrong codes the code is discarded and the Discord server is notified.
 
 
 # In-Game Commands

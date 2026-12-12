@@ -18,7 +18,7 @@ const { DiscordManager } = require('../src/managers/discordManager');
 const { TeamHistoryStorage } = require('../src/structures/teamHistoryStorage');
 const { WebAuth, ATTEMPT_WINDOW_MS, MAX_FAILED_ATTEMPTS } = require('../src/web/webAuth');
 const { createWebServer } = require('../src/web/webServer');
-const { notifyWebCodeLocked } = require('../src/handlers/webCodeLocked');
+const { notifyWebCodeLocked, sendWebSetupNotice } = require('../src/handlers/webNotices');
 const messages = require('../src/discordUtils/discordMessages');
 const { default: command } = require('../src/discordGuildSlashCommands/web');
 
@@ -46,7 +46,9 @@ async function setup(t, { trustLoopback = false, fetchAvatar = async () => null 
         saved[guild] = storage.addSaved(id, 'Saved ' + guild, START, START + 50);
     }
     const locked = [], errors = [];
-    const server = createWebServer({ auth, storage, fetchAvatar, log: { ...log, error: e => errors.push(e) },
+    const server = createWebServer({ auth, storage, fetchAvatar,
+        noCodeText: () => app.localeManager.getIntl('ko', 'webLoginNoCode'),
+        log: { ...log, error: e => errors.push(e) },
         onCodeLocked: async (guildId, record) => { locked.push([guildId, record.setBy]); } });
     server.listen(0, '127.0.0.1');
     await once(server, 'listening');
@@ -261,12 +263,77 @@ test('trusted loopback is opt-in and never covers forwarded requests or other ho
     }
 });
 
+test('the login page explains the setup instead of asking for a code that does not exist', async t => {
+    const { request, login, auth, cookieOf } = await setup(t);
+    assert.match(await (await request('/login?g=' + A)).text(), /type="password"/);
+    const cookie = cookieOf(await login(A));
+    auth.clearPassword(A);
+    for (const response of [await request('/login?g=' + A), await request('/login', { cookie }), await login(A)]) {
+        const text = await response.text();
+        assert.match(text, /아직 코드가 없습니다.*\/web password/);
+        assert.doesNotMatch(text, /<form|type="password"/);
+    }
+    assert.match(await (await request('/login?g=' + B)).text(), /type="password"/);
+});
+
+test('the setup notice is posted once in the commands channel, also over restarts', async t => {
+    const { gim, auth, openGuilds } = await setup(t);
+    const guild = '1003';
+    gim.addNewGuildInstance(guild);
+    const posted = [];
+    let reachable = false;
+    const dm = { sendUpdateMessage: async (guildId, content, channel) => {
+        if (!reachable) return undefined;
+        posted.push([guildId, channel, content]);
+        return {};
+    } };
+    t.after(() => { app.webAuth = null; });
+
+    app.webAuth = null;
+    gim.getGuildInstance(guild).guildChannelIds.commands = 'commands';
+    await sendWebSetupNotice(dm, guild);
+    assert.equal('webSetupNoticeDone' in gim.getGuildInstance(guild), false);
+
+    app.webAuth = auth;
+    await sendWebSetupNotice(dm, guild);    // Discord refused it: try again on the next start.
+    assert.equal(openGuilds().getGuildInstance(guild).webSetupNoticeDone, undefined);
+    reachable = true;
+    await Promise.all([sendWebSetupNotice(dm, guild), sendWebSetupNotice(dm, guild)]);
+    app.guildInstanceManager = openGuilds();
+    await sendWebSetupNotice(dm, guild);
+    assert.equal(posted.length, 1);
+    assert.deepEqual(posted[0].slice(0, 2), [guild, 'commands']);
+    assert.match(posted[0][2].content, /\/web password[^]*\/web link/);
+    assert.equal(app.guildInstanceManager.getGuildInstance(guild).webPassword, undefined);
+});
+
+test('the setup notice never follows /web password, /web disable or a locked code', async t => {
+    const { gim, auth } = await setup(t);
+    app.webAuth = auth;
+    t.after(() => { app.webAuth = null; });
+    gim.addNewGuildInstance('1003');
+    for (const id of [A, B, '1003']) gim.getGuildInstance(id).guildChannelIds.commands = 'commands';
+    const dm = { sendUpdateMessage: () => assert.fail('posted') };
+
+    await sendWebSetupNotice(dm, A);
+    auth.clearPassword(A);
+    for (let i = 0; i < MAX_FAILED_ATTEMPTS; i++) auth.registerFailure(B);
+    auth.clearPassword('1003');             // Removed without ever having had one.
+    for (const id of [A, B, '1003']) {
+        assert.equal(auth.passwordRecord(id), null);
+        await sendWebSetupNotice(dm, id);
+    }
+});
+
 test('guild files load with and without a code, and reject a damaged one', async t => {
     const { gim } = await setup(t);
     const guild = gim.getGuildInstanceDeepCopy(A);
     assert.equal(isValidGuildInstance(guild), true);
     delete guild.webPassword;
     assert.equal(isValidGuildInstance(guild), true);
+    delete guild.webSetupNoticeDone;
+    assert.equal(isValidGuildInstance(guild), true);
+    assert.equal(isValidGuildInstance({ ...guild, webSetupNoticeDone: 'yes' }), false);
     assert.equal(isValidGuildInstance({ ...guild, webPassword: { hash: 'x' } }), false);
     assert.equal(isValidGuildInstance({ ...guild, webPassword: null }), false);
     assert.equal(isValidGuildInstance({ ...guild, unknown: 1 }), false);

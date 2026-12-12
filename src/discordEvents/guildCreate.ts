@@ -21,6 +21,7 @@
 import * as discordjs from 'discord.js';
 
 import { log, guildInstanceManager as gim } from '../../index';
+import { sendWebSetupNotice } from '../handlers/webNotices';
 import { DiscordManager } from '../managers/discordManager';
 
 export const name = 'guildCreate';
@@ -40,4 +41,5 @@ export async function execute(dm: DiscordManager, guild: discordjs.Guild) {
 
     await dm.registerGuildSlashCommands(guild);
     await dm.setupGuild(guild);
+    await sendWebSetupNotice(dm, guild.id);
 }

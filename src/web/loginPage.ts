@@ -18,9 +18,13 @@
 
 */
 
-/* guildId is a checked Discord id or empty; error is one of the fixed messages in webServer.ts. */
-export function loginPage(guildId: string, error: string): string {
-    const form = guildId ? `
+/*
+    guildId is a checked Discord id or empty; error is one of the fixed messages in webServer.ts. With a
+    noCodeText there is nothing to log in with yet, so it replaces the form.
+*/
+export function loginPage(guildId: string, error: string, noCodeText: string): string {
+    const form = noCodeText ? `
+        <p>${escapeHtml(noCodeText)}</p>` : guildId ? `
         <form method="post" action="/login">
             <input type="hidden" name="g" value="${guildId}" />
             <input type="password" name="password" placeholder="Code" aria-label="Code" autofocus required
@@ -51,4 +55,8 @@ export function loginPage(guildId: string, error: string): string {
     <h1><b>rustplusplus</b> · Team Timeline</h1>
     ${error ? `<p class="error">${error}</p>` : ''}${form}
 </main></body></html>`;
+}
+
+function escapeHtml(text: string): string {
+    return text.replace(/[&<>"']/g, character => `&#${character.charCodeAt(0)};`);
 }

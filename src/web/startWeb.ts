@@ -20,10 +20,10 @@
 
 import * as path from 'node:path';
 
-import { config, discordManager as dm, guildInstanceManager as gim, log } from '../../index';
+import { config, discordManager as dm, guildInstanceManager as gim, localeManager as lm, log } from '../../index';
 import { fetchSteamProfile } from '../api/steam';
 import { TeamHistoryRecorder } from '../handlers/teamHistoryHandler';
-import { notifyWebCodeLocked } from '../handlers/webCodeLocked';
+import { notifyWebCodeLocked } from '../handlers/webNotices';
 import { TeamHistoryStorage } from '../structures/teamHistoryStorage';
 import { projectRoot } from '../utils/runtimePaths';
 import { WebAuth } from './webAuth';
@@ -48,6 +48,8 @@ export function startWeb(): WebRuntime {
         const server = createWebServer({
             auth: webAuth, storage, log,
             fetchAvatar: async steamId => (await fetchSteamProfile(steamId))?.imageUrl ?? null,
+            noCodeText: guildId => lm.getIntl(gim.getGuildInstance(guildId)?.generalSettings.language ?? null,
+                'webLoginNoCode'),
             onCodeLocked: (guildId, record) => notifyWebCodeLocked(dm, guildId, record)
         });
         server.on('error', error => log.error(`[web] ${error}`));

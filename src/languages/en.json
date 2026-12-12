@@ -831,6 +831,8 @@
     "value": "Value",
     "vendingMachine": "Vending Machine",
     "webCodeLocked": "The web page code for \"{guild}\" was locked after {attempts} wrong attempts, and everyone was logged out. Set a new one with `/web password`.",
+    "webLoginNoCode": "No code is set for this Discord server yet. An administrator can set one with /web password in Discord. Then open this page again.",
+    "webSetupNotice": "The team timeline web page is ready, but this Discord server has no code yet, so nobody can open it.\n1. An administrator sets a code with `/web password`.\n2. Everyone gets the address with `/web link` and logs in with that code.",
     "westOfGrid": "West of grid {outside}",
     "westOfGridShort": "W of grid {outside}",
     "wipeDetected": "Server wipe detected",

@@ -173,7 +173,8 @@ function main() {
     for (const signal of ['SIGINT', 'SIGTERM'] as const) process.on(signal, () => process.exit());
 
     const storage = new TeamHistoryStorage(directory);
-    const guilds = new Map<string, Pick<GuildInstance, 'webPassword'>>(DEMO_GUILDS.map(({ id }) => [id, {}]));
+    const guilds = new Map<string, Pick<GuildInstance, 'webPassword' | 'webSetupNoticeDone'>>(
+        DEMO_GUILDS.map(({ id }) => [id, {}]));
     const auth = new WebAuth({
         getGuildInstance: id => guilds.get(id), updateGuildInstance: () => true
     }, directory);
@@ -187,6 +188,7 @@ function main() {
     createWebServer({
         auth, storage, log: console,
         fetchAvatar: async () => null,
+        noCodeText: () => 'No code is set for this Discord server yet.',
         onCodeLocked: async guildId => console.log(`[demo] Discord notice: code of guild ${guildId} locked`)
     }).listen(PORT, '127.0.0.1', () => {
         for (const { id, code, server } of DEMO_GUILDS) {

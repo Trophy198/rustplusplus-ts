@@ -41,6 +41,8 @@ export interface WebServerOptions {
     log: { info(message: string): void, warn(message: string): void, error(message: string): void };
     /* Profile picture address of a Steam account, or null. */
     fetchAvatar(steamId: types.SteamId): Promise<string | null>;
+    /* What to show instead of the login form while a guild has no code. */
+    noCodeText(guildId: types.GuildId): string;
     /* A guild's code was discarded after too many wrong attempts. record is what it was. */
     onCodeLocked(guildId: types.GuildId, record: WebPassword): Promise<unknown>;
 }
@@ -183,7 +185,9 @@ class WebHandler {
         const { auth, log } = this.options;
         const page = (status: number, guildId: string, error = '') => {
             res.writeHead(status, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
-            res.end(loginPage(isGuildId(guildId) ? guildId : '', error));
+            const known = isGuildId(guildId);
+            const noCodeText = known && !auth.passwordRecord(guildId) ? this.options.noCodeText(guildId) : '';
+            res.end(loginPage(known ? guildId : '', error, noCodeText));
         };
 
         if (req.method !== 'POST') {
@@ -203,9 +207,7 @@ class WebHandler {
         }
 
         const record = auth.passwordRecord(guildId);
-        if (!record) {
-            return page(401, guildId, 'No code is set for this server. Set one in Discord with /web password.');
-        }
+        if (!record) return page(401, guildId);
         if (!WebAuth.verifyPassword(form.get('password') ?? '', record)) {
             auth.attemptFailed(address, guildId);
             if (!auth.registerFailure(guildId)) return page(401, guildId, 'Wrong code.');
@@ -213,8 +215,7 @@ class WebHandler {
             log.warn(`[web] Code of guild ${guildId} locked after too many wrong attempts.`);
             this.options.onCodeLocked(guildId, record)
                 .catch(error => log.warn(`[web] Lock notice for guild ${guildId} failed: ${error}`));
-            return page(401, guildId,
-                'Too many wrong codes. The code was locked: set a new one in Discord with /web password.');
+            return page(401, guildId, 'Too many wrong codes. The code was locked.');
         }
 
         auth.attemptSucceeded(address, guildId);

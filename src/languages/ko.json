@@ -1006,6 +1006,8 @@
     "warningCap": "경고",
     "waterTreatmentPlant": "정수 처리장",
     "webCodeLocked": "\"{guild}\"의 웹 페이지 코드가 {attempts}번 틀려 잠겼고 모두 로그아웃되었습니다. `/web password`로 새 코드를 설정하세요.",
+    "webLoginNoCode": "이 디스코드 서버에는 아직 코드가 없습니다. 관리자가 디스코드에서 /web password로 코드를 설정한 뒤 이 페이지를 다시 열어 주세요.",
+    "webSetupNotice": "팀 타임라인 웹 페이지를 쓸 수 있습니다. 아직 이 디스코드 서버의 코드가 없어서 아무도 열 수 없습니다.\n1. 관리자가 `/web password`로 코드를 설정합니다.\n2. 각자 `/web link`로 주소를 받아 그 코드로 로그인합니다.",
     "websiteCap": "웹 사이트",
     "websocketClosedBeforeConnection": "연결이 설정되기 전에 WebSocket이 닫혔습니다.",
     "westOfGrid": "지도 서쪽",

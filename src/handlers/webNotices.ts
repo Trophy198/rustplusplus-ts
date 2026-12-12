@@ -18,7 +18,7 @@
 
 */
 
-import { config, guildInstanceManager as gim, localeManager as lm } from '../../index';
+import { config, guildInstanceManager as gim, localeManager as lm, log, webAuth } from '../../index';
 import type { DiscordManager } from '../managers/discordManager';
 import type { WebPassword } from '../managers/guildInstanceManager';
 import * as types from '../utils/types';
@@ -46,4 +46,35 @@ export async function notifyWebCodeLocked(dm: DiscordManager, guildId: types.Gui
     await dm.sendUpdateMessage(guildId, {
         content: `@everyone ${text}`, allowedMentions: { parse: ['everyone'] }
     }, gInstance.guildChannelIds.activity);
+}
+
+const settingUp = new Set<types.GuildId>();
+
+/*
+    Explain once, in the commands channel, how to set the first code. Not repeated on restarts, and never
+    posted after an administrator set or removed a code.
+*/
+export async function sendWebSetupNotice(dm: DiscordManager, guildId: types.GuildId) {
+    const gInstance = gim.getGuildInstance(guildId);
+    if (!webAuth || !gInstance || gInstance.webPassword || gInstance.webSetupNoticeDone) return;
+    const channelId = gInstance.guildChannelIds.commands;
+    if (!channelId || settingUp.has(guildId)) return;
+
+    settingUp.add(guildId);
+    try {
+        const sent = await dm.sendUpdateMessage(guildId, {
+            content: lm.getIntl(gInstance.generalSettings.language ?? config.general.language, 'webSetupNotice'),
+            allowedMentions: { parse: [] }
+        }, channelId);
+        // Try again on the next start when Discord did not accept it.
+        if (!sent) return;
+        gInstance.webSetupNoticeDone = true;
+        gim.updateGuildInstance(guildId);
+    }
+    catch (error) {
+        log.warn(`Web setup notice failed: ${error}`, { guildId });
+    }
+    finally {
+        settingUp.delete(guildId);
+    }
 }

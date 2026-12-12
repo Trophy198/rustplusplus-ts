@@ -24,6 +24,7 @@ import {
     log, config, guildInstanceManager as gim, credentialsManager as cm, fcmListenerManager as flm,
     rustPlusManager as rpm
 } from '../../index';
+import { sendWebSetupNotice } from '../handlers/webNotices';
 import { DiscordManager } from '../managers/discordManager';
 import * as types from '../utils/types';
 import { GuildInstance } from '../managers/guildInstanceManager';
@@ -128,6 +129,7 @@ export async function execute(dm: DiscordManager) {
     for (const guild of dm.client.guilds.cache.values()) {
         await dm.registerGuildSlashCommands(guild);
         await dm.setupGuild(guild);
+        await sendWebSetupNotice(dm, guild.id);
 
         const gInstance = gim.getGuildInstance(guild.id) as GuildInstance;
         for (const [serverId, serverInfo] of Object.entries(gInstance.serverInfoMap)) {

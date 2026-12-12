@@ -72,6 +72,7 @@ export interface GuildInstance {
     trackerMap: TrackerMap;
     serverInfoMap: ServerInfoMap;
     webPassword?: WebPassword;  /* Only present while a code is set with /web password */
+    webSetupNoticeDone?: boolean;   /* The setup notice was posted, or an administrator already used /web */
 }
 
 export interface WebPassword {
@@ -822,7 +823,7 @@ export function isValidGuildInstance(object: unknown): object is GuildInstance {
         'serverInfoMap'
     ];
 
-    const optionalKeys = ['webPassword'];
+    const optionalKeys = ['webPassword', 'webSetupNoticeDone'];
 
     const errors: (vu.ValidationError | null)[] = [];
     errors.push(vu.validateType('version', obj.version, 'number'));
@@ -849,6 +850,7 @@ export function isValidGuildInstance(object: unknown): object is GuildInstance {
     if (obj.webPassword !== undefined) {
         errors.push(vu.validateInterface('webPassword', obj.webPassword, isValidWebPassword));
     }
+    errors.push(vu.validateType('webSetupNoticeDone', obj.webSetupNoticeDone, 'boolean', undefined));
 
     const filteredErrors = errors.filter((error): error is vu.ValidationError => error !== null);
 
