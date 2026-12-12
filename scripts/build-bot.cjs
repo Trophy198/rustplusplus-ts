@@ -24,7 +24,7 @@ for (const [group, targets] of Object.entries(durability)) {
     }
 }
 
-for (const directory of ['languages', 'resources', 'staticFiles']) {
+for (const directory of ['languages', 'resources', 'staticFiles', 'web/public']) {
     fs.cpSync(path.join(source, directory), path.join(output, directory), { recursive: true });
 }
 

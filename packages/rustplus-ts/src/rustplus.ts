@@ -382,6 +382,18 @@ export class RustPlus extends EventEmitter {
         return ConsumeTokensError.NoError;
     }
 
+    /**
+     * Requests that can be sent right now for this player without waiting. Optional background requests can use it
+     * to leave room for commands.
+     *
+     * @param {string} playerId - The steamId of the player making the requests.
+     * @returns {number} The available tokens, limited by the connection or the player, whichever is lower.
+     */
+    availableTokens(playerId: string): number {
+        return Math.min(this.tokens.connection,
+            this.tokens.playerId[playerId] ?? RustPlus.MAX_REQUESTS_PER_PLAYER_ID);
+    }
+
     private wakeTokenWaiters() {
         for (const wake of this.tokenWaiters) wake();
         this.tokenWaiters.clear();

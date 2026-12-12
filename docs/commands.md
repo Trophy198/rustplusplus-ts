@@ -34,6 +34,7 @@ Slash Command | Description
 [**/upkeep**](commands.md#upkeep) | Get the upkeep cost of an item.
 [**/uptime**](commands.md#uptime) | Display uptime of the bot and server.
 [**/voice**](commands.md#voice) | Operations on Voice Feature.
+[**/web**](commands.md#web) | Access to the team timeline web page.
 
 
 ## **/alarm**
@@ -346,6 +347,18 @@ Subcommand | Options | Description | Required
 `leave` | &nbsp; | Bot Leaves a Voicechannel. | &nbsp;
 
 ![Discord Slash Command uptime Image](images/slash_commands/voice.png)
+
+## **/web**
+
+> **Access to the team timeline web page for this Discord server.**
+
+Subcommand | Options | Description | Required
+---------- | ------- | ----------- | --------
+`password` | `password` | Set the code people need to open the page. Administrators only. Everyone has to log in again. | Yes
+`link` | &nbsp; | Show the address of the page. | &nbsp;
+`disable` | &nbsp; | Remove the code, so nobody can open the page. Administrators only. | &nbsp;
+
+The page replays where team members were on the map. The bot host turns it on, see [Team timeline](../README.md#team-timeline). Each Discord server has its own code, and a login only shows that server's data. A browser stays logged in for 30 days. Five wrong codes pause an address for five minutes, and after 20 wrong codes the code is discarded and the Discord server is notified.
 
 
 # In-Game Commands

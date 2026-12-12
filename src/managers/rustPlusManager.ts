@@ -27,7 +27,8 @@ import { splitTeamMessage } from '../utils/teamChat';
 import * as winston from 'winston';
 
 import {
-    log, discordManager as dm, guildInstanceManager as gim, credentialsManager as cm, config, localeManager as lm
+    log, discordManager as dm, guildInstanceManager as gim, credentialsManager as cm, config, localeManager as lm,
+    teamHistory
 } from '../../index';
 import * as constants from '../utils/constants';
 import * as types from '../utils/types';
@@ -40,6 +41,7 @@ import { observeMapWipe } from '../handlers/mapWipe';
 import { deliverSmartAlarm } from '../handlers/smartAlarmHandler';
 import { teamActivity, deliverTeamActivity } from '../handlers/rustPlusTeamInfoHandler';
 import { clearRoster, observeRoster } from '../handlers/rustRoster';
+import { monumentLabels } from '../handlers/teamHistoryHandler';
 import * as rpInfoHandler from '../handlers/rustPlusInfoHandler';
 import * as rpTimeHandler from '../handlers/rustPlusTimeHandler';
 import { RustPlusInfo } from '../structures/rustPlusInfo';
@@ -164,6 +166,8 @@ export class RustPlusInstance {
 
     public serverPollingHandlerIntervalId: NodeJS.Timeout | undefined;
     public serverPollingHandlerIntervalSeconds: number;
+    private teamHistoryIntervalId: NodeJS.Timeout | undefined;
+    private mapWipeTime?: types.Timestamp;
     public lastServerPollSuccessful: boolean;
     public lastServerPollSuccessfulTimestampSeconds: types.Timestamp | null;
 
@@ -402,6 +406,7 @@ export class RustPlusInstance {
         const intervalMs = this.serverPollingHandlerIntervalSeconds * 1000;
         this.serverPollingHandlerIntervalId = setInterval(() => void run(), intervalMs);
         void run(initialInfo);
+        this.startTeamHistoryPolling(version, intervalMs);
     }
 
     public stopServerPollingHandler() {
@@ -413,6 +418,51 @@ export class RustPlusInstance {
         this.storageMonitors.clear();
         clearInterval(this.serverPollingHandlerIntervalId);
         this.serverPollingHandlerIntervalId = undefined;
+        clearInterval(this.teamHistoryIntervalId);
+        this.teamHistoryIntervalId = undefined;
+    }
+
+    /* Position-only polls between the main polls, which also record, for smoother timeline tracks. */
+    private startTeamHistoryPolling(version: number, mainIntervalMs: number) {
+        const intervalMs = teamHistory?.options.intervalMs ?? 0;
+        if (intervalMs < constants.MIN_TEAM_HISTORY_INTERVAL_MS || intervalMs >= mainIntervalMs) return;
+
+        let inFlight = false;
+        this.teamHistoryIntervalId = setInterval(async () => {
+            if (inFlight) return;
+            inFlight = true;
+            try { await this.pollTeamPositions(version); }
+            catch (error) { this.lg.debug(`Team position poll failed: ${error}`); }
+            finally { inFlight = false; }
+        }, intervalMs);
+    }
+
+    private async pollTeamPositions(version: number) {
+        const guild = gim.getGuildInstance(this.guildId);
+        const requester = guild?.serverInfoMap[this.serverId]?.requesterSteamId;
+        const pairing = requester ? guild?.pairingDataMap[this.serverId]?.[requester] : undefined;
+        if (!pairing || !this.isCurrentRequester(pairing.steamId, pairing.playerToken)) return;
+        // Skip a poll rather than slow down commands when requests run low.
+        if (this.rustPlus.availableTokens(pairing.steamId) < constants.MIN_SPARE_REQUEST_TOKENS) return;
+
+        const response = await this.rustPlus.getTeamInfoAsync(pairing.steamId, pairing.playerToken, false, 5000);
+        // The main poll reports connection and pairing problems.
+        if (version !== this.pollVersion || !this.rpInfo || !rp.isValidAppResponse(response) || !response.teamInfo ||
+            !this.isCurrentRequester(pairing.steamId, pairing.playerToken)) return;
+        this.recordTeamHistory(this.rpInfo.appInfo, response.teamInfo);
+    }
+
+    private recordTeamHistory(info: rp.AppInfo, team: rp.AppTeamInfo) {
+        teamHistory?.record(this, info, team.members, () => {
+            // The map is only requested on connect. After a wipe it belongs to the previous one until then.
+            const map = this.rpMap?.appMap;
+            if (!map || this.mapWipeTime !== info.wipeTime) return;
+            const language = gim.getGuildInstance(this.guildId)?.generalSettings.language ?? config.general.language;
+            return {
+                image: map.jpgImage, width: map.width, height: map.height, oceanMargin: map.oceanMargin,
+                monuments: monumentLabels(map.monuments, monument => lm.getMonumentName(language, monument))
+            };
+        });
     }
 
     private async serverPolling(version: number, initialInfo?: rp.AppInfo) {
@@ -455,6 +505,7 @@ export class RustPlusInstance {
             this.rustPlus.getTeamInfoAsync(steamId, playerToken), version);
         if (!teamInfo || version !== this.pollVersion) return;
         const teamObservedAt = Math.floor(Date.now() / 1000);
+        if (this.isCurrentRequester(steamId, playerToken)) this.recordTeamHistory(info, teamInfo);
         const mapMarkers = await this.pollResponse('mapMarkers',
             this.rustPlus.getMapMarkersAsync(steamId, playerToken), version);
         if (!mapMarkers || version !== this.pollVersion) return;
@@ -810,6 +861,7 @@ export class RustPlusInstance {
 
         if (this.rpMap) this.rpMap.updateMap(map);
         else this.rpMap = new RustPlusMap(this, map);
+        this.mapWipeTime = info.wipeTime;
         const mapPath = await this.rpMap.writeImage();
 
         if (version !== this.pollVersion) return;

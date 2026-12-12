@@ -29,11 +29,12 @@ appRequire('discord.js').Client.prototype.login = async function () {
             await instance.loadRustPlusEvents(instance.sessionId);
             assert.ok(instance.rustPlus.eventNames().length > 0);
             assert.equal(instance.rustPlus.eventNames().length, names('rustPlusEvents').length);
-            for (const directory of ['credentials', 'guildInstances', 'logs', 'maps']) {
+            for (const directory of ['credentials', 'data', 'guildInstances', 'logs', 'maps']) {
                 assert.ok(fs.statSync(directory).isDirectory());
                 assert.equal(fs.existsSync(path.join('dist', directory)), false);
             }
-            for (const file of ['resources/images/rustplusplus_logo.png', 'staticFiles/cctvCodes.json']) {
+            for (const file of ['resources/images/rustplusplus_logo.png', 'staticFiles/cctvCodes.json',
+                'web/public/timeline.html']) {
                 assert.ok(fs.statSync(path.join('dist/src', file)).size > 0);
             }
             assert.equal(require.cache[appRequire.resolve('typescript')], undefined);

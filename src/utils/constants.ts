@@ -51,6 +51,8 @@ export const GRID_DIAMETER = 146.28571;
 export const DEFAULT_LANGUAGE = 'en';
 export const DEFAULT_RECONNECT_TIMEOUT_SECONDS = 3;
 export const MAX_RECONNECT_TIMEOUT_SECONDS = 30;
+export const MIN_TEAM_HISTORY_INTERVAL_MS = 500;
+export const MIN_SPARE_REQUEST_TOKENS = 8;
 
 /* Embeds */
 export const EMBED_MAX_TOTAL_CHARACTERS = 6000;

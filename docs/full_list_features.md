@@ -24,6 +24,7 @@
 - **/upkeep** - Get the upkeep cost of an item.
 - **/uptime** - Get the current uptime for rustplusplus.
 - **/voice** - Let rustplusplus join voicechat.
+- **/web** - Open the team timeline web page and manage its code.
 
 ## In-Game Commands
 - **afk** - Display afk teammates.

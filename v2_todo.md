@@ -28,6 +28,7 @@
 - [x] upkeep — **main 구현** `/upkeep`으로 아이템 또는 건축 부재 하나의 유지 재료와 수량 범위 조회
 - [x] uptime — **main 구현** `/uptime bot`은 Discord 준비 이후, `/uptime server`는 선택한 서버에 마지막으로 Rust+ 연결이 성립한 이후의 시간
 - [x] voice
+- [x] web — `/web password·link·disable`로 디스코드 서버별 팀 타임라인 웹 페이지 접속 관리
 
 ## In-Game commands
 - [x] afk

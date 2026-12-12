@@ -71,6 +71,15 @@ export interface GuildInstance {
     marketSubscriptionList: MarketSubscriptionList;
     trackerMap: TrackerMap;
     serverInfoMap: ServerInfoMap;
+    webPassword?: WebPassword;  /* Only present while a code is set with /web password */
+}
+
+export interface WebPassword {
+    salt: string;
+    hash: string;
+    updatedAt: types.Timestamp;
+    failedAttempts: number;
+    setBy: types.UserId | null;
 }
 
 export interface PairingData {
@@ -813,6 +822,8 @@ export function isValidGuildInstance(object: unknown): object is GuildInstance {
         'serverInfoMap'
     ];
 
+    const optionalKeys = ['webPassword'];
+
     const errors: (vu.ValidationError | null)[] = [];
     errors.push(vu.validateType('version', obj.version, 'number'));
     errors.push(vu.validateType('guildId', obj.guildId, 'string'));
@@ -835,6 +846,45 @@ export function isValidGuildInstance(object: unknown): object is GuildInstance {
         isValidMarketSubscriptionList));
     errors.push(vu.validateObjectOfInterfaces('trackerMap', obj.trackerMap, isValidTracker));
     errors.push(vu.validateObjectOfInterfaces('serverInfoMap', obj.serverInfoMap, isValidServerInfo));
+    if (obj.webPassword !== undefined) {
+        errors.push(vu.validateInterface('webPassword', obj.webPassword, isValidWebPassword));
+    }
+
+    const filteredErrors = errors.filter((error): error is vu.ValidationError => error !== null);
+
+    const objectKeys = Object.keys(object);
+    const missingKeys = validKeys.filter(key => !objectKeys.includes(key));
+    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key) && !optionalKeys.includes(key));
+    const hasAllRequiredKeys = missingKeys.length === 0;
+    const hasOnlyValidKeys = unknownKeys.length === 0;
+
+    vu.logValidations(interfaceName, filteredErrors, missingKeys, unknownKeys);
+
+    return filteredErrors.length === 0 && hasAllRequiredKeys && hasOnlyValidKeys;
+}
+
+export function isValidWebPassword(object: unknown): object is WebPassword {
+    if (typeof object !== 'object' || object === null || Array.isArray(object)) {
+        return false;
+    }
+
+    const obj = object as WebPassword;
+
+    const interfaceName = 'WebPassword';
+    const validKeys = [
+        'salt',
+        'hash',
+        'updatedAt',
+        'failedAttempts',
+        'setBy'
+    ];
+
+    const errors: (vu.ValidationError | null)[] = [];
+    errors.push(vu.validateType('salt', obj.salt, 'string'));
+    errors.push(vu.validateType('hash', obj.hash, 'string'));
+    errors.push(vu.validateType('updatedAt', obj.updatedAt, 'number'));
+    errors.push(vu.validateType('failedAttempts', obj.failedAttempts, 'number'));
+    errors.push(vu.validateType('setBy', obj.setBy, 'string', null));
 
     const filteredErrors = errors.filter((error): error is vu.ValidationError => error !== null);
 

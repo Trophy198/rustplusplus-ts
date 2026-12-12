@@ -5,6 +5,7 @@ docs/
 **/node_modules
 **/dist
 credentials/
+/data/
 guildInstances/
 logs/
 maps/

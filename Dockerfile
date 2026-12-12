@@ -12,6 +12,7 @@ COPY . /app
 RUN npm run build
 
 VOLUME [ "/app/credentials" ]
+VOLUME [ "/app/data" ]
 VOLUME [ "/app/guildInstances" ]
 VOLUME [ "/app/logs" ]
 VOLUME [ "/app/maps" ]

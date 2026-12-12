@@ -31,6 +31,7 @@ import { GuildInstanceManager } from './src/managers/guildInstanceManager';
 import { DiscordManager } from './src/managers/discordManager';
 import { RustPlusManager } from './src/managers/rustPlusManager';
 import { FcmListenerManager } from './src/managers/fcmListenerManager';
+import { startWeb } from './src/web/startWeb';
 
 // Keep accepting a service's working-directory .env. Fresh installs use the project root.
 const workingEnv = path.resolve('.env');
@@ -44,6 +45,12 @@ if (!clientId || !token) {
     const missing = [!clientId && 'RPP_DISCORD_CLIENT_ID', !token && 'RPP_DISCORD_TOKEN'].filter(Boolean);
     console.error(`Discord setup required. Set ${missing.join(' and ')} in ${envPath} and restart the bot.`);
     process.exit(1);
+}
+
+/* For settings where 0 has a meaning. Anything that is not a number of at least 0 becomes the fallback. */
+function numberSetting(value: string | undefined, fallback: number): number {
+    const number = value?.trim() ? Number(value) : NaN;
+    return number >= 0 ? number : fallback;
 }
 
 export const config = {
@@ -62,13 +69,25 @@ export const config = {
         enforceNameChange: process.env.RPP_ENFORCE_NAME_CHANGE === 'true',
         enforceAvatarChange: process.env.RPP_ENFORCE_AVATAR_CHANGE === 'true',
         enforceChannelPermissions: process.env.RPP_ENFORCE_CHANNEL_PERMISSIONS === 'true'
+    },
+    web: {
+        enabled: process.env.RPP_WEB_ENABLED === 'true',
+        port: Number(process.env.RPP_WEB_PORT ?? '') || 3000,
+        publicUrl: process.env.RPP_WEB_PUBLIC_URL?.trim() ?? '',
+        trustLoopback: process.env.RPP_WEB_TRUST_LOOPBACK === 'true'
+    },
+    teamHistory: {
+        enabled: process.env.RPP_TEAM_HISTORY !== 'false',
+        minDistance: numberSetting(process.env.RPP_TEAM_HISTORY_MIN_DISTANCE, 3),
+        retentionDays: numberSetting(process.env.RPP_TEAM_HISTORY_RETENTION_DAYS, 30),
+        intervalMs: numberSetting(process.env.RPP_TEAM_HISTORY_INTERVAL_MS, 2_000)
     }
 }
 
 export const log = createLogger(path.join(projectRoot, 'logs', 'rustplusplus.log'));
 
 function createMissingDirectories() {
-    const directories = ['logs', 'guildInstances', 'credentials', 'maps'];
+    const directories = ['logs', 'guildInstances', 'credentials', 'maps', 'data'];
 
     directories.forEach(dir => {
         const dirPath = path.join(projectRoot, dir);
@@ -91,6 +110,8 @@ export const discordManager = new DiscordManager();
 discordManager.build();
 
 export const fcmListenerManager = new FcmListenerManager(discordManager);
+
+export const { teamHistory, webAuth } = startWeb();
 
 process.on('unhandledRejection', error => {
     log.error(`[index.ts] Unhandled Rejection: ${error}`);

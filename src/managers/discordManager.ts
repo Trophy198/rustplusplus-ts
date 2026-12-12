@@ -618,7 +618,8 @@ export class DiscordManager {
                         /* Check if this is an actual option with a value (not a subcommand container) */
                         if (item.value !== undefined) {
                             optionsFound = true;
-                            extendedLogging += `[${item.name}]: ${item.value}, `;
+                            const value = item.name === 'password' ? '(hidden)' : item.value;
+                            extendedLogging += `[${item.name}]: ${value}, `;
                         }
                     }
                 }

@@ -66,7 +66,7 @@ npm start
 
 On first start, the bot creates a project-root `.env` if Discord credentials are missing. Fill in `RPP_DISCORD_CLIENT_ID` and `RPP_DISCORD_TOKEN`, save the file and run the same start command again. Deployments that supply both values through the process environment can start directly.
 
-The build type-checks and compiles the bot and its local Rust+ library, then copies the runtime assets. Production starts directly from `dist/index.js`. For development, run `npm run dev` to start from TypeScript. Credentials, guild instances, logs and maps are stored in the project root in both modes.
+The build type-checks and compiles the bot and its local Rust+ library, then copies the runtime assets. Production starts directly from `dist/index.js`. For development, run `npm run dev` to start from TypeScript. Credentials, guild instances, logs, maps and timeline data are stored in the project root in both modes.
 
 ## **How to update the repository**
 
@@ -84,6 +84,14 @@ Set the Discord credentials in the Compose environment and build the local image
 ```sh
 docker compose up -d --build
 ```
+
+## **Team timeline**
+
+A web page that replays where team members were on the map. It is off by default. Set `RPP_WEB_ENABLED=true`, open `RPP_WEB_PORT` (3000) and put the address people use in `RPP_WEB_PUBLIC_URL`, then run `/web password` and `/web link` in Discord. With Docker, also publish the port and keep the `data` volume.
+
+Every visitor has to log in, also on the machine itself. `RPP_WEB_TRUST_LOOPBACK=true` shows all Discord servers without login to browsers on that machine; leave it off behind a reverse proxy. Use HTTPS when the page is reachable from the internet.
+
+Positions are only recorded while the page is enabled. Wipes without activity for 30 days are deleted unless somebody saved a part of them. The other `RPP_TEAM_HISTORY` settings are explained in [`.env.template`](scripts/.env.template). `npm run timeline-demo` shows the page with made-up data.
 
 ## **Thanks to**
 

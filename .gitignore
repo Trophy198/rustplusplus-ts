@@ -4,6 +4,7 @@ guildInstances
 credentials
 maps
 logs
+/data
 temp
 dist
 .vscode
