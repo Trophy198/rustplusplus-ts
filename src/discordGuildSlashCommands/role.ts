@@ -20,240 +20,122 @@
 
 import * as discordjs from 'discord.js';
 
-import { log, config, localeManager as lm, guildInstanceManager as gim } from '../../index';
+import { config, guildInstanceManager as gim, localeManager as lm, log } from '../../index';
 import * as discordMessages from '../discordUtils/discordMessages';
 import { DiscordManager } from '../managers/discordManager';
-import * as types from '../utils/types';
+import { ROLE_CHANNELS, RoleChannel } from '../managers/guildInstanceManager';
 import { Languages } from '../managers/LocaleManager';
-import { GuildInstance } from '../managers/guildInstanceManager';
+import * as types from '../utils/types';
+
+type RoleList = 'roleIds' | 'adminIds';
 
 export default {
-	name: 'role',
+    name: 'role',
 
-	getData(language: Languages) {
-		return new discordjs.SlashCommandBuilder()
-			.setName('role')
-			.setDescription(lm.getIntl(language, 'slashCommandDescRole'))
-			.addSubcommand(subcommand => subcommand
-				.setName('add')
-				.setDescription(lm.getIntl(language, 'slashCommandDescRoleAdd'))
-				.addStringOption(option => option
-					.setName('type')
-					.setDescription(lm.getIntl(language, 'slashCommandDescRoleAddType'))
-					.setRequired(true)
-					.addChoices(
-						{ name: lm.getIntl(language, 'roles'), value: 'roleIds' },
-						{ name: lm.getIntl(language, 'admins'), value: 'adminIds' }))
-				.addStringOption(option => option
-					.setName('role')
-					.setDescription(lm.getIntl(language, 'slashCommandDescRoleAddRole'))
-					.setRequired(true)
-					.setAutocomplete(true)))
-			.addSubcommand(subcommand => subcommand
-				.setName('remove')
-				.setDescription(lm.getIntl(language, 'slashCommandDescRoleRemove'))
-				.addStringOption(option => option
-					.setName('type')
-					.setDescription(lm.getIntl(language, 'slashCommandDescRoleRemoveType'))
-					.setRequired(true)
-					.addChoices(
-						{ name: lm.getIntl(language, 'roles'), value: 'roleIds' },
-						{ name: lm.getIntl(language, 'admins'), value: 'adminIds' }))
-				.addStringOption(option => option
-					.setName('role')
-					.setDescription(lm.getIntl(language, 'slashCommandDescRoleRemoveRole'))
-					.setRequired(true)
-					.setAutocomplete(true)))
-			.addSubcommand(subcommand => subcommand
-				.setName('list')
-				.setDescription(lm.getIntl(language, 'slashCommandDescRoleList')));
-	},
+    getData(language: Languages) {
+        const text = (key: string) => lm.getIntl(language, key);
+        const type = (description: string) => (option: discordjs.SlashCommandStringOption) => option
+            .setName('type').setDescription(text(description)).setRequired(true)
+            .addChoices({ name: text('roles'), value: 'roleIds' }, { name: text('admins'), value: 'adminIds' });
+        const role = (description: string) => (option: discordjs.SlashCommandRoleOption) => option
+            .setName('role').setDescription(text(description)).setRequired(true);
+        const channel = (option: discordjs.SlashCommandStringOption) => option
+            .setName('channel').setDescription(text('slashCommandDescRoleChannelName')).setRequired(true)
+            .addChoices(ROLE_CHANNELS.map(name => ({ name: text(`guildChannelDisplayName-${name}`), value: name })));
 
-	async execute(dm: DiscordManager, interaction: discordjs.ChatInputCommandInteraction): Promise<boolean> {
-		const fn = '[SlashCommand: role]';
-		const logParam = {
-			guildId: interaction.guildId
-		};
+        return new discordjs.SlashCommandBuilder().setName('role').setDescription(text('slashCommandDescRole'))
+            .addSubcommand(subcommand => subcommand.setName('add').setDescription(text('slashCommandDescRoleAdd'))
+                .addStringOption(type('slashCommandDescRoleAddType'))
+                .addRoleOption(role('slashCommandDescRoleAddRole')))
+            .addSubcommand(subcommand => subcommand.setName('remove').setDescription(text('slashCommandDescRoleRemove'))
+                .addStringOption(type('slashCommandDescRoleRemoveType'))
+                .addRoleOption(role('slashCommandDescRoleRemoveRole')))
+            .addSubcommand(subcommand => subcommand.setName('clear').setDescription(text('slashCommandDescRoleClear'))
+                .addStringOption(type('slashCommandDescRoleClearType')))
+            .addSubcommand(subcommand => subcommand.setName('list').setDescription(text('slashCommandDescRoleList')))
+            .addSubcommandGroup(group => group
+                .setName('channel').setDescription(text('slashCommandDescRoleChannel'))
+                .addSubcommand(subcommand => subcommand
+                    .setName('add').setDescription(text('slashCommandDescRoleChannelAdd'))
+                    .addStringOption(channel).addRoleOption(role('slashCommandDescRoleAddRole')))
+                .addSubcommand(subcommand => subcommand
+                    .setName('remove').setDescription(text('slashCommandDescRoleChannelRemove'))
+                    .addStringOption(channel).addRoleOption(role('slashCommandDescRoleRemoveRole')))
+                .addSubcommand(subcommand => subcommand
+                    .setName('clear').setDescription(text('slashCommandDescRoleChannelClear'))
+                    .addStringOption(channel)));
+    },
 
-		const id = `Interaction ID: ${interaction.id} -`
-		await interaction.deferReply({ flags: discordjs.MessageFlags.Ephemeral });
+    async execute(dm: DiscordManager, interaction: discordjs.ChatInputCommandInteraction): Promise<boolean> {
+        await interaction.deferReply({ flags: discordjs.MessageFlags.Ephemeral });
 
-		if (!interaction.guild) {
-			await discordMessages.sendDefaultMessage(dm, interaction, 'errorTitleUnknownError',
-				'errorDescUnknownError');
-			log.warn(`${fn} ${id} Unknown Error: interaction.guild is not valid.`, logParam);
-			return false;
-		}
+        const guildId = interaction.guildId as types.GuildId;
+        const subcommand = interaction.options.getSubcommand();
+        const logged = `[SlashCommand: role: ${subcommand}] Interaction ID: ${interaction.id} -`;
+        const fail = async (key: string, descriptionKey = key, parameters: { [key: string]: string } = {}) => {
+            await discordMessages.sendDefaultMessage(dm, interaction, `errorTitle${key}`,
+                `errorDesc${descriptionKey}`, parameters);
+            log.warn(`${logged} ` + lm.getIntl(config.general.language, `errorDesc${descriptionKey}`, parameters),
+                { guildId });
+            return false;
+        };
 
-		if (!dm.validPermissions(interaction, true)) {
-			await discordMessages.sendDefaultMessage(dm, interaction, 'errorTitleMissingPermission',
-				'errorDescMissingPermission');
-			log.warn(`${fn} ${id} ${lm.getIntl(config.general.language, 'errorDescMissingPermission')}`,
-				logParam);
-			return false;
-		}
+        const gInstance = gim.getGuildInstance(guildId);
+        if (!interaction.guild || !gInstance) return fail('UnknownError');
+        if (!dm.validPermissions(interaction, true)) return fail('MissingPermission');
 
-		switch (interaction.options.getSubcommand()) {
-			case 'add': {
-				return await executeAdd(dm, interaction);
-			} break;
+        if (subcommand === 'list') {
+            await discordMessages.sendRoleListMessage(dm, interaction);
+            log.info(`${logged} Successfully listing all configured roles.`, { guildId });
+            return true;
+        }
 
-			case 'remove': {
-				return await executeRemove(dm, interaction);
-			} break;
+        const channel = interaction.options.getSubcommandGroup(false) === 'channel' ?
+            interaction.options.getString('channel', true) as RoleChannel : null;
+        const type = channel ? null : interaction.options.getString('type', true) as RoleList;
+        let roleIds = (channel ? gInstance.channelRoleIds?.[channel] : gInstance[type as RoleList]) ?? [];
+        const parameters: { [key: string]: string } = {};
 
-			case 'list': {
-				return await executeList(dm, interaction);
-			} break;
+        if (subcommand === 'clear') {
+            roleIds = [];
+        }
+        else {
+            const role = interaction.options.getRole('role', true);
+            parameters.role = `<@&${role.id}>` + (channel ?
+                ` (#${lm.getIntl(gInstance.generalSettings.language, `guildChannelDisplayName-${channel}`)})` : '');
 
-			default: {
-				const parameters = {
-					subcommand: interaction.options.getSubcommand()
-				}
-				await discordMessages.sendDefaultMessage(dm, interaction, 'errorTitleInvalidSubcommand',
-					'errorDescInvalidSubcommand', parameters);
-				log.warn(`${fn} ${id} ${lm.getIntl(config.general.language, 'errorDescInvalidSubcommand')}`, logParam);
-				return false;
-			} break;
-		}
-	}
+            if (subcommand === 'add') {
+                /* The @everyone role has the id of the guild. As administrator it would open the bot to everyone. */
+                if (role.id === guildId) return fail('RoleDoesNotExist', 'RoleEveryone');
+                if (roleIds.includes(role.id)) {
+                    return fail('RoleAlreadyConfigured', 'RoleAlreadyConfigured', parameters);
+                }
+                roleIds = [...roleIds, role.id];
+            }
+            else {
+                if (!roleIds.includes(role.id)) return fail('RoleNotConfigured', 'RoleNotConfigured', parameters);
+                roleIds = roleIds.filter(roleId => roleId !== role.id);
+            }
+        }
+
+        if (channel) {
+            gInstance.channelRoleIds ??= {};
+            if (roleIds.length > 0) gInstance.channelRoleIds[channel] = roleIds;
+            else delete gInstance.channelRoleIds[channel];
+        }
+        else {
+            gInstance[type as RoleList] = roleIds;
+        }
+        gim.updateGuildInstance(guildId);
+
+        /* Apply the new permissions to the channels that already exist. */
+        await dm.setupGuild(interaction.guild, true);
+
+        const result = `Role${subcommand[0].toUpperCase()}${subcommand.slice(1)}`;
+        await discordMessages.sendDefaultMessage(dm, interaction, `slashCommandSuccessTitle${result}`,
+            `slashCommandSuccessDesc${result}`, parameters);
+        log.info(`${logged} ` +
+            lm.getIntl(config.general.language, `slashCommandSuccessDesc${result}`, parameters), { guildId });
+        return true;
+    }
 };
-
-async function executeAdd(dm: DiscordManager, interaction: discordjs.ChatInputCommandInteraction): Promise<boolean> {
-	const fn = '[SlashCommand: role: add]';
-	const guildId = interaction.guildId as types.GuildId;
-	const logParam = {
-		guildId: guildId
-	};
-
-	const id = `Interaction ID: ${interaction.id} -`
-	const type = interaction.options.getString('type', true) as 'roleIds' | 'adminIds';
-	const roleId = interaction.options.getString('role', true);
-
-	const gInstance = gim.getGuildInstance(guildId) as GuildInstance;
-	if (!(type in gInstance)) {
-		await discordMessages.sendDefaultMessage(dm, interaction, 'errorTitleUnknownError',
-			'errorDescUnknownError');
-		log.warn(`${fn} ${id} Unknown Error: GuildInstance does not have '${type}'.`, logParam);
-		return false;
-	}
-
-	if (!interaction.guild!.roles.cache.get(roleId)) {
-		const parameters = {
-			role: roleId
-		};
-		await discordMessages.sendDefaultMessage(dm, interaction, 'errorTitleRoleDoesNotExist',
-			'errorDescRoleDoesNotExist', parameters);
-		log.warn(`${fn} ${id} ${lm.getIntl(config.general.language, 'errorDescRoleDoesNotExist', parameters)}`,
-			logParam);
-		return false;
-	}
-
-	if (gInstance[type].includes(roleId)) {
-		const parameters = {
-			role: `<@&${roleId}>`
-		};
-		await discordMessages.sendDefaultMessage(dm, interaction, 'errorTitleRoleAlreadyConfigured',
-			'errorDescRoleAlreadyConfigured', parameters);
-		log.warn(`${fn} ${id} ${lm.getIntl(config.general.language, 'errorDescRoleAlreadyConfigured',
-			parameters)}`, logParam);
-		return false;
-	}
-
-	gInstance[type].push(roleId);
-	gim.updateGuildInstance(guildId);
-
-	/* Used to update permissions */
-	await dm.setupGuild(interaction.guild as discordjs.Guild);
-
-	const parameters = {
-		role: `<@&${roleId}>`
-	};
-	await discordMessages.sendDefaultMessage(dm, interaction, 'slashCommandSuccessTitleRoleAdd',
-		'slashCommandSuccessDescRoleAdd', parameters);
-	log.info(`${fn} ${id} ${lm.getIntl(config.general.language, 'slashCommandSuccessDescRoleAdd', parameters)}`,
-		logParam);
-
-	return true;
-}
-
-async function executeRemove(dm: DiscordManager, interaction: discordjs.ChatInputCommandInteraction): Promise<boolean> {
-	const fn = '[SlashCommand: role: remove]';
-	const guildId = interaction.guildId as types.GuildId;
-	const logParam = {
-		guildId: guildId
-	};
-
-	const id = `Interaction ID: ${interaction.id} -`
-	const type = interaction.options.getString('type', true) as 'roleIds' | 'adminIds';
-	const roleId = interaction.options.getString('role', true);
-
-	const gInstance = gim.getGuildInstance(guildId) as GuildInstance;
-	if (!(type in gInstance)) {
-		await discordMessages.sendDefaultMessage(dm, interaction, 'errorTitleUnknownError',
-			'errorDescUnknownError');
-		log.warn(`${fn} ${id} Unknown Error: GuildInstance does not have '${type}'.`, logParam);
-		return false;
-	}
-
-	if (!interaction.guild!.roles.cache.get(roleId)) {
-		const parameters = {
-			role: roleId
-		};
-		await discordMessages.sendDefaultMessage(dm, interaction, 'errorTitleRoleDoesNotExist',
-			'errorDescRoleDoesNotExist', parameters);
-		log.warn(`${fn} ${id} ${lm.getIntl(config.general.language, 'errorDescRoleDoesNotExist', parameters)}`,
-			logParam);
-		return false;
-	}
-
-	if (!gInstance[type].includes(roleId)) {
-		const parameters = {
-			role: `<@&${roleId}>`
-		};
-		await discordMessages.sendDefaultMessage(dm, interaction, 'errorTitleRoleNotConfigured',
-			'errorDescRoleNotConfigured', parameters);
-		log.warn(`${fn} ${id} ${lm.getIntl(config.general.language, 'errorDescRoleNotConfigured', parameters)}`,
-			logParam);
-		return false;
-	}
-
-	gInstance[type] = gInstance[type].filter(gInstanceRoleId => gInstanceRoleId !== roleId);
-	gim.updateGuildInstance(guildId);
-
-	/* Used to update permissions */
-	await dm.setupGuild(interaction.guild as discordjs.Guild);
-
-	const parameters = {
-		role: `<@&${roleId}>`
-	};
-	await discordMessages.sendDefaultMessage(dm, interaction, 'slashCommandSuccessTitleRoleRemove',
-		'slashCommandSuccessDescRoleRemove', parameters);
-	log.info(`${fn} ${id} ${lm.getIntl(config.general.language, 'slashCommandSuccessDescRoleRemove',
-		parameters)}`, logParam);
-
-	return true;
-}
-
-async function executeList(dm: DiscordManager, interaction: discordjs.ChatInputCommandInteraction): Promise<boolean> {
-	const fn = '[SlashCommand: role: list]';
-	const guildId = interaction.guildId as types.GuildId;
-	const logParam = {
-		guildId: guildId
-	};
-
-	const id = `Interaction ID: ${interaction.id} -`
-
-	const gInstance = gim.getGuildInstanceDeepCopy(guildId) as GuildInstance;
-	if (!('adminIds' in gInstance) || !('roleIds' in gInstance)) {
-		await discordMessages.sendDefaultMessage(dm, interaction, 'errorTitleUnknownError',
-			'errorDescUnknownError');
-		log.warn(`${fn} ${id} Unknown Error: GuildInstance does not have adminIds or roleIds.`, logParam);
-		return false;
-	}
-
-	await discordMessages.sendRoleListMessage(dm, interaction);
-	log.info(`${fn} ${id} Successfully listing all configured roles.`, logParam);
-
-	return true;
-}

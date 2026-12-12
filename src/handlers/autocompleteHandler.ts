@@ -43,9 +43,6 @@ export async function autocompleteHandler(dm: DiscordManager, interaction: disco
     if (commandName === 'alias') {
         autocompleteAliasHandler(dm, interaction);
     }
-    else if (commandName === 'role') {
-        autocompleteRoleHandler(dm, interaction);
-    }
     else if (commandName === 'credentials') {
         await autocompleteCredentialsHandler(dm, interaction);
     }
@@ -76,47 +73,6 @@ export async function autocompleteHandler(dm: DiscordManager, interaction: disco
     }
 
     return true;
-}
-
-function autocompleteRoleHandler(dm: DiscordManager, interaction: discordjs.AutocompleteInteraction) {
-    if (!dm.validPermissions(interaction, true)) {
-        return interaction.respond([]);
-    }
-
-    const guildId = interaction.guildId as types.GuildId;
-    if (!guildId) return interaction.respond([]);
-
-    const gInstance = gim.getGuildInstance(guildId) as GuildInstance;
-
-    const type = interaction.options.getString('type', true) as 'roleIds' | 'adminIds';
-
-    switch (interaction.options.getSubcommand()) {
-        case 'add': {
-            const roleIds = gInstance[type];
-
-            /* Filter out roles that are already configured. */
-            const filteredRoles = interaction.guild!.roles.cache
-                .filter(role => !roleIds.includes(role.id))  /* Exclude already configured roles */
-                .map(role => ({ name: role.name, value: role.id }))  /* Map to name-value pairs */
-                .slice(0, 25);  /* Discord limits autocomplete choices to 25 max */
-
-            interaction.respond(filteredRoles);
-        } break;
-
-        case 'remove': {
-            /* Get only roles stored in the configuration */
-            const filteredRoles = interaction.guild!.roles.cache
-                .filter(role => gInstance[type].includes(role.id)) /* Only show stored roles */
-                .map(role => ({ name: role.name, value: role.id })) /* Map to name-value pairs */
-                .slice(0, 25); /* Discord limits autocomplete choices to 25 max */
-
-            interaction.respond(filteredRoles);
-        } break;
-
-        default: {
-            interaction.respond([]);
-        } break;
-    }
 }
 
 async function autocompleteCredentialsHandler(dm: DiscordManager, interaction: discordjs.AutocompleteInteraction) {

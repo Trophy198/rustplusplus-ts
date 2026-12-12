@@ -18,7 +18,7 @@
 - **/recycle** - Display the output of recycling an item.
 - **/research** - Display the cost to research an item.
 - **/reset** - Reset Discord Channels.
-- **/role** - Setup a specific role to use rustplusplus.
+- **/role** - Set the roles that can use rustplusplus, for all channels or per channel, and the admin roles.
 - **/storagemonitor** - Change image of paired Storage Monitors.
 - **/switch** - Change image of paired Storage Monitors.
 - **/upkeep** - Get the upkeep cost of an item.

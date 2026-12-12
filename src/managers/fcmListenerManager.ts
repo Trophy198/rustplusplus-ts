@@ -596,7 +596,10 @@ async function alarmAlarm(flm: FcmListenerManager, steamId: types.SteamId, title
         const entityId = body.entityId;
         if (entityId && server.smartAlarmConfigMap[entityId] && !ownersAlarms.includes(entityId)) continue;
         const paired = entityId ? ownersAlarms.includes(entityId) : ownersAlarms.length > 0;
-        if (!(server.active && paired) && !guild.generalSettings.fcmAlarmNotify) continue;
+        // Pairing stores an alarm in every guild of its owner. Without a connection that shows which guild plays on
+        // the server, only an owner with a single guild is certain. Other guilds have to ask for these alerts.
+        const isOwnServer = server.active || guilds.length === 1;
+        if (!(paired && isOwnServer) && !guild.generalSettings.fcmAlarmNotify) continue;
 
         const device = entityId ? server.smartAlarmConfigMap[entityId] : undefined;
         await deliverSmartAlarm(flm.dm, guildId, serverId, {

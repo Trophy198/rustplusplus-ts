@@ -27,7 +27,8 @@ import {
     rustPlusManager as rpm
 } from '../../index';
 import {
-    GuildInstance, ServerInfo, SmartSwitchConfig, SmartAlarmConfig, StorageMonitorConfigType
+    GuildInstance, ServerInfo, SmartSwitchConfig, SmartAlarmConfig, StorageMonitorConfigType,
+    ROLE_CHANNELS
 } from '../managers/guildInstanceManager';
 import { CctvCodes } from '../utils/cctvCodes';
 import * as constants from '../utils/constants';
@@ -346,6 +347,16 @@ export function getRoleListEmbed(dm: DiscordManager, interaction: discordjs.Inte
         { name: '\u200B', value: roleRoleIds, inline: true },
         { name: '\u200B', value: '\u200B', inline: true }
     ];
+    for (const channel of ROLE_CHANNELS) {
+        const own = gInstance.channelRoleIds?.[channel];
+        if (!own) continue;
+        fields.push({
+            name: `#${lm.getIntl(language, `guildChannelDisplayName-${channel}`)}`,
+            value: own.map(roleId => interaction.guild?.roles.cache.has(roleId) ? `<@&${roleId}>` :
+                lm.getIntl(language, 'roleDeleted')).join('\n'),
+            inline: true
+        });
+    }
 
     return getEmbed({
         title: lm.getIntl(language, 'embedTitleListOfRoles'),

@@ -21,7 +21,7 @@
 - [x] recycle — **main 구현** `/recycle`로 재활용기 종류별 1개 산출물·확률과 지정 수량의 최종 재료 기대값 조회
 - [x] research — **main 구현** `/research`로 연구대 비용, 필요한 작업대 등급과 테크 트리의 개별·누적 해금 비용 조회
 - [x] reset
-- [x] role
+- [x] role — **main 구현** 전체 역할·관리자 역할과 `/role channel`의 채널별 역할. 채널 역할은 전체 역할을 대체하며 그 채널의 버튼에도 적용. servers·settings는 관리자 전용
 - [x] stack — **main 구현** `/stack`으로 이름·단축 이름·아이템 ID에 해당하는 한 슬롯의 기본 중첩 한도 조회
 - [x] storagemonitor
 - [x] smartswitch
@@ -76,7 +76,7 @@
 
 ## Setup functions
 - [x] Smart switches
-- [x] Smart alarms
+- [x] Smart alarms — 여러 서버 동시 연결 지원. 연결하지 않은 서버의 알람은 페어링한 사람이 봇을 쓰는 Discord 서버가 하나일 때 자동으로, 여러 개면 설정을 켠 곳에만 알림
 - [x] Storage monitors
 - [x] Smart switch groups — **main 구현** 서버·개별 스위치 카드의 그룹 만들기 버튼, 여러 스위치 동시 선택, 재연결 및 `/reset channel` 후 복구. `/switchgroup`에서 생성·편집·삭제와 멤버 추가·제거
 - [x] Guild category

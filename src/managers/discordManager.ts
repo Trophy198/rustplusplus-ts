@@ -28,7 +28,7 @@ import {
     rustPlusManager as rpm
 } from '../../index';
 import * as types from '../utils/types';
-import { GuildInstance, GuildChannelIds, SettingsMessages } from './guildInstanceManager';
+import { ROLE_CHANNELS, GuildInstance, GuildChannelIds, SettingsMessages } from './guildInstanceManager';
 import { channelPermissions } from '../templates/channelPermissionsTemplate';
 import * as discordMessages from '../discordUtils/discordMessages';
 import { syncTrackerCard } from '../discordUtils/trackerCards';
@@ -692,9 +692,22 @@ export class DiscordManager {
 
         const gInstance = gim.getGuildInstance(interaction.guild.id) as GuildInstance;
         if (gInstance.blacklist.userIds.includes(member.id)) return false;
-        if (gInstance.roleIds.length === 0) return true;
+        const roleIds = this.interactionRoleIds(gInstance, interaction);
+        if (roleIds.length === 0) return true;
 
-        return member.roles.cache.some(role => gInstance.roleIds.includes(role.id));
+        return member.roles.cache.some(role => roleIds.includes(role.id));
+    }
+
+    /*
+        Roles that may use this interaction. The roles of a channel decide about the buttons and menus in it. Slash
+        commands reach every feature, so for those only the roles of the commands channel count.
+    */
+    private interactionRoleIds(gInstance: GuildInstance, interaction: discordjs.Interaction): types.RoleId[] {
+        const channel = ROLE_CHANNELS.find(name => interaction.channelId !== null &&
+            gInstance.guildChannelIds[name] === interaction.channelId);
+        const isCommand = interaction.isCommand() || interaction.isAutocomplete();
+        const own = channel && (!isCommand || channel === 'commands') ? gInstance.channelRoleIds?.[channel] : undefined;
+        return own ?? gInstance.roleIds;
     }
 
     public isAdministrator(interaction: discordjs.Interaction): boolean {
@@ -1075,8 +1088,18 @@ export class DiscordManager {
         const gInstance = gim.getGuildInstance(guild.id) as GuildInstance;
         const permissions: discordjs.OverwriteData[] = []
 
+        /*
+            A channel with its own roles stays closed when those roles were deleted in Discord. The category is
+            visible to the roles of every channel in it.
+        */
+        const channelRoleIds: Partial<Record<keyof GuildChannelIds, types.RoleId[]>> = gInstance.channelRoleIds ?? {};
+        const own = channelRoleIds[channelName];
+        const isOpen = !own && gInstance.roleIds.length === 0;
+        const roleIds = channelName === 'category' && !isOpen ?
+            [...new Set([gInstance.roleIds, ...Object.values(channelRoleIds)].flat())] : own ?? gInstance.roleIds;
+
         /* everyone permissions. */
-        if (gInstance.roleIds.length === 0) {
+        if (isOpen) {
             permissions.push({
                 id: guild.roles.everyone.id,
                 allow: channelPermissions[channelName].everyone.allow,
@@ -1092,7 +1115,9 @@ export class DiscordManager {
         }
 
         /* roles permissions */
-        for (const roleId of gInstance.roleIds) {
+        for (const roleId of roleIds) {
+            /* Administrators get their own entry below. Discord accepts one per role and only existing roles. */
+            if (gInstance.adminIds.includes(roleId) || !guild.roles.cache.has(roleId)) continue;
             permissions.push({
                 id: roleId,
                 allow: channelPermissions[channelName].roles.allow,

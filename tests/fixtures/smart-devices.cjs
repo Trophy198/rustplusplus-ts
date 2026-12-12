@@ -5,10 +5,11 @@ const Ws = require('ws');
 
 // Route only the relay hostname to the local test server. Keep its account-bound handshake and binary frames.
 assert.ok(!require.cache[require.resolve('rustplus-ts')], 'Load the mock relay before importing rustplus-ts');
-let relayEndpoint;
+const relayEndpoints = new Map();
 require.cache[require.resolve('ws')].exports = class extends Ws {
     constructor(url, ...args) {
-        super(url.startsWith('wss://companion-rust.facepunch.com/') ? relayEndpoint : url, ...args);
+        const relayId = /^wss:\/\/companion-rust\.facepunch\.com\/socket\/([^?]+)/.exec(url)?.[1];
+        super(relayId ? relayEndpoints.get(relayId) : url, ...args);
     }
 };
 const rp = require('rustplus-ts');
@@ -41,25 +42,30 @@ async function until(check) {
     assert.ok(check(), 'timed out waiting for ' + check.toString());
 }
 
-async function setup(t, relay = false, type = rp.AppEntityType.Switch) {
+// Pass the result of an earlier setup as first to pair another server with the same guild.
+async function setup(t, relay = false, type = rp.AppEntityType.Switch, first = undefined) {
     const isStorage = type === rp.AppEntityType.StorageMonitor;
     const isAlarm = type === rp.AppEntityType.Alarm;
     const ws = new Ws.Server({ host: '127.0.0.1', port: 0 });
     await once(ws, 'listening');
     const port = String(ws.address().port);
-    const guildId = 'guild-' + port;
-    const channel = 'devices-' + port;
-    const activity = 'activity-' + port;
-    const alerts = [];
-    const serverId = relay ? 'relay-aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa' : '127.0.0.1-' + port;
-    relayEndpoint = 'ws://127.0.0.1:' + port;
-    const guild = { guildId, aliases: [], generalSettings: { language: 'en', inGameChatCommandPrefix: '!' },
+    const guildId = first?.guild.guildId ?? 'guild-' + port;
+    const channel = first?.guild.guildChannelIds.smartAlarms ?? 'devices-' + port;
+    const activity = first?.guild.guildChannelIds.activity ?? 'activity-' + port;
+    const alerts = first?.alerts ?? [];
+    const relayId = first ? 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb' : 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
+    const serverName = first ? 'Second server' : 'Local server';
+    const serverId = relay ? 'relay-' + relayId : '127.0.0.1-' + port;
+    relayEndpoints.set(relayId, 'ws://127.0.0.1:' + port);
+    const guild = first?.guild ?? { guildId, aliases: [],
+        generalSettings: { language: 'en', inGameChatCommandPrefix: '!' },
         guildChannelIds: { servers: null, smartSwitches: channel, smartAlarms: channel,
             storageMonitors: channel, activity },
         serverInfoMap: {}, pairingDataMap: {},
         serverToView: null };
     guilds.set(guildId, guild);
-    const cards = new Map();
+    const cards = first?.cards ?? new Map();
+    const earlierCards = cards.size;
     const requests = [];
     const expiry = Math.floor(Date.now() / 1000) + 86400;
     const states = new Map(isStorage ? [[light, { capacity: 29, protectionExpiry: expiry }],
@@ -142,7 +148,7 @@ async function setup(t, relay = false, type = rp.AppEntityType.Switch) {
             assert.ok(content.enforceNonce);
             const embed = content.embeds[0].toJSON();
             alerts.push({ title: embed.title, message: embed.description, nonce: content.nonce,
-                content: content.content });
+                content: content.content, server: embed.footer.text });
             return { id: 'alert-' + alerts.length };
         }
         assert.equal(channelId, channel);
@@ -161,7 +167,7 @@ async function setup(t, relay = false, type = rp.AppEntityType.Switch) {
             type: 'entity', entityType: String(type), entityId,
             entityName: isStorage ? 'Storage Monitor' : isAlarm ? 'Smart Alarm' : 'Smart Switch',
             playerId: accounts[account], playerToken: String(100 + account),
-            name: 'Local server', desc: '', img: '', logo: '', url: ''
+            name: serverName, desc: '', img: '', logo: '', url: ''
         };
         const notification = { channelId: 'pairing', title: 'Switch', message: 'paired', body: JSON.stringify(body) };
         const appData = Object.entries(notification)
@@ -213,9 +219,9 @@ async function setup(t, relay = false, type = rp.AppEntityType.Switch) {
         return fcm.onDataReceived(accounts[account], data);
     }
     await instance.startup();
-    await until(() => cards.size === 2);
+    await until(() => cards.size === earlierCards + 2);
     return { card, click, change, broadcast, pair, instance, requests, devices, states, owners, cards, sim,
-        server, alerts, push };
+        server, alerts, push, guild };
 }
 
 module.exports = { setup, until, dm, accounts, guilds, light, pump, ConnectionStatus };

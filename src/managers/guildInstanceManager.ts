@@ -52,6 +52,12 @@ export type TeamMemberChatColorMap = { [steamId: types.SteamId]: string };
 export type TrackerMap = { [trackerId: string]: Tracker };
 export type ServerInfoMap = { [serverId: types.ServerId]: ServerInfo };
 
+/* Channels that can have their own roles. Servers and settings are for administrators, see channelPermissions. */
+export const ROLE_CHANNELS = ['information', 'events', 'activity', 'teamchat', 'commands', 'smartSwitches',
+    'smartSwitchGroups', 'smartAlarms', 'storageMonitors', 'trackers'] as const;
+export type RoleChannel = typeof ROLE_CHANNELS[number];
+export type ChannelRoleIds = Partial<Record<RoleChannel, types.RoleId[]>>;
+
 export interface GuildInstance {
     version: types.Version;
     guildId: types.GuildId;
@@ -61,6 +67,7 @@ export interface GuildInstance {
     guildChannelIds: GuildChannelIds;
     adminIds: types.RoleId[];
     roleIds: types.RoleId[];
+    channelRoleIds?: ChannelRoleIds;    /* Roles that replace roleIds in one channel */
     informationChannelMessageIds: InformationChannelMessageIds;
     generalSettings: GeneralSettings;
     eventNotificationSettings: EventNotificationSettings;
@@ -823,7 +830,7 @@ export function isValidGuildInstance(object: unknown): object is GuildInstance {
         'serverInfoMap'
     ];
 
-    const optionalKeys = ['webPassword', 'webSetupNoticeDone'];
+    const optionalKeys = ['channelRoleIds', 'webPassword', 'webSetupNoticeDone'];
 
     const errors: (vu.ValidationError | null)[] = [];
     errors.push(vu.validateType('version', obj.version, 'number'));
@@ -847,6 +854,9 @@ export function isValidGuildInstance(object: unknown): object is GuildInstance {
         isValidMarketSubscriptionList));
     errors.push(vu.validateObjectOfInterfaces('trackerMap', obj.trackerMap, isValidTracker));
     errors.push(vu.validateObjectOfInterfaces('serverInfoMap', obj.serverInfoMap, isValidServerInfo));
+    if (obj.channelRoleIds !== undefined) {
+        errors.push(vu.validateInterface('channelRoleIds', obj.channelRoleIds, isValidChannelRoleIds));
+    }
     if (obj.webPassword !== undefined) {
         errors.push(vu.validateInterface('webPassword', obj.webPassword, isValidWebPassword));
     }
@@ -863,6 +873,12 @@ export function isValidGuildInstance(object: unknown): object is GuildInstance {
     vu.logValidations(interfaceName, filteredErrors, missingKeys, unknownKeys);
 
     return filteredErrors.length === 0 && hasAllRequiredKeys && hasOnlyValidKeys;
+}
+
+export function isValidChannelRoleIds(object: unknown): object is ChannelRoleIds {
+    return typeof object === 'object' && object !== null && !Array.isArray(object) &&
+        Object.entries(object).every(([channel, roleIds]) => (ROLE_CHANNELS as readonly string[]).includes(channel) &&
+            Array.isArray(roleIds) && roleIds.length > 0 && roleIds.every(id => typeof id === 'string'));
 }
 
 export function isValidWebPassword(object: unknown): object is WebPassword {

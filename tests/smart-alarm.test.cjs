@@ -74,7 +74,7 @@ test('reconnect reconciles missed state, queued push, and held-high alarm withou
 });
 
 test('FCM routes secondary relay accounts and preserves distinct anonymous firings', async t => {
-    const { card, push, devices, alerts, server } = await setup(t, true, AppEntityType.Alarm);
+    const { card, push, devices, alerts } = await setup(t, true, AppEntityType.Alarm);
     assert.equal(card(pump).state, 'Unknown');
     const sent = Date.now();
     await push(1, undefined, 'anonymous-1', sent);
@@ -84,10 +84,74 @@ test('FCM routes secondary relay accounts and preserves distinct anonymous firin
     assert.equal(devices[pump].lastTrigger, null, 'an anonymous alert must not update an arbitrary device');
     await push(1, pump, 'pump-3', sent + 50);
     assert.equal(alerts.length, 3);
-    server.active = false;
-    await push(1, pump, 'disabled-inactive', sent + 100);
-    assert.equal(alerts.length, 3);
 });
+
+test('alarms of a server without a connection reach only the guilds that want them', async t => {
+    const { push, devices, alerts, server, guild, instance, requests } = await setup(t, true, AppEntityType.Alarm);
+    server.active = false;
+    await instance.shutdown();
+    const before = requests.length;
+    const sent = Date.now();
+    await push(1, pump, 'inactive', sent);
+    assert.deepEqual([alerts.length, alerts[0].server], [1, 'Local server']);
+    assert.equal(devices[pump].lastTrigger, Math.floor(sent / 1000));
+    await push(1, undefined, 'inactive-anonymous', sent + 10000);
+    assert.equal(alerts.length, 2);
+    await push(1, '42', 'unpaired', sent + 20000);
+    assert.equal(alerts.length, 2);
+    guild.generalSettings.fcmAlarmNotify = true;
+    await push(1, '42', 'unpaired-enabled', sent + 30000);
+    assert.equal(alerts.length, 3);
+    assert.equal(requests.length, before, 'nothing is asked from a server without a connection');
+
+    // The owner also uses the bot in another Discord server, so it is unclear which of them plays here.
+    guild.generalSettings.fcmAlarmNotify = false;
+    dm.getGuildIdsForUser = async () => [guild.guildId, 'another-guild'];
+    await push(1, pump, 'two-guilds', sent + 40000);
+    assert.equal(alerts.length, 3);
+    server.active = true;
+    await push(1, pump, 'two-guilds-connected', sent + 50000);
+    assert.equal(alerts.length, 4);
+    server.active = false;
+    guild.generalSettings.fcmAlarmNotify = true;
+    await push(1, pump, 'two-guilds-enabled', sent + 60000);
+    assert.equal(alerts.length, 5);
+});
+
+for (const relay of [false, true]) {
+    test((relay ? 'relay' : 'direct') + ' alarms of two connected servers stay apart', async t => {
+        const first = await setup(t, relay, AppEntityType.Alarm);
+        // The same devices ids exist on both servers, and the same accounts are paired with both.
+        const second = await setup(t, relay, AppEntityType.Alarm, first);
+        const { alerts, guild } = first;
+        assert.notEqual(first.instance.serverId, second.instance.serverId);
+        assert.equal(Object.keys(guild.serverInfoMap).length, 2);
+        for (const { instance } of [first, second]) {
+            assert.equal(instance.connectionStatus, ConnectionStatus.Connected);
+        }
+
+        first.change(light, true);
+        await until(() => alerts.length === 1 && first.card(light).state === 'ON');
+        assert.equal(second.card(light).state, 'OFF');
+        second.change(light, true);
+        await until(() => alerts.length === 2 && second.card(light).state === 'ON');
+        assert.deepEqual(alerts.map(a => a.server), ['Local server', 'Second server']);
+        // Pushes for the same activations add nothing.
+        await first.push(0, light, 'first-copy');
+        await second.push(0, light, 'second-copy');
+        assert.equal(alerts.length, 2);
+
+        // Losing one server leaves the other one alone, and its alarms still arrive as pushes.
+        first.sim.socket.close();
+        await until(() => first.instance.connectionStatus === ConnectionStatus.Reconnecting);
+        assert.equal(second.instance.connectionStatus, ConnectionStatus.Connected);
+        second.change(light, false);
+        second.change(light, true);
+        await until(() => alerts.length === 3);
+        await first.push(1, pump, 'first-offline');
+        assert.deepEqual(alerts.slice(2).map(a => a.server), ['Second server', 'Local server']);
+    });
+}
 
 test('a transient Discord failure retries one nonce while parallel recipients share the send', async t => {
     const { push, pair, alerts } = await setup(t, false, AppEntityType.Alarm);

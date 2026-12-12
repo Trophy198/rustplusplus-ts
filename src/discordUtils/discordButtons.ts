@@ -454,8 +454,7 @@ export function getSettingFcmAlarmNotifyButtons(guildId: types.GuildId):
             label: '@everyone',
             style: gInstance.generalSettings.fcmAlarmNotifyEveryone ? discordjs.ButtonStyle.Success :
                 discordjs.ButtonStyle.Danger,
-            type: discordjs.ComponentType.Button,
-            disabled: gInstance.generalSettings.fcmAlarmNotify ? false : true
+            type: discordjs.ComponentType.Button
         })
     );
 }

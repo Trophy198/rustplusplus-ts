@@ -65,7 +65,7 @@ The image above is what a paired Smart Alarm looks like in Discord. In this case
 <br><br>
 By clicking the `@everyone` button you decide if the @everyone tag should be used in Discord when the Smart Alarm gets triggered. By clicking on the `EDIT` button, you can edit things such as the `Name`, `Message` and the `Custom Command` for the Smart Alarm. To remove the Smart Alarm, just click the trashcan button.
 <br><br>
-There are a few more settings for Smart Alarms that can be found in the `settings` channel. The first one lets you decide if Smart Alarms that are not part of the currently connected server still should notify when triggered. The second one lets you decide if Smart Alarms should notify In-Game when triggered.
+There are a few more settings for Smart Alarms that can be found in the `settings` channel. The bot can be connected to several servers at once, and paired Smart Alarms always notify while it is connected to their server. Without a connection they also notify if the player who paired them uses the bot in one Discord server only. The first setting turns on notifications for all alarms of servers without a connection, including alarms that are not paired with the bot. The second one lets you decide if Smart Alarms should notify In-Game when triggered.
 
 
 ## Storage Monitors

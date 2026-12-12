@@ -27,7 +27,7 @@ Slash Command | Description
 [**/recycle**](commands.md#recycle) | Display the output of recycling an item.
 [**/research**](commands.md#research) | Display the cost to research an item.
 [**/reset**](commands.md#reset) | Reset Discord channels.
-[**/role**](commands.md#role) | Set/Clear a specific role that will be able to see the rustplusplus category content.
+[**/role**](commands.md#role) | Manage the roles that can use the bot, per channel if needed, and the admin roles.
 [**/stack**](commands.md#stack) | Look up the default stack size of an item.
 [**/storagemonitor**](commands.md#storagemonitors) | Operations on Storage Monitors.
 [**/switch**](commands.md#switch) | Operations on Smart Switches.
@@ -273,15 +273,23 @@ Subcommand | Options | Description | Required
 
 ## **/role**
 
-> **Set/Clear a specific role that will be able to see the rustplusplus category content.**
+> **Manage the roles that can use the bot, per channel if needed, and the admin roles.**
 
 Subcommand | Options | Description | Required
 ---------- | ------- | ----------- | --------
-`set` | &nbsp; | Set the role. | &nbsp;
-&nbsp; | `role` | The role rustplusplus channels will be visible to. | `True`
-`clear` | &nbsp; | Clear the role (to allow everyone to see the rustplusplus channels). | &nbsp;
+`add` | &nbsp; | Add a role. | &nbsp;
+&nbsp; | `type` | `Roles` can see the channels and use the bot, `Admins` can also see the servers and settings channels and manage the bot. | `True`
+&nbsp; | `role` | The role. | `True`
+`remove` | &nbsp; | Remove a role. Same options as `add`. | &nbsp;
+`clear` | &nbsp; | Remove all roles of a `type`. Without roles everyone can use the bot. | &nbsp;
+`list` | &nbsp; | List all configured roles. | &nbsp;
+`channel add` | &nbsp; | Add a role to one channel. | &nbsp;
+&nbsp; | `channel` | The channel. | `True`
+&nbsp; | `role` | The role. | `True`
+`channel remove` | &nbsp; | Remove a role from one channel. Same options as `channel add`. | &nbsp;
+`channel clear` | &nbsp; | Remove the own roles of a `channel`, so the general roles apply again. | &nbsp;
 
-![Discord Slash Command role Image](images/slash_commands/role.png)
+A channel with its own roles is visible only to those roles and to admins. A general role alone does not open it. Its own roles can use the buttons in it. Slash commands still need a general role, or a role of the `commands` channel when they are used there. The servers and settings channels are for admins only.
 
 
 ## **/stack**
