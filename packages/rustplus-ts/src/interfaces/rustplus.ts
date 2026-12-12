@@ -655,6 +655,14 @@ export interface AppBroadcast {
      * @generated from protobuf field: optional rustplus.AppCameraRays cameraRays = 10
      */
     cameraRays?: AppCameraRays;
+    /**
+     * @generated from protobuf field: optional rustplus.AppTreeCells cameraTrees = 11
+     */
+    cameraTrees?: AppTreeCells;
+    /**
+     * @generated from protobuf field: optional rustplus.AppCameraView cameraView = 12
+     */
+    cameraView?: AppCameraView;
 }
 /**
  * @generated from protobuf message rustplus.AppEmpty
@@ -797,6 +805,26 @@ export interface AppInfo {
      * @generated from protobuf field: bool camerasEnabled = 16
      */
     camerasEnabled: boolean;
+    /**
+     * @generated from protobuf field: optional string levelUrl = 17
+     */
+    levelUrl?: string;
+    /**
+     * @generated from protobuf field: optional string mapImageUrl = 18
+     */
+    mapImageUrl?: string;
+    /**
+     * @generated from protobuf field: optional string changeset = 19
+     */
+    changeset?: string;
+    /**
+     * @generated from protobuf field: optional string branch = 20
+     */
+    branch?: string;
+    /**
+     * @generated from protobuf field: optional int64 buildDate = 21
+     */
+    buildDate?: string;
 }
 /**
  * @generated from protobuf message rustplus.AppTime
@@ -822,6 +850,18 @@ export interface AppTime {
      * @generated from protobuf field: float time = 5
      */
     time: number;
+    /**
+     * @generated from protobuf field: optional int32 year = 6
+     */
+    year?: number;
+    /**
+     * @generated from protobuf field: optional int32 month = 7
+     */
+    month?: number;
+    /**
+     * @generated from protobuf field: optional int32 day = 8
+     */
+    day?: number;
 }
 /**
  * @generated from protobuf message rustplus.AppMap
@@ -1283,6 +1323,14 @@ export interface AppCameraSubscribe {
      * @generated from protobuf field: string cameraId = 1
      */
     cameraId: string;
+    /**
+     * @generated from protobuf field: optional uint32 version = 2
+     */
+    version?: number;
+    /**
+     * @generated from protobuf field: optional bool skipRays = 4
+     */
+    skipRays?: boolean;
 }
 /**
  * @generated from protobuf message rustplus.AppCameraInput
@@ -1321,6 +1369,10 @@ export interface AppCameraInfo {
      * @generated from protobuf field: int32 controlFlags = 5
      */
     controlFlags: number;
+    /**
+     * @generated from protobuf field: optional uint32 version = 6
+     */
+    version?: number;
 }
 /**
  * @generated from protobuf message rustplus.AppCameraRays
@@ -1362,6 +1414,22 @@ export interface AppCameraRays {
      * @generated from protobuf field: optional rustplus.Vector3 sampleRotation = 9
      */
     sampleRotation?: Vector3;
+    /**
+     * @generated from protobuf field: optional int32 sampleCount = 10
+     */
+    sampleCount?: number;
+    /**
+     * @generated from protobuf field: optional float sampleJitter = 11
+     */
+    sampleJitter?: number;
+    /**
+     * @generated from protobuf field: optional uint32 jitterSeed = 12
+     */
+    jitterSeed?: number;
+    /**
+     * @generated from protobuf field: optional double time = 13
+     */
+    time?: number;
 }
 /**
  * @generated from protobuf message rustplus.AppCameraRays.Entity
@@ -1410,6 +1478,374 @@ export enum AppCameraRays_EntityType {
      * @generated from protobuf enum value: Player = 2;
      */
     Player = 2
+}
+/**
+ * @generated from protobuf message rustplus.AppTreeCells
+ */
+export interface AppTreeCells {
+    /**
+     * @generated from protobuf field: optional float cellSize = 1
+     */
+    cellSize?: number;
+    /**
+     * @generated from protobuf field: optional int32 gridSize = 2
+     */
+    gridSize?: number;
+    /**
+     * @generated from protobuf field: optional float radius = 3
+     */
+    radius?: number;
+    /**
+     * @generated from protobuf field: repeated rustplus.AppTreeCells.Cell cells = 4
+     */
+    cells: AppTreeCells_Cell[];
+    /**
+     * @generated from protobuf field: optional uint32 generation = 5
+     */
+    generation?: number;
+    /**
+     * @generated from protobuf field: repeated uint32 dropped = 6
+     */
+    dropped: number[];
+}
+/**
+ * @generated from protobuf message rustplus.AppTreeCells.Cell
+ */
+export interface AppTreeCells_Cell {
+    /**
+     * @generated from protobuf field: optional uint32 index = 1
+     */
+    index?: number;
+    /**
+     * @generated from protobuf field: optional uint32 version = 2
+     */
+    version?: number;
+    /**
+     * @generated from protobuf field: repeated uint32 prefabIds = 3
+     */
+    prefabIds: number[];
+    /**
+     * @generated from protobuf field: repeated uint64 netIds = 4
+     */
+    netIds: string[];
+    /**
+     * @generated from protobuf field: optional bytes trees = 5
+     */
+    trees?: Uint8Array;
+    /**
+     * @generated from protobuf field: repeated rustplus.Vector3 sizes = 6
+     */
+    sizes: Vector3[];
+}
+/**
+ * @generated from protobuf message rustplus.AppCameraView
+ */
+export interface AppCameraView {
+    /**
+     * @generated from protobuf field: optional float verticalFov = 1
+     */
+    verticalFov?: number;
+    /**
+     * @generated from protobuf field: optional rustplus.Vector3 cameraPosition = 2
+     */
+    cameraPosition?: Vector3;
+    /**
+     * @generated from protobuf field: optional rustplus.Vector3 cameraRotation = 3
+     */
+    cameraRotation?: Vector3;
+    /**
+     * @generated from protobuf field: optional float hour = 4
+     */
+    hour?: number;
+    /**
+     * @generated from protobuf field: repeated rustplus.AppCameraView.VisibleEntity visibleEntities = 5
+     */
+    visibleEntities: AppCameraView_VisibleEntity[];
+    /**
+     * @generated from protobuf field: repeated uint64 removedEntities = 6
+     */
+    removedEntities: string[];
+    /**
+     * @generated from protobuf field: optional bool allEntities = 7
+     */
+    allEntities?: boolean;
+    /**
+     * @generated from protobuf field: optional double time = 8
+     */
+    time?: number;
+}
+/**
+ * @generated from protobuf message rustplus.AppCameraView.VisibleEntity
+ */
+export interface AppCameraView_VisibleEntity {
+    /**
+     * @generated from protobuf field: optional uint64 entityId = 1
+     */
+    entityId?: string;
+    /**
+     * @generated from protobuf field: optional uint32 prefabId = 2
+     */
+    prefabId?: number;
+    /**
+     * @generated from protobuf field: optional rustplus.Vector3 position = 3
+     */
+    position?: Vector3;
+    /**
+     * @generated from protobuf field: optional rustplus.Vector3 rotation = 4
+     */
+    rotation?: Vector3;
+    /**
+     * @generated from protobuf field: optional float scale = 5
+     */
+    scale?: number;
+    /**
+     * @generated from protobuf field: optional int32 flags = 6
+     */
+    flags?: number;
+    /**
+     * @generated from protobuf field: optional int32 grade = 7
+     */
+    grade?: number;
+    /**
+     * @generated from protobuf field: optional uint64 skin = 8
+     */
+    skin?: string;
+    /**
+     * @generated from protobuf field: optional uint64 modelState = 9
+     */
+    modelState?: string;
+    /**
+     * @generated from protobuf field: optional uint32 color = 10
+     */
+    color?: number;
+    /**
+     * @generated from protobuf field: optional string name = 11
+     */
+    name?: string;
+    /**
+     * @generated from protobuf field: optional rustplus.AppCameraView.VisiblePlayer player = 12
+     */
+    player?: AppCameraView_VisiblePlayer;
+    /**
+     * @generated from protobuf field: optional rustplus.Vector3 spin = 13
+     */
+    spin?: Vector3;
+    /**
+     * @generated from protobuf field: optional rustplus.Vector3 aim = 14
+     */
+    aim?: Vector3;
+    /**
+     * @generated from protobuf field: optional float windSpeed = 15
+     */
+    windSpeed?: number;
+    /**
+     * @generated from protobuf field: optional float windAim = 16
+     */
+    windAim?: number;
+    /**
+     * @generated from protobuf field: optional uint32 model = 17
+     */
+    model?: number;
+    /**
+     * @generated from protobuf field: optional float growth = 18
+     */
+    growth?: number;
+    /**
+     * @generated from protobuf field: optional float fruitScale = 19
+     */
+    fruitScale?: number;
+    /**
+     * @generated from protobuf field: optional float health = 20
+     */
+    health?: number;
+    /**
+     * @generated from protobuf field: optional int32 variant = 21
+     */
+    variant?: number;
+    /**
+     * @generated from protobuf field: optional rustplus.AppCameraView.VisiblePlayer figure = 22
+     */
+    figure?: AppCameraView_VisiblePlayer;
+    /**
+     * @generated from protobuf field: optional int32 figurePose = 23
+     */
+    figurePose?: number;
+    /**
+     * @generated from protobuf field: optional int32 coatSeed = 24
+     */
+    coatSeed?: number;
+    /**
+     * @generated from protobuf field: optional uint64 wallpaperSkin = 25
+     */
+    wallpaperSkin?: string;
+    /**
+     * @generated from protobuf field: optional uint64 wallpaperSkin2 = 26
+     */
+    wallpaperSkin2?: string;
+    /**
+     * @generated from protobuf field: optional float wallpaperRotation = 27
+     */
+    wallpaperRotation?: number;
+    /**
+     * @generated from protobuf field: optional float wallpaperRotation2 = 28
+     */
+    wallpaperRotation2?: number;
+    /**
+     * @generated from protobuf field: repeated rustplus.Vector4 pivots = 29
+     */
+    pivots: Vector4[];
+    /**
+     * @generated from protobuf field: repeated float values = 30
+     */
+    values: number[];
+    /**
+     * @generated from protobuf field: optional int32 lastEvent = 31
+     */
+    lastEvent?: number;
+    /**
+     * @generated from protobuf field: optional uint32 eventCount = 32
+     */
+    eventCount?: number;
+}
+/**
+ * @generated from protobuf message rustplus.AppCameraView.VisiblePlayer
+ */
+export interface AppCameraView_VisiblePlayer {
+    /**
+     * @generated from protobuf field: optional rustplus.AppCameraView.PlayerPose pose = 1
+     */
+    pose?: AppCameraView_PlayerPose;
+    /**
+     * @generated from protobuf field: repeated int32 wearing = 2
+     */
+    wearing: number[];
+    /**
+     * @generated from protobuf field: optional int32 modelFlags = 3
+     */
+    modelFlags?: number;
+    /**
+     * @generated from protobuf field: optional int32 mountPose = 4
+     */
+    mountPose?: number;
+    /**
+     * @generated from protobuf field: optional float waterLevel = 5
+     */
+    waterLevel?: number;
+    /**
+     * @generated from protobuf field: repeated uint32 bodyParts = 6
+     */
+    bodyParts: number[];
+    /**
+     * @generated from protobuf field: optional uint32 skinSet = 7
+     */
+    skinSet?: number;
+    /**
+     * @generated from protobuf field: optional float lookPitch = 8
+     */
+    lookPitch?: number;
+    /**
+     * @generated from protobuf field: optional uint32 gesture = 9
+     */
+    gesture?: number;
+    /**
+     * @generated from protobuf field: optional rustplus.AppCameraView.HeldItem held = 10
+     */
+    held?: AppCameraView_HeldItem;
+    /**
+     * @generated from protobuf field: optional int32 heldAction = 11
+     */
+    heldAction?: number;
+    /**
+     * @generated from protobuf field: optional uint32 heldActionCount = 12
+     */
+    heldActionCount?: number;
+    /**
+     * @generated from protobuf field: repeated rustplus.AppCameraView.HeldItem carried = 13
+     */
+    carried: AppCameraView_HeldItem[];
+    /**
+     * @generated from protobuf field: repeated uint32 wearingParts = 14
+     */
+    wearingParts: number[];
+    /**
+     * @generated from protobuf field: optional uint32 mountPrefabId = 15
+     */
+    mountPrefabId?: number;
+    /**
+     * @generated from protobuf field: optional uint64 mountId = 16
+     */
+    mountId?: string;
+}
+/**
+ * @generated from protobuf message rustplus.AppCameraView.HeldItem
+ */
+export interface AppCameraView_HeldItem {
+    /**
+     * @generated from protobuf field: optional uint32 prefabId = 1
+     */
+    prefabId?: number;
+    /**
+     * @generated from protobuf field: optional int32 flags = 2
+     */
+    flags?: number;
+    /**
+     * @generated from protobuf field: repeated rustplus.AppCameraView.HeldAttachment attachments = 3
+     */
+    attachments: AppCameraView_HeldAttachment[];
+    /**
+     * @generated from protobuf field: optional bool holstered = 4
+     */
+    holstered?: boolean;
+}
+/**
+ * @generated from protobuf message rustplus.AppCameraView.HeldAttachment
+ */
+export interface AppCameraView_HeldAttachment {
+    /**
+     * @generated from protobuf field: optional uint32 prefabId = 1
+     */
+    prefabId?: number;
+    /**
+     * @generated from protobuf field: optional rustplus.Vector3 position = 2
+     */
+    position?: Vector3;
+    /**
+     * @generated from protobuf field: optional rustplus.Vector3 rotation = 3
+     */
+    rotation?: Vector3;
+    /**
+     * @generated from protobuf field: optional int32 flags = 4
+     */
+    flags?: number;
+}
+/**
+ * @generated from protobuf enum rustplus.AppCameraView.PlayerPose
+ */
+export enum AppCameraView_PlayerPose {
+    /**
+     * @generated from protobuf enum value: Standing = 0;
+     */
+    Standing = 0,
+    /**
+     * @generated from protobuf enum value: Ducked = 1;
+     */
+    Ducked = 1,
+    /**
+     * @generated from protobuf enum value: Sleeping = 2;
+     */
+    Sleeping = 2,
+    /**
+     * @generated from protobuf enum value: Wounded = 3;
+     */
+    Wounded = 3,
+    /**
+     * @generated from protobuf enum value: Mounted = 4;
+     */
+    Mounted = 4,
+    /**
+     * @generated from protobuf enum value: Swimming = 5;
+     */
+    Swimming = 5
 }
 /**
  * @generated from protobuf enum rustplus.AppEntityType
@@ -3292,7 +3728,9 @@ class AppBroadcast$Type extends MessageType<AppBroadcast> {
             { no: 6, name: "entityChanged", kind: "message", T: () => AppEntityChanged },
             { no: 7, name: "clanChanged", kind: "message", T: () => AppClanChanged },
             { no: 8, name: "clanMessage", kind: "message", T: () => AppNewClanMessage },
-            { no: 10, name: "cameraRays", kind: "message", T: () => AppCameraRays }
+            { no: 10, name: "cameraRays", kind: "message", T: () => AppCameraRays },
+            { no: 11, name: "cameraTrees", kind: "message", T: () => AppTreeCells },
+            { no: 12, name: "cameraView", kind: "message", T: () => AppCameraView }
         ]);
     }
     create(value?: PartialMessage<AppBroadcast>): AppBroadcast {
@@ -3324,6 +3762,12 @@ class AppBroadcast$Type extends MessageType<AppBroadcast> {
                 case /* optional rustplus.AppCameraRays cameraRays */ 10:
                     message.cameraRays = AppCameraRays.internalBinaryRead(reader, reader.uint32(), options, message.cameraRays);
                     break;
+                case /* optional rustplus.AppTreeCells cameraTrees */ 11:
+                    message.cameraTrees = AppTreeCells.internalBinaryRead(reader, reader.uint32(), options, message.cameraTrees);
+                    break;
+                case /* optional rustplus.AppCameraView cameraView */ 12:
+                    message.cameraView = AppCameraView.internalBinaryRead(reader, reader.uint32(), options, message.cameraView);
+                    break;
                 default:
                     let u = options.readUnknownField;
                     if (u === "throw")
@@ -3354,6 +3798,12 @@ class AppBroadcast$Type extends MessageType<AppBroadcast> {
         /* optional rustplus.AppCameraRays cameraRays = 10; */
         if (message.cameraRays)
             AppCameraRays.internalBinaryWrite(message.cameraRays, writer.tag(10, WireType.LengthDelimited).fork(), options).join();
+        /* optional rustplus.AppTreeCells cameraTrees = 11; */
+        if (message.cameraTrees)
+            AppTreeCells.internalBinaryWrite(message.cameraTrees, writer.tag(11, WireType.LengthDelimited).fork(), options).join();
+        /* optional rustplus.AppCameraView cameraView = 12; */
+        if (message.cameraView)
+            AppCameraView.internalBinaryWrite(message.cameraView, writer.tag(12, WireType.LengthDelimited).fork(), options).join();
         let u = options.writeUnknownFields;
         if (u !== false)
             (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
@@ -3786,7 +4236,12 @@ class AppInfo$Type extends MessageType<AppInfo> {
             { no: 13, name: "nexus", kind: "scalar", opt: true, T: 9 /*ScalarType.STRING*/ },
             { no: 14, name: "nexusId", kind: "scalar", T: 5 /*ScalarType.INT32*/ },
             { no: 15, name: "nexusZone", kind: "scalar", opt: true, T: 9 /*ScalarType.STRING*/ },
-            { no: 16, name: "camerasEnabled", kind: "scalar", T: 8 /*ScalarType.BOOL*/ }
+            { no: 16, name: "camerasEnabled", kind: "scalar", T: 8 /*ScalarType.BOOL*/ },
+            { no: 17, name: "levelUrl", kind: "scalar", opt: true, T: 9 /*ScalarType.STRING*/ },
+            { no: 18, name: "mapImageUrl", kind: "scalar", opt: true, T: 9 /*ScalarType.STRING*/ },
+            { no: 19, name: "changeset", kind: "scalar", opt: true, T: 9 /*ScalarType.STRING*/ },
+            { no: 20, name: "branch", kind: "scalar", opt: true, T: 9 /*ScalarType.STRING*/ },
+            { no: 21, name: "buildDate", kind: "scalar", opt: true, T: 3 /*ScalarType.INT64*/ }
         ]);
     }
     create(value?: PartialMessage<AppInfo>): AppInfo {
@@ -3861,6 +4316,21 @@ class AppInfo$Type extends MessageType<AppInfo> {
                 case /* bool camerasEnabled */ 16:
                     message.camerasEnabled = reader.bool();
                     break;
+                case /* optional string levelUrl */ 17:
+                    message.levelUrl = reader.string();
+                    break;
+                case /* optional string mapImageUrl */ 18:
+                    message.mapImageUrl = reader.string();
+                    break;
+                case /* optional string changeset */ 19:
+                    message.changeset = reader.string();
+                    break;
+                case /* optional string branch */ 20:
+                    message.branch = reader.string();
+                    break;
+                case /* optional int64 buildDate */ 21:
+                    message.buildDate = reader.int64().toString();
+                    break;
                 default:
                     let u = options.readUnknownField;
                     if (u === "throw")
@@ -3921,6 +4391,21 @@ class AppInfo$Type extends MessageType<AppInfo> {
         /* bool camerasEnabled = 16; */
         if (message.camerasEnabled !== false)
             writer.tag(16, WireType.Varint).bool(message.camerasEnabled);
+        /* optional string levelUrl = 17; */
+        if (message.levelUrl !== undefined)
+            writer.tag(17, WireType.LengthDelimited).string(message.levelUrl);
+        /* optional string mapImageUrl = 18; */
+        if (message.mapImageUrl !== undefined)
+            writer.tag(18, WireType.LengthDelimited).string(message.mapImageUrl);
+        /* optional string changeset = 19; */
+        if (message.changeset !== undefined)
+            writer.tag(19, WireType.LengthDelimited).string(message.changeset);
+        /* optional string branch = 20; */
+        if (message.branch !== undefined)
+            writer.tag(20, WireType.LengthDelimited).string(message.branch);
+        /* optional int64 buildDate = 21; */
+        if (message.buildDate !== undefined)
+            writer.tag(21, WireType.Varint).int64(message.buildDate);
         let u = options.writeUnknownFields;
         if (u !== false)
             (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
@@ -3939,7 +4424,10 @@ class AppTime$Type extends MessageType<AppTime> {
             { no: 2, name: "timeScale", kind: "scalar", T: 2 /*ScalarType.FLOAT*/ },
             { no: 3, name: "sunrise", kind: "scalar", T: 2 /*ScalarType.FLOAT*/ },
             { no: 4, name: "sunset", kind: "scalar", T: 2 /*ScalarType.FLOAT*/ },
-            { no: 5, name: "time", kind: "scalar", T: 2 /*ScalarType.FLOAT*/ }
+            { no: 5, name: "time", kind: "scalar", T: 2 /*ScalarType.FLOAT*/ },
+            { no: 6, name: "year", kind: "scalar", opt: true, T: 5 /*ScalarType.INT32*/ },
+            { no: 7, name: "month", kind: "scalar", opt: true, T: 5 /*ScalarType.INT32*/ },
+            { no: 8, name: "day", kind: "scalar", opt: true, T: 5 /*ScalarType.INT32*/ }
         ]);
     }
     create(value?: PartialMessage<AppTime>): AppTime {
@@ -3973,6 +4461,15 @@ class AppTime$Type extends MessageType<AppTime> {
                 case /* float time */ 5:
                     message.time = reader.float();
                     break;
+                case /* optional int32 year */ 6:
+                    message.year = reader.int32();
+                    break;
+                case /* optional int32 month */ 7:
+                    message.month = reader.int32();
+                    break;
+                case /* optional int32 day */ 8:
+                    message.day = reader.int32();
+                    break;
                 default:
                     let u = options.readUnknownField;
                     if (u === "throw")
@@ -4000,6 +4497,15 @@ class AppTime$Type extends MessageType<AppTime> {
         /* float time = 5; */
         if (message.time !== 0)
             writer.tag(5, WireType.Bit32).float(message.time);
+        /* optional int32 year = 6; */
+        if (message.year !== undefined)
+            writer.tag(6, WireType.Varint).int32(message.year);
+        /* optional int32 month = 7; */
+        if (message.month !== undefined)
+            writer.tag(7, WireType.Varint).int32(message.month);
+        /* optional int32 day = 8; */
+        if (message.day !== undefined)
+            writer.tag(8, WireType.Varint).int32(message.day);
         let u = options.writeUnknownFields;
         if (u !== false)
             (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
@@ -5536,7 +6042,9 @@ export const AppNewClanMessage = new AppNewClanMessage$Type();
 class AppCameraSubscribe$Type extends MessageType<AppCameraSubscribe> {
     constructor() {
         super("rustplus.AppCameraSubscribe", [
-            { no: 1, name: "cameraId", kind: "scalar", T: 9 /*ScalarType.STRING*/ }
+            { no: 1, name: "cameraId", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
+            { no: 2, name: "version", kind: "scalar", opt: true, T: 13 /*ScalarType.UINT32*/ },
+            { no: 4, name: "skipRays", kind: "scalar", opt: true, T: 8 /*ScalarType.BOOL*/ }
         ]);
     }
     create(value?: PartialMessage<AppCameraSubscribe>): AppCameraSubscribe {
@@ -5554,6 +6062,12 @@ class AppCameraSubscribe$Type extends MessageType<AppCameraSubscribe> {
                 case /* string cameraId */ 1:
                     message.cameraId = reader.string();
                     break;
+                case /* optional uint32 version */ 2:
+                    message.version = reader.uint32();
+                    break;
+                case /* optional bool skipRays */ 4:
+                    message.skipRays = reader.bool();
+                    break;
                 default:
                     let u = options.readUnknownField;
                     if (u === "throw")
@@ -5569,6 +6083,12 @@ class AppCameraSubscribe$Type extends MessageType<AppCameraSubscribe> {
         /* string cameraId = 1; */
         if (message.cameraId !== "")
             writer.tag(1, WireType.LengthDelimited).string(message.cameraId);
+        /* optional uint32 version = 2; */
+        if (message.version !== undefined)
+            writer.tag(2, WireType.Varint).uint32(message.version);
+        /* optional bool skipRays = 4; */
+        if (message.skipRays !== undefined)
+            writer.tag(4, WireType.Varint).bool(message.skipRays);
         let u = options.writeUnknownFields;
         if (u !== false)
             (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
@@ -5641,7 +6161,8 @@ class AppCameraInfo$Type extends MessageType<AppCameraInfo> {
             { no: 2, name: "height", kind: "scalar", T: 5 /*ScalarType.INT32*/ },
             { no: 3, name: "nearPlane", kind: "scalar", T: 2 /*ScalarType.FLOAT*/ },
             { no: 4, name: "farPlane", kind: "scalar", T: 2 /*ScalarType.FLOAT*/ },
-            { no: 5, name: "controlFlags", kind: "scalar", T: 5 /*ScalarType.INT32*/ }
+            { no: 5, name: "controlFlags", kind: "scalar", T: 5 /*ScalarType.INT32*/ },
+            { no: 6, name: "version", kind: "scalar", opt: true, T: 13 /*ScalarType.UINT32*/ }
         ]);
     }
     create(value?: PartialMessage<AppCameraInfo>): AppCameraInfo {
@@ -5675,6 +6196,9 @@ class AppCameraInfo$Type extends MessageType<AppCameraInfo> {
                 case /* int32 controlFlags */ 5:
                     message.controlFlags = reader.int32();
                     break;
+                case /* optional uint32 version */ 6:
+                    message.version = reader.uint32();
+                    break;
                 default:
                     let u = options.readUnknownField;
                     if (u === "throw")
@@ -5702,6 +6226,9 @@ class AppCameraInfo$Type extends MessageType<AppCameraInfo> {
         /* int32 controlFlags = 5; */
         if (message.controlFlags !== 0)
             writer.tag(5, WireType.Varint).int32(message.controlFlags);
+        /* optional uint32 version = 6; */
+        if (message.version !== undefined)
+            writer.tag(6, WireType.Varint).uint32(message.version);
         let u = options.writeUnknownFields;
         if (u !== false)
             (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
@@ -5724,7 +6251,11 @@ class AppCameraRays$Type extends MessageType<AppCameraRays> {
             { no: 6, name: "timeOfDay", kind: "scalar", T: 2 /*ScalarType.FLOAT*/ },
             { no: 7, name: "cameraPosition", kind: "message", T: () => Vector3 },
             { no: 8, name: "cameraRotation", kind: "message", T: () => Vector3 },
-            { no: 9, name: "sampleRotation", kind: "message", T: () => Vector3 }
+            { no: 9, name: "sampleRotation", kind: "message", T: () => Vector3 },
+            { no: 10, name: "sampleCount", kind: "scalar", opt: true, T: 5 /*ScalarType.INT32*/ },
+            { no: 11, name: "sampleJitter", kind: "scalar", opt: true, T: 2 /*ScalarType.FLOAT*/ },
+            { no: 12, name: "jitterSeed", kind: "scalar", opt: true, T: 13 /*ScalarType.UINT32*/ },
+            { no: 13, name: "time", kind: "scalar", opt: true, T: 1 /*ScalarType.DOUBLE*/ }
         ]);
     }
     create(value?: PartialMessage<AppCameraRays>): AppCameraRays {
@@ -5771,6 +6302,18 @@ class AppCameraRays$Type extends MessageType<AppCameraRays> {
                 case /* optional rustplus.Vector3 sampleRotation */ 9:
                     message.sampleRotation = Vector3.internalBinaryRead(reader, reader.uint32(), options, message.sampleRotation);
                     break;
+                case /* optional int32 sampleCount */ 10:
+                    message.sampleCount = reader.int32();
+                    break;
+                case /* optional float sampleJitter */ 11:
+                    message.sampleJitter = reader.float();
+                    break;
+                case /* optional uint32 jitterSeed */ 12:
+                    message.jitterSeed = reader.uint32();
+                    break;
+                case /* optional double time */ 13:
+                    message.time = reader.double();
+                    break;
                 default:
                     let u = options.readUnknownField;
                     if (u === "throw")
@@ -5810,6 +6353,18 @@ class AppCameraRays$Type extends MessageType<AppCameraRays> {
         /* optional rustplus.Vector3 sampleRotation = 9; */
         if (message.sampleRotation)
             Vector3.internalBinaryWrite(message.sampleRotation, writer.tag(9, WireType.LengthDelimited).fork(), options).join();
+        /* optional int32 sampleCount = 10; */
+        if (message.sampleCount !== undefined)
+            writer.tag(10, WireType.Varint).int32(message.sampleCount);
+        /* optional float sampleJitter = 11; */
+        if (message.sampleJitter !== undefined)
+            writer.tag(11, WireType.Bit32).float(message.sampleJitter);
+        /* optional uint32 jitterSeed = 12; */
+        if (message.jitterSeed !== undefined)
+            writer.tag(12, WireType.Varint).uint32(message.jitterSeed);
+        /* optional double time = 13; */
+        if (message.time !== undefined)
+            writer.tag(13, WireType.Bit64).double(message.time);
         let u = options.writeUnknownFields;
         if (u !== false)
             (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
@@ -5903,3 +6458,886 @@ class AppCameraRays_Entity$Type extends MessageType<AppCameraRays_Entity> {
  * @generated MessageType for protobuf message rustplus.AppCameraRays.Entity
  */
 export const AppCameraRays_Entity = new AppCameraRays_Entity$Type();
+// @generated message type with reflection information, may provide speed optimized methods
+class AppTreeCells$Type extends MessageType<AppTreeCells> {
+    constructor() {
+        super("rustplus.AppTreeCells", [
+            { no: 1, name: "cellSize", kind: "scalar", opt: true, T: 2 /*ScalarType.FLOAT*/ },
+            { no: 2, name: "gridSize", kind: "scalar", opt: true, T: 5 /*ScalarType.INT32*/ },
+            { no: 3, name: "radius", kind: "scalar", opt: true, T: 2 /*ScalarType.FLOAT*/ },
+            { no: 4, name: "cells", kind: "message", repeat: 2 /*RepeatType.UNPACKED*/, T: () => AppTreeCells_Cell },
+            { no: 5, name: "generation", kind: "scalar", opt: true, T: 13 /*ScalarType.UINT32*/ },
+            { no: 6, name: "dropped", kind: "scalar", repeat: 1 /*RepeatType.PACKED*/, T: 13 /*ScalarType.UINT32*/ }
+        ]);
+    }
+    create(value?: PartialMessage<AppTreeCells>): AppTreeCells {
+        const message = globalThis.Object.create((this.messagePrototype!));
+        message.cells = [];
+        message.dropped = [];
+        if (value !== undefined)
+            reflectionMergePartial<AppTreeCells>(this, message, value);
+        return message;
+    }
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: AppTreeCells): AppTreeCells {
+        let message = target ?? this.create(), end = reader.pos + length;
+        while (reader.pos < end) {
+            let [fieldNo, wireType] = reader.tag();
+            switch (fieldNo) {
+                case /* optional float cellSize */ 1:
+                    message.cellSize = reader.float();
+                    break;
+                case /* optional int32 gridSize */ 2:
+                    message.gridSize = reader.int32();
+                    break;
+                case /* optional float radius */ 3:
+                    message.radius = reader.float();
+                    break;
+                case /* repeated rustplus.AppTreeCells.Cell cells */ 4:
+                    message.cells.push(AppTreeCells_Cell.internalBinaryRead(reader, reader.uint32(), options));
+                    break;
+                case /* optional uint32 generation */ 5:
+                    message.generation = reader.uint32();
+                    break;
+                case /* repeated uint32 dropped */ 6:
+                    if (wireType === WireType.LengthDelimited)
+                        for (let e = reader.int32() + reader.pos; reader.pos < e;)
+                            message.dropped.push(reader.uint32());
+                    else
+                        message.dropped.push(reader.uint32());
+                    break;
+                default:
+                    let u = options.readUnknownField;
+                    if (u === "throw")
+                        throw new globalThis.Error(`Unknown field ${fieldNo} (wire type ${wireType}) for ${this.typeName}`);
+                    let d = reader.skip(wireType);
+                    if (u !== false)
+                        (u === true ? UnknownFieldHandler.onRead : u)(this.typeName, message, fieldNo, wireType, d);
+            }
+        }
+        return message;
+    }
+    internalBinaryWrite(message: AppTreeCells, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
+        /* optional float cellSize = 1; */
+        if (message.cellSize !== undefined)
+            writer.tag(1, WireType.Bit32).float(message.cellSize);
+        /* optional int32 gridSize = 2; */
+        if (message.gridSize !== undefined)
+            writer.tag(2, WireType.Varint).int32(message.gridSize);
+        /* optional float radius = 3; */
+        if (message.radius !== undefined)
+            writer.tag(3, WireType.Bit32).float(message.radius);
+        /* repeated rustplus.AppTreeCells.Cell cells = 4; */
+        for (let i = 0; i < message.cells.length; i++)
+            AppTreeCells_Cell.internalBinaryWrite(message.cells[i], writer.tag(4, WireType.LengthDelimited).fork(), options).join();
+        /* optional uint32 generation = 5; */
+        if (message.generation !== undefined)
+            writer.tag(5, WireType.Varint).uint32(message.generation);
+        /* repeated uint32 dropped = 6; */
+        if (message.dropped.length) {
+            writer.tag(6, WireType.LengthDelimited).fork();
+            for (let i = 0; i < message.dropped.length; i++)
+                writer.uint32(message.dropped[i]);
+            writer.join();
+        }
+        let u = options.writeUnknownFields;
+        if (u !== false)
+            (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
+        return writer;
+    }
+}
+/**
+ * @generated MessageType for protobuf message rustplus.AppTreeCells
+ */
+export const AppTreeCells = new AppTreeCells$Type();
+// @generated message type with reflection information, may provide speed optimized methods
+class AppTreeCells_Cell$Type extends MessageType<AppTreeCells_Cell> {
+    constructor() {
+        super("rustplus.AppTreeCells.Cell", [
+            { no: 1, name: "index", kind: "scalar", opt: true, T: 13 /*ScalarType.UINT32*/ },
+            { no: 2, name: "version", kind: "scalar", opt: true, T: 13 /*ScalarType.UINT32*/ },
+            { no: 3, name: "prefabIds", kind: "scalar", repeat: 1 /*RepeatType.PACKED*/, T: 13 /*ScalarType.UINT32*/ },
+            { no: 4, name: "netIds", kind: "scalar", repeat: 1 /*RepeatType.PACKED*/, T: 4 /*ScalarType.UINT64*/ },
+            { no: 5, name: "trees", kind: "scalar", opt: true, T: 12 /*ScalarType.BYTES*/ },
+            { no: 6, name: "sizes", kind: "message", repeat: 2 /*RepeatType.UNPACKED*/, T: () => Vector3 }
+        ]);
+    }
+    create(value?: PartialMessage<AppTreeCells_Cell>): AppTreeCells_Cell {
+        const message = globalThis.Object.create((this.messagePrototype!));
+        message.prefabIds = [];
+        message.netIds = [];
+        message.sizes = [];
+        if (value !== undefined)
+            reflectionMergePartial<AppTreeCells_Cell>(this, message, value);
+        return message;
+    }
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: AppTreeCells_Cell): AppTreeCells_Cell {
+        let message = target ?? this.create(), end = reader.pos + length;
+        while (reader.pos < end) {
+            let [fieldNo, wireType] = reader.tag();
+            switch (fieldNo) {
+                case /* optional uint32 index */ 1:
+                    message.index = reader.uint32();
+                    break;
+                case /* optional uint32 version */ 2:
+                    message.version = reader.uint32();
+                    break;
+                case /* repeated uint32 prefabIds */ 3:
+                    if (wireType === WireType.LengthDelimited)
+                        for (let e = reader.int32() + reader.pos; reader.pos < e;)
+                            message.prefabIds.push(reader.uint32());
+                    else
+                        message.prefabIds.push(reader.uint32());
+                    break;
+                case /* repeated uint64 netIds */ 4:
+                    if (wireType === WireType.LengthDelimited)
+                        for (let e = reader.int32() + reader.pos; reader.pos < e;)
+                            message.netIds.push(reader.uint64().toString());
+                    else
+                        message.netIds.push(reader.uint64().toString());
+                    break;
+                case /* optional bytes trees */ 5:
+                    message.trees = reader.bytes();
+                    break;
+                case /* repeated rustplus.Vector3 sizes */ 6:
+                    message.sizes.push(Vector3.internalBinaryRead(reader, reader.uint32(), options));
+                    break;
+                default:
+                    let u = options.readUnknownField;
+                    if (u === "throw")
+                        throw new globalThis.Error(`Unknown field ${fieldNo} (wire type ${wireType}) for ${this.typeName}`);
+                    let d = reader.skip(wireType);
+                    if (u !== false)
+                        (u === true ? UnknownFieldHandler.onRead : u)(this.typeName, message, fieldNo, wireType, d);
+            }
+        }
+        return message;
+    }
+    internalBinaryWrite(message: AppTreeCells_Cell, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
+        /* optional uint32 index = 1; */
+        if (message.index !== undefined)
+            writer.tag(1, WireType.Varint).uint32(message.index);
+        /* optional uint32 version = 2; */
+        if (message.version !== undefined)
+            writer.tag(2, WireType.Varint).uint32(message.version);
+        /* repeated uint32 prefabIds = 3; */
+        if (message.prefabIds.length) {
+            writer.tag(3, WireType.LengthDelimited).fork();
+            for (let i = 0; i < message.prefabIds.length; i++)
+                writer.uint32(message.prefabIds[i]);
+            writer.join();
+        }
+        /* repeated uint64 netIds = 4; */
+        if (message.netIds.length) {
+            writer.tag(4, WireType.LengthDelimited).fork();
+            for (let i = 0; i < message.netIds.length; i++)
+                writer.uint64(message.netIds[i]);
+            writer.join();
+        }
+        /* optional bytes trees = 5; */
+        if (message.trees !== undefined)
+            writer.tag(5, WireType.LengthDelimited).bytes(message.trees);
+        /* repeated rustplus.Vector3 sizes = 6; */
+        for (let i = 0; i < message.sizes.length; i++)
+            Vector3.internalBinaryWrite(message.sizes[i], writer.tag(6, WireType.LengthDelimited).fork(), options).join();
+        let u = options.writeUnknownFields;
+        if (u !== false)
+            (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
+        return writer;
+    }
+}
+/**
+ * @generated MessageType for protobuf message rustplus.AppTreeCells.Cell
+ */
+export const AppTreeCells_Cell = new AppTreeCells_Cell$Type();
+// @generated message type with reflection information, may provide speed optimized methods
+class AppCameraView$Type extends MessageType<AppCameraView> {
+    constructor() {
+        super("rustplus.AppCameraView", [
+            { no: 1, name: "verticalFov", kind: "scalar", opt: true, T: 2 /*ScalarType.FLOAT*/ },
+            { no: 2, name: "cameraPosition", kind: "message", T: () => Vector3 },
+            { no: 3, name: "cameraRotation", kind: "message", T: () => Vector3 },
+            { no: 4, name: "hour", kind: "scalar", opt: true, T: 2 /*ScalarType.FLOAT*/ },
+            { no: 5, name: "visibleEntities", kind: "message", repeat: 2 /*RepeatType.UNPACKED*/, T: () => AppCameraView_VisibleEntity },
+            { no: 6, name: "removedEntities", kind: "scalar", repeat: 1 /*RepeatType.PACKED*/, T: 4 /*ScalarType.UINT64*/ },
+            { no: 7, name: "allEntities", kind: "scalar", opt: true, T: 8 /*ScalarType.BOOL*/ },
+            { no: 8, name: "time", kind: "scalar", opt: true, T: 1 /*ScalarType.DOUBLE*/ }
+        ]);
+    }
+    create(value?: PartialMessage<AppCameraView>): AppCameraView {
+        const message = globalThis.Object.create((this.messagePrototype!));
+        message.visibleEntities = [];
+        message.removedEntities = [];
+        if (value !== undefined)
+            reflectionMergePartial<AppCameraView>(this, message, value);
+        return message;
+    }
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: AppCameraView): AppCameraView {
+        let message = target ?? this.create(), end = reader.pos + length;
+        while (reader.pos < end) {
+            let [fieldNo, wireType] = reader.tag();
+            switch (fieldNo) {
+                case /* optional float verticalFov */ 1:
+                    message.verticalFov = reader.float();
+                    break;
+                case /* optional rustplus.Vector3 cameraPosition */ 2:
+                    message.cameraPosition = Vector3.internalBinaryRead(reader, reader.uint32(), options, message.cameraPosition);
+                    break;
+                case /* optional rustplus.Vector3 cameraRotation */ 3:
+                    message.cameraRotation = Vector3.internalBinaryRead(reader, reader.uint32(), options, message.cameraRotation);
+                    break;
+                case /* optional float hour */ 4:
+                    message.hour = reader.float();
+                    break;
+                case /* repeated rustplus.AppCameraView.VisibleEntity visibleEntities */ 5:
+                    message.visibleEntities.push(AppCameraView_VisibleEntity.internalBinaryRead(reader, reader.uint32(), options));
+                    break;
+                case /* repeated uint64 removedEntities */ 6:
+                    if (wireType === WireType.LengthDelimited)
+                        for (let e = reader.int32() + reader.pos; reader.pos < e;)
+                            message.removedEntities.push(reader.uint64().toString());
+                    else
+                        message.removedEntities.push(reader.uint64().toString());
+                    break;
+                case /* optional bool allEntities */ 7:
+                    message.allEntities = reader.bool();
+                    break;
+                case /* optional double time */ 8:
+                    message.time = reader.double();
+                    break;
+                default:
+                    let u = options.readUnknownField;
+                    if (u === "throw")
+                        throw new globalThis.Error(`Unknown field ${fieldNo} (wire type ${wireType}) for ${this.typeName}`);
+                    let d = reader.skip(wireType);
+                    if (u !== false)
+                        (u === true ? UnknownFieldHandler.onRead : u)(this.typeName, message, fieldNo, wireType, d);
+            }
+        }
+        return message;
+    }
+    internalBinaryWrite(message: AppCameraView, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
+        /* optional float verticalFov = 1; */
+        if (message.verticalFov !== undefined)
+            writer.tag(1, WireType.Bit32).float(message.verticalFov);
+        /* optional rustplus.Vector3 cameraPosition = 2; */
+        if (message.cameraPosition)
+            Vector3.internalBinaryWrite(message.cameraPosition, writer.tag(2, WireType.LengthDelimited).fork(), options).join();
+        /* optional rustplus.Vector3 cameraRotation = 3; */
+        if (message.cameraRotation)
+            Vector3.internalBinaryWrite(message.cameraRotation, writer.tag(3, WireType.LengthDelimited).fork(), options).join();
+        /* optional float hour = 4; */
+        if (message.hour !== undefined)
+            writer.tag(4, WireType.Bit32).float(message.hour);
+        /* repeated rustplus.AppCameraView.VisibleEntity visibleEntities = 5; */
+        for (let i = 0; i < message.visibleEntities.length; i++)
+            AppCameraView_VisibleEntity.internalBinaryWrite(message.visibleEntities[i], writer.tag(5, WireType.LengthDelimited).fork(), options).join();
+        /* repeated uint64 removedEntities = 6; */
+        if (message.removedEntities.length) {
+            writer.tag(6, WireType.LengthDelimited).fork();
+            for (let i = 0; i < message.removedEntities.length; i++)
+                writer.uint64(message.removedEntities[i]);
+            writer.join();
+        }
+        /* optional bool allEntities = 7; */
+        if (message.allEntities !== undefined)
+            writer.tag(7, WireType.Varint).bool(message.allEntities);
+        /* optional double time = 8; */
+        if (message.time !== undefined)
+            writer.tag(8, WireType.Bit64).double(message.time);
+        let u = options.writeUnknownFields;
+        if (u !== false)
+            (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
+        return writer;
+    }
+}
+/**
+ * @generated MessageType for protobuf message rustplus.AppCameraView
+ */
+export const AppCameraView = new AppCameraView$Type();
+// @generated message type with reflection information, may provide speed optimized methods
+class AppCameraView_VisibleEntity$Type extends MessageType<AppCameraView_VisibleEntity> {
+    constructor() {
+        super("rustplus.AppCameraView.VisibleEntity", [
+            { no: 1, name: "entityId", kind: "scalar", opt: true, T: 4 /*ScalarType.UINT64*/ },
+            { no: 2, name: "prefabId", kind: "scalar", opt: true, T: 13 /*ScalarType.UINT32*/ },
+            { no: 3, name: "position", kind: "message", T: () => Vector3 },
+            { no: 4, name: "rotation", kind: "message", T: () => Vector3 },
+            { no: 5, name: "scale", kind: "scalar", opt: true, T: 2 /*ScalarType.FLOAT*/ },
+            { no: 6, name: "flags", kind: "scalar", opt: true, T: 5 /*ScalarType.INT32*/ },
+            { no: 7, name: "grade", kind: "scalar", opt: true, T: 5 /*ScalarType.INT32*/ },
+            { no: 8, name: "skin", kind: "scalar", opt: true, T: 4 /*ScalarType.UINT64*/ },
+            { no: 9, name: "modelState", kind: "scalar", opt: true, T: 4 /*ScalarType.UINT64*/ },
+            { no: 10, name: "color", kind: "scalar", opt: true, T: 13 /*ScalarType.UINT32*/ },
+            { no: 11, name: "name", kind: "scalar", opt: true, T: 9 /*ScalarType.STRING*/ },
+            { no: 12, name: "player", kind: "message", T: () => AppCameraView_VisiblePlayer },
+            { no: 13, name: "spin", kind: "message", T: () => Vector3 },
+            { no: 14, name: "aim", kind: "message", T: () => Vector3 },
+            { no: 15, name: "windSpeed", kind: "scalar", opt: true, T: 2 /*ScalarType.FLOAT*/ },
+            { no: 16, name: "windAim", kind: "scalar", opt: true, T: 2 /*ScalarType.FLOAT*/ },
+            { no: 17, name: "model", kind: "scalar", opt: true, T: 13 /*ScalarType.UINT32*/ },
+            { no: 18, name: "growth", kind: "scalar", opt: true, T: 2 /*ScalarType.FLOAT*/ },
+            { no: 19, name: "fruitScale", kind: "scalar", opt: true, T: 2 /*ScalarType.FLOAT*/ },
+            { no: 20, name: "health", kind: "scalar", opt: true, T: 2 /*ScalarType.FLOAT*/ },
+            { no: 21, name: "variant", kind: "scalar", opt: true, T: 5 /*ScalarType.INT32*/ },
+            { no: 22, name: "figure", kind: "message", T: () => AppCameraView_VisiblePlayer },
+            { no: 23, name: "figurePose", kind: "scalar", opt: true, T: 5 /*ScalarType.INT32*/ },
+            { no: 24, name: "coatSeed", kind: "scalar", opt: true, T: 5 /*ScalarType.INT32*/ },
+            { no: 25, name: "wallpaperSkin", kind: "scalar", opt: true, T: 4 /*ScalarType.UINT64*/ },
+            { no: 26, name: "wallpaperSkin2", kind: "scalar", opt: true, T: 4 /*ScalarType.UINT64*/ },
+            { no: 27, name: "wallpaperRotation", kind: "scalar", opt: true, T: 2 /*ScalarType.FLOAT*/ },
+            { no: 28, name: "wallpaperRotation2", kind: "scalar", opt: true, T: 2 /*ScalarType.FLOAT*/ },
+            { no: 29, name: "pivots", kind: "message", repeat: 2 /*RepeatType.UNPACKED*/, T: () => Vector4 },
+            { no: 30, name: "values", kind: "scalar", repeat: 1 /*RepeatType.PACKED*/, T: 2 /*ScalarType.FLOAT*/ },
+            { no: 31, name: "lastEvent", kind: "scalar", opt: true, T: 5 /*ScalarType.INT32*/ },
+            { no: 32, name: "eventCount", kind: "scalar", opt: true, T: 13 /*ScalarType.UINT32*/ }
+        ]);
+    }
+    create(value?: PartialMessage<AppCameraView_VisibleEntity>): AppCameraView_VisibleEntity {
+        const message = globalThis.Object.create((this.messagePrototype!));
+        message.pivots = [];
+        message.values = [];
+        if (value !== undefined)
+            reflectionMergePartial<AppCameraView_VisibleEntity>(this, message, value);
+        return message;
+    }
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: AppCameraView_VisibleEntity): AppCameraView_VisibleEntity {
+        let message = target ?? this.create(), end = reader.pos + length;
+        while (reader.pos < end) {
+            let [fieldNo, wireType] = reader.tag();
+            switch (fieldNo) {
+                case /* optional uint64 entityId */ 1:
+                    message.entityId = reader.uint64().toString();
+                    break;
+                case /* optional uint32 prefabId */ 2:
+                    message.prefabId = reader.uint32();
+                    break;
+                case /* optional rustplus.Vector3 position */ 3:
+                    message.position = Vector3.internalBinaryRead(reader, reader.uint32(), options, message.position);
+                    break;
+                case /* optional rustplus.Vector3 rotation */ 4:
+                    message.rotation = Vector3.internalBinaryRead(reader, reader.uint32(), options, message.rotation);
+                    break;
+                case /* optional float scale */ 5:
+                    message.scale = reader.float();
+                    break;
+                case /* optional int32 flags */ 6:
+                    message.flags = reader.int32();
+                    break;
+                case /* optional int32 grade */ 7:
+                    message.grade = reader.int32();
+                    break;
+                case /* optional uint64 skin */ 8:
+                    message.skin = reader.uint64().toString();
+                    break;
+                case /* optional uint64 modelState */ 9:
+                    message.modelState = reader.uint64().toString();
+                    break;
+                case /* optional uint32 color */ 10:
+                    message.color = reader.uint32();
+                    break;
+                case /* optional string name */ 11:
+                    message.name = reader.string();
+                    break;
+                case /* optional rustplus.AppCameraView.VisiblePlayer player */ 12:
+                    message.player = AppCameraView_VisiblePlayer.internalBinaryRead(reader, reader.uint32(), options, message.player);
+                    break;
+                case /* optional rustplus.Vector3 spin */ 13:
+                    message.spin = Vector3.internalBinaryRead(reader, reader.uint32(), options, message.spin);
+                    break;
+                case /* optional rustplus.Vector3 aim */ 14:
+                    message.aim = Vector3.internalBinaryRead(reader, reader.uint32(), options, message.aim);
+                    break;
+                case /* optional float windSpeed */ 15:
+                    message.windSpeed = reader.float();
+                    break;
+                case /* optional float windAim */ 16:
+                    message.windAim = reader.float();
+                    break;
+                case /* optional uint32 model */ 17:
+                    message.model = reader.uint32();
+                    break;
+                case /* optional float growth */ 18:
+                    message.growth = reader.float();
+                    break;
+                case /* optional float fruitScale */ 19:
+                    message.fruitScale = reader.float();
+                    break;
+                case /* optional float health */ 20:
+                    message.health = reader.float();
+                    break;
+                case /* optional int32 variant */ 21:
+                    message.variant = reader.int32();
+                    break;
+                case /* optional rustplus.AppCameraView.VisiblePlayer figure */ 22:
+                    message.figure = AppCameraView_VisiblePlayer.internalBinaryRead(reader, reader.uint32(), options, message.figure);
+                    break;
+                case /* optional int32 figurePose */ 23:
+                    message.figurePose = reader.int32();
+                    break;
+                case /* optional int32 coatSeed */ 24:
+                    message.coatSeed = reader.int32();
+                    break;
+                case /* optional uint64 wallpaperSkin */ 25:
+                    message.wallpaperSkin = reader.uint64().toString();
+                    break;
+                case /* optional uint64 wallpaperSkin2 */ 26:
+                    message.wallpaperSkin2 = reader.uint64().toString();
+                    break;
+                case /* optional float wallpaperRotation */ 27:
+                    message.wallpaperRotation = reader.float();
+                    break;
+                case /* optional float wallpaperRotation2 */ 28:
+                    message.wallpaperRotation2 = reader.float();
+                    break;
+                case /* repeated rustplus.Vector4 pivots */ 29:
+                    message.pivots.push(Vector4.internalBinaryRead(reader, reader.uint32(), options));
+                    break;
+                case /* repeated float values */ 30:
+                    if (wireType === WireType.LengthDelimited)
+                        for (let e = reader.int32() + reader.pos; reader.pos < e;)
+                            message.values.push(reader.float());
+                    else
+                        message.values.push(reader.float());
+                    break;
+                case /* optional int32 lastEvent */ 31:
+                    message.lastEvent = reader.int32();
+                    break;
+                case /* optional uint32 eventCount */ 32:
+                    message.eventCount = reader.uint32();
+                    break;
+                default:
+                    let u = options.readUnknownField;
+                    if (u === "throw")
+                        throw new globalThis.Error(`Unknown field ${fieldNo} (wire type ${wireType}) for ${this.typeName}`);
+                    let d = reader.skip(wireType);
+                    if (u !== false)
+                        (u === true ? UnknownFieldHandler.onRead : u)(this.typeName, message, fieldNo, wireType, d);
+            }
+        }
+        return message;
+    }
+    internalBinaryWrite(message: AppCameraView_VisibleEntity, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
+        /* optional uint64 entityId = 1; */
+        if (message.entityId !== undefined)
+            writer.tag(1, WireType.Varint).uint64(message.entityId);
+        /* optional uint32 prefabId = 2; */
+        if (message.prefabId !== undefined)
+            writer.tag(2, WireType.Varint).uint32(message.prefabId);
+        /* optional rustplus.Vector3 position = 3; */
+        if (message.position)
+            Vector3.internalBinaryWrite(message.position, writer.tag(3, WireType.LengthDelimited).fork(), options).join();
+        /* optional rustplus.Vector3 rotation = 4; */
+        if (message.rotation)
+            Vector3.internalBinaryWrite(message.rotation, writer.tag(4, WireType.LengthDelimited).fork(), options).join();
+        /* optional float scale = 5; */
+        if (message.scale !== undefined)
+            writer.tag(5, WireType.Bit32).float(message.scale);
+        /* optional int32 flags = 6; */
+        if (message.flags !== undefined)
+            writer.tag(6, WireType.Varint).int32(message.flags);
+        /* optional int32 grade = 7; */
+        if (message.grade !== undefined)
+            writer.tag(7, WireType.Varint).int32(message.grade);
+        /* optional uint64 skin = 8; */
+        if (message.skin !== undefined)
+            writer.tag(8, WireType.Varint).uint64(message.skin);
+        /* optional uint64 modelState = 9; */
+        if (message.modelState !== undefined)
+            writer.tag(9, WireType.Varint).uint64(message.modelState);
+        /* optional uint32 color = 10; */
+        if (message.color !== undefined)
+            writer.tag(10, WireType.Varint).uint32(message.color);
+        /* optional string name = 11; */
+        if (message.name !== undefined)
+            writer.tag(11, WireType.LengthDelimited).string(message.name);
+        /* optional rustplus.AppCameraView.VisiblePlayer player = 12; */
+        if (message.player)
+            AppCameraView_VisiblePlayer.internalBinaryWrite(message.player, writer.tag(12, WireType.LengthDelimited).fork(), options).join();
+        /* optional rustplus.Vector3 spin = 13; */
+        if (message.spin)
+            Vector3.internalBinaryWrite(message.spin, writer.tag(13, WireType.LengthDelimited).fork(), options).join();
+        /* optional rustplus.Vector3 aim = 14; */
+        if (message.aim)
+            Vector3.internalBinaryWrite(message.aim, writer.tag(14, WireType.LengthDelimited).fork(), options).join();
+        /* optional float windSpeed = 15; */
+        if (message.windSpeed !== undefined)
+            writer.tag(15, WireType.Bit32).float(message.windSpeed);
+        /* optional float windAim = 16; */
+        if (message.windAim !== undefined)
+            writer.tag(16, WireType.Bit32).float(message.windAim);
+        /* optional uint32 model = 17; */
+        if (message.model !== undefined)
+            writer.tag(17, WireType.Varint).uint32(message.model);
+        /* optional float growth = 18; */
+        if (message.growth !== undefined)
+            writer.tag(18, WireType.Bit32).float(message.growth);
+        /* optional float fruitScale = 19; */
+        if (message.fruitScale !== undefined)
+            writer.tag(19, WireType.Bit32).float(message.fruitScale);
+        /* optional float health = 20; */
+        if (message.health !== undefined)
+            writer.tag(20, WireType.Bit32).float(message.health);
+        /* optional int32 variant = 21; */
+        if (message.variant !== undefined)
+            writer.tag(21, WireType.Varint).int32(message.variant);
+        /* optional rustplus.AppCameraView.VisiblePlayer figure = 22; */
+        if (message.figure)
+            AppCameraView_VisiblePlayer.internalBinaryWrite(message.figure, writer.tag(22, WireType.LengthDelimited).fork(), options).join();
+        /* optional int32 figurePose = 23; */
+        if (message.figurePose !== undefined)
+            writer.tag(23, WireType.Varint).int32(message.figurePose);
+        /* optional int32 coatSeed = 24; */
+        if (message.coatSeed !== undefined)
+            writer.tag(24, WireType.Varint).int32(message.coatSeed);
+        /* optional uint64 wallpaperSkin = 25; */
+        if (message.wallpaperSkin !== undefined)
+            writer.tag(25, WireType.Varint).uint64(message.wallpaperSkin);
+        /* optional uint64 wallpaperSkin2 = 26; */
+        if (message.wallpaperSkin2 !== undefined)
+            writer.tag(26, WireType.Varint).uint64(message.wallpaperSkin2);
+        /* optional float wallpaperRotation = 27; */
+        if (message.wallpaperRotation !== undefined)
+            writer.tag(27, WireType.Bit32).float(message.wallpaperRotation);
+        /* optional float wallpaperRotation2 = 28; */
+        if (message.wallpaperRotation2 !== undefined)
+            writer.tag(28, WireType.Bit32).float(message.wallpaperRotation2);
+        /* repeated rustplus.Vector4 pivots = 29; */
+        for (let i = 0; i < message.pivots.length; i++)
+            Vector4.internalBinaryWrite(message.pivots[i], writer.tag(29, WireType.LengthDelimited).fork(), options).join();
+        /* repeated float values = 30; */
+        if (message.values.length) {
+            writer.tag(30, WireType.LengthDelimited).fork();
+            for (let i = 0; i < message.values.length; i++)
+                writer.float(message.values[i]);
+            writer.join();
+        }
+        /* optional int32 lastEvent = 31; */
+        if (message.lastEvent !== undefined)
+            writer.tag(31, WireType.Varint).int32(message.lastEvent);
+        /* optional uint32 eventCount = 32; */
+        if (message.eventCount !== undefined)
+            writer.tag(32, WireType.Varint).uint32(message.eventCount);
+        let u = options.writeUnknownFields;
+        if (u !== false)
+            (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
+        return writer;
+    }
+}
+/**
+ * @generated MessageType for protobuf message rustplus.AppCameraView.VisibleEntity
+ */
+export const AppCameraView_VisibleEntity = new AppCameraView_VisibleEntity$Type();
+// @generated message type with reflection information, may provide speed optimized methods
+class AppCameraView_VisiblePlayer$Type extends MessageType<AppCameraView_VisiblePlayer> {
+    constructor() {
+        super("rustplus.AppCameraView.VisiblePlayer", [
+            { no: 1, name: "pose", kind: "enum", opt: true, T: () => ["rustplus.AppCameraView.PlayerPose", AppCameraView_PlayerPose] },
+            { no: 2, name: "wearing", kind: "scalar", repeat: 1 /*RepeatType.PACKED*/, T: 5 /*ScalarType.INT32*/ },
+            { no: 3, name: "modelFlags", kind: "scalar", opt: true, T: 5 /*ScalarType.INT32*/ },
+            { no: 4, name: "mountPose", kind: "scalar", opt: true, T: 5 /*ScalarType.INT32*/ },
+            { no: 5, name: "waterLevel", kind: "scalar", opt: true, T: 2 /*ScalarType.FLOAT*/ },
+            { no: 6, name: "bodyParts", kind: "scalar", repeat: 1 /*RepeatType.PACKED*/, T: 13 /*ScalarType.UINT32*/ },
+            { no: 7, name: "skinSet", kind: "scalar", opt: true, T: 13 /*ScalarType.UINT32*/ },
+            { no: 8, name: "lookPitch", kind: "scalar", opt: true, T: 2 /*ScalarType.FLOAT*/ },
+            { no: 9, name: "gesture", kind: "scalar", opt: true, T: 13 /*ScalarType.UINT32*/ },
+            { no: 10, name: "held", kind: "message", T: () => AppCameraView_HeldItem },
+            { no: 11, name: "heldAction", kind: "scalar", opt: true, T: 5 /*ScalarType.INT32*/ },
+            { no: 12, name: "heldActionCount", kind: "scalar", opt: true, T: 13 /*ScalarType.UINT32*/ },
+            { no: 13, name: "carried", kind: "message", repeat: 2 /*RepeatType.UNPACKED*/, T: () => AppCameraView_HeldItem },
+            { no: 14, name: "wearingParts", kind: "scalar", repeat: 1 /*RepeatType.PACKED*/, T: 13 /*ScalarType.UINT32*/ },
+            { no: 15, name: "mountPrefabId", kind: "scalar", opt: true, T: 13 /*ScalarType.UINT32*/ },
+            { no: 16, name: "mountId", kind: "scalar", opt: true, T: 4 /*ScalarType.UINT64*/ }
+        ]);
+    }
+    create(value?: PartialMessage<AppCameraView_VisiblePlayer>): AppCameraView_VisiblePlayer {
+        const message = globalThis.Object.create((this.messagePrototype!));
+        message.wearing = [];
+        message.bodyParts = [];
+        message.carried = [];
+        message.wearingParts = [];
+        if (value !== undefined)
+            reflectionMergePartial<AppCameraView_VisiblePlayer>(this, message, value);
+        return message;
+    }
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: AppCameraView_VisiblePlayer): AppCameraView_VisiblePlayer {
+        let message = target ?? this.create(), end = reader.pos + length;
+        while (reader.pos < end) {
+            let [fieldNo, wireType] = reader.tag();
+            switch (fieldNo) {
+                case /* optional rustplus.AppCameraView.PlayerPose pose */ 1:
+                    message.pose = reader.int32();
+                    break;
+                case /* repeated int32 wearing */ 2:
+                    if (wireType === WireType.LengthDelimited)
+                        for (let e = reader.int32() + reader.pos; reader.pos < e;)
+                            message.wearing.push(reader.int32());
+                    else
+                        message.wearing.push(reader.int32());
+                    break;
+                case /* optional int32 modelFlags */ 3:
+                    message.modelFlags = reader.int32();
+                    break;
+                case /* optional int32 mountPose */ 4:
+                    message.mountPose = reader.int32();
+                    break;
+                case /* optional float waterLevel */ 5:
+                    message.waterLevel = reader.float();
+                    break;
+                case /* repeated uint32 bodyParts */ 6:
+                    if (wireType === WireType.LengthDelimited)
+                        for (let e = reader.int32() + reader.pos; reader.pos < e;)
+                            message.bodyParts.push(reader.uint32());
+                    else
+                        message.bodyParts.push(reader.uint32());
+                    break;
+                case /* optional uint32 skinSet */ 7:
+                    message.skinSet = reader.uint32();
+                    break;
+                case /* optional float lookPitch */ 8:
+                    message.lookPitch = reader.float();
+                    break;
+                case /* optional uint32 gesture */ 9:
+                    message.gesture = reader.uint32();
+                    break;
+                case /* optional rustplus.AppCameraView.HeldItem held */ 10:
+                    message.held = AppCameraView_HeldItem.internalBinaryRead(reader, reader.uint32(), options, message.held);
+                    break;
+                case /* optional int32 heldAction */ 11:
+                    message.heldAction = reader.int32();
+                    break;
+                case /* optional uint32 heldActionCount */ 12:
+                    message.heldActionCount = reader.uint32();
+                    break;
+                case /* repeated rustplus.AppCameraView.HeldItem carried */ 13:
+                    message.carried.push(AppCameraView_HeldItem.internalBinaryRead(reader, reader.uint32(), options));
+                    break;
+                case /* repeated uint32 wearingParts */ 14:
+                    if (wireType === WireType.LengthDelimited)
+                        for (let e = reader.int32() + reader.pos; reader.pos < e;)
+                            message.wearingParts.push(reader.uint32());
+                    else
+                        message.wearingParts.push(reader.uint32());
+                    break;
+                case /* optional uint32 mountPrefabId */ 15:
+                    message.mountPrefabId = reader.uint32();
+                    break;
+                case /* optional uint64 mountId */ 16:
+                    message.mountId = reader.uint64().toString();
+                    break;
+                default:
+                    let u = options.readUnknownField;
+                    if (u === "throw")
+                        throw new globalThis.Error(`Unknown field ${fieldNo} (wire type ${wireType}) for ${this.typeName}`);
+                    let d = reader.skip(wireType);
+                    if (u !== false)
+                        (u === true ? UnknownFieldHandler.onRead : u)(this.typeName, message, fieldNo, wireType, d);
+            }
+        }
+        return message;
+    }
+    internalBinaryWrite(message: AppCameraView_VisiblePlayer, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
+        /* optional rustplus.AppCameraView.PlayerPose pose = 1; */
+        if (message.pose !== undefined)
+            writer.tag(1, WireType.Varint).int32(message.pose);
+        /* repeated int32 wearing = 2; */
+        if (message.wearing.length) {
+            writer.tag(2, WireType.LengthDelimited).fork();
+            for (let i = 0; i < message.wearing.length; i++)
+                writer.int32(message.wearing[i]);
+            writer.join();
+        }
+        /* optional int32 modelFlags = 3; */
+        if (message.modelFlags !== undefined)
+            writer.tag(3, WireType.Varint).int32(message.modelFlags);
+        /* optional int32 mountPose = 4; */
+        if (message.mountPose !== undefined)
+            writer.tag(4, WireType.Varint).int32(message.mountPose);
+        /* optional float waterLevel = 5; */
+        if (message.waterLevel !== undefined)
+            writer.tag(5, WireType.Bit32).float(message.waterLevel);
+        /* repeated uint32 bodyParts = 6; */
+        if (message.bodyParts.length) {
+            writer.tag(6, WireType.LengthDelimited).fork();
+            for (let i = 0; i < message.bodyParts.length; i++)
+                writer.uint32(message.bodyParts[i]);
+            writer.join();
+        }
+        /* optional uint32 skinSet = 7; */
+        if (message.skinSet !== undefined)
+            writer.tag(7, WireType.Varint).uint32(message.skinSet);
+        /* optional float lookPitch = 8; */
+        if (message.lookPitch !== undefined)
+            writer.tag(8, WireType.Bit32).float(message.lookPitch);
+        /* optional uint32 gesture = 9; */
+        if (message.gesture !== undefined)
+            writer.tag(9, WireType.Varint).uint32(message.gesture);
+        /* optional rustplus.AppCameraView.HeldItem held = 10; */
+        if (message.held)
+            AppCameraView_HeldItem.internalBinaryWrite(message.held, writer.tag(10, WireType.LengthDelimited).fork(), options).join();
+        /* optional int32 heldAction = 11; */
+        if (message.heldAction !== undefined)
+            writer.tag(11, WireType.Varint).int32(message.heldAction);
+        /* optional uint32 heldActionCount = 12; */
+        if (message.heldActionCount !== undefined)
+            writer.tag(12, WireType.Varint).uint32(message.heldActionCount);
+        /* repeated rustplus.AppCameraView.HeldItem carried = 13; */
+        for (let i = 0; i < message.carried.length; i++)
+            AppCameraView_HeldItem.internalBinaryWrite(message.carried[i], writer.tag(13, WireType.LengthDelimited).fork(), options).join();
+        /* repeated uint32 wearingParts = 14; */
+        if (message.wearingParts.length) {
+            writer.tag(14, WireType.LengthDelimited).fork();
+            for (let i = 0; i < message.wearingParts.length; i++)
+                writer.uint32(message.wearingParts[i]);
+            writer.join();
+        }
+        /* optional uint32 mountPrefabId = 15; */
+        if (message.mountPrefabId !== undefined)
+            writer.tag(15, WireType.Varint).uint32(message.mountPrefabId);
+        /* optional uint64 mountId = 16; */
+        if (message.mountId !== undefined)
+            writer.tag(16, WireType.Varint).uint64(message.mountId);
+        let u = options.writeUnknownFields;
+        if (u !== false)
+            (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
+        return writer;
+    }
+}
+/**
+ * @generated MessageType for protobuf message rustplus.AppCameraView.VisiblePlayer
+ */
+export const AppCameraView_VisiblePlayer = new AppCameraView_VisiblePlayer$Type();
+// @generated message type with reflection information, may provide speed optimized methods
+class AppCameraView_HeldItem$Type extends MessageType<AppCameraView_HeldItem> {
+    constructor() {
+        super("rustplus.AppCameraView.HeldItem", [
+            { no: 1, name: "prefabId", kind: "scalar", opt: true, T: 13 /*ScalarType.UINT32*/ },
+            { no: 2, name: "flags", kind: "scalar", opt: true, T: 5 /*ScalarType.INT32*/ },
+            { no: 3, name: "attachments", kind: "message", repeat: 2 /*RepeatType.UNPACKED*/, T: () => AppCameraView_HeldAttachment },
+            { no: 4, name: "holstered", kind: "scalar", opt: true, T: 8 /*ScalarType.BOOL*/ }
+        ]);
+    }
+    create(value?: PartialMessage<AppCameraView_HeldItem>): AppCameraView_HeldItem {
+        const message = globalThis.Object.create((this.messagePrototype!));
+        message.attachments = [];
+        if (value !== undefined)
+            reflectionMergePartial<AppCameraView_HeldItem>(this, message, value);
+        return message;
+    }
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: AppCameraView_HeldItem): AppCameraView_HeldItem {
+        let message = target ?? this.create(), end = reader.pos + length;
+        while (reader.pos < end) {
+            let [fieldNo, wireType] = reader.tag();
+            switch (fieldNo) {
+                case /* optional uint32 prefabId */ 1:
+                    message.prefabId = reader.uint32();
+                    break;
+                case /* optional int32 flags */ 2:
+                    message.flags = reader.int32();
+                    break;
+                case /* repeated rustplus.AppCameraView.HeldAttachment attachments */ 3:
+                    message.attachments.push(AppCameraView_HeldAttachment.internalBinaryRead(reader, reader.uint32(), options));
+                    break;
+                case /* optional bool holstered */ 4:
+                    message.holstered = reader.bool();
+                    break;
+                default:
+                    let u = options.readUnknownField;
+                    if (u === "throw")
+                        throw new globalThis.Error(`Unknown field ${fieldNo} (wire type ${wireType}) for ${this.typeName}`);
+                    let d = reader.skip(wireType);
+                    if (u !== false)
+                        (u === true ? UnknownFieldHandler.onRead : u)(this.typeName, message, fieldNo, wireType, d);
+            }
+        }
+        return message;
+    }
+    internalBinaryWrite(message: AppCameraView_HeldItem, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
+        /* optional uint32 prefabId = 1; */
+        if (message.prefabId !== undefined)
+            writer.tag(1, WireType.Varint).uint32(message.prefabId);
+        /* optional int32 flags = 2; */
+        if (message.flags !== undefined)
+            writer.tag(2, WireType.Varint).int32(message.flags);
+        /* repeated rustplus.AppCameraView.HeldAttachment attachments = 3; */
+        for (let i = 0; i < message.attachments.length; i++)
+            AppCameraView_HeldAttachment.internalBinaryWrite(message.attachments[i], writer.tag(3, WireType.LengthDelimited).fork(), options).join();
+        /* optional bool holstered = 4; */
+        if (message.holstered !== undefined)
+            writer.tag(4, WireType.Varint).bool(message.holstered);
+        let u = options.writeUnknownFields;
+        if (u !== false)
+            (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
+        return writer;
+    }
+}
+/**
+ * @generated MessageType for protobuf message rustplus.AppCameraView.HeldItem
+ */
+export const AppCameraView_HeldItem = new AppCameraView_HeldItem$Type();
+// @generated message type with reflection information, may provide speed optimized methods
+class AppCameraView_HeldAttachment$Type extends MessageType<AppCameraView_HeldAttachment> {
+    constructor() {
+        super("rustplus.AppCameraView.HeldAttachment", [
+            { no: 1, name: "prefabId", kind: "scalar", opt: true, T: 13 /*ScalarType.UINT32*/ },
+            { no: 2, name: "position", kind: "message", T: () => Vector3 },
+            { no: 3, name: "rotation", kind: "message", T: () => Vector3 },
+            { no: 4, name: "flags", kind: "scalar", opt: true, T: 5 /*ScalarType.INT32*/ }
+        ]);
+    }
+    create(value?: PartialMessage<AppCameraView_HeldAttachment>): AppCameraView_HeldAttachment {
+        const message = globalThis.Object.create((this.messagePrototype!));
+        if (value !== undefined)
+            reflectionMergePartial<AppCameraView_HeldAttachment>(this, message, value);
+        return message;
+    }
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: AppCameraView_HeldAttachment): AppCameraView_HeldAttachment {
+        let message = target ?? this.create(), end = reader.pos + length;
+        while (reader.pos < end) {
+            let [fieldNo, wireType] = reader.tag();
+            switch (fieldNo) {
+                case /* optional uint32 prefabId */ 1:
+                    message.prefabId = reader.uint32();
+                    break;
+                case /* optional rustplus.Vector3 position */ 2:
+                    message.position = Vector3.internalBinaryRead(reader, reader.uint32(), options, message.position);
+                    break;
+                case /* optional rustplus.Vector3 rotation */ 3:
+                    message.rotation = Vector3.internalBinaryRead(reader, reader.uint32(), options, message.rotation);
+                    break;
+                case /* optional int32 flags */ 4:
+                    message.flags = reader.int32();
+                    break;
+                default:
+                    let u = options.readUnknownField;
+                    if (u === "throw")
+                        throw new globalThis.Error(`Unknown field ${fieldNo} (wire type ${wireType}) for ${this.typeName}`);
+                    let d = reader.skip(wireType);
+                    if (u !== false)
+                        (u === true ? UnknownFieldHandler.onRead : u)(this.typeName, message, fieldNo, wireType, d);
+            }
+        }
+        return message;
+    }
+    internalBinaryWrite(message: AppCameraView_HeldAttachment, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
+        /* optional uint32 prefabId = 1; */
+        if (message.prefabId !== undefined)
+            writer.tag(1, WireType.Varint).uint32(message.prefabId);
+        /* optional rustplus.Vector3 position = 2; */
+        if (message.position)
+            Vector3.internalBinaryWrite(message.position, writer.tag(2, WireType.LengthDelimited).fork(), options).join();
+        /* optional rustplus.Vector3 rotation = 3; */
+        if (message.rotation)
+            Vector3.internalBinaryWrite(message.rotation, writer.tag(3, WireType.LengthDelimited).fork(), options).join();
+        /* optional int32 flags = 4; */
+        if (message.flags !== undefined)
+            writer.tag(4, WireType.Varint).int32(message.flags);
+        let u = options.writeUnknownFields;
+        if (u !== false)
+            (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
+        return writer;
+    }
+}
+/**
+ * @generated MessageType for protobuf message rustplus.AppCameraView.HeldAttachment
+ */
+export const AppCameraView_HeldAttachment = new AppCameraView_HeldAttachment$Type();

@@ -88,3 +88,35 @@ test('CLI records consecutive builds, rechecks branch drift and preserves histor
     assert.equal(spawnSync(process.execPath, argv).status, 1);
     assert.deepEqual(readdirSync(state).sort(), ['00000001', '00000002', '00000003']);
 });
+
+test('reads packed numeric arrays and still rejects mixed writes', () => {
+    const single = 'msg.entityId = reader.uint32(); break;';
+    const packed = `if ((tag & 7) === 2) { var end = reader.uint32() + reader.pos;
+        while (reader.pos < end) msg.entityId.push(reader.uint32()); } else msg.entityId.push(reader.uint32()); break;`;
+    const source = fixture('uint32').replaceAll(single, packed);
+    assert.deepEqual(extract(source).messages.AppRequest[4], { name: 'entityId', type: 'uint32', rule: 'repeated' });
+    assert.throws(() => extract(source.replaceAll('else msg.entityId.push(reader.uint32())',
+        'else msg.entityId.push(reader.uint64())')), /unsupported field/);
+});
+
+test('unattended update applies additions and leaves breaking changes to a person', t => {
+    const dir = temp(t), bundle = join(dir, 'app.js'), target = join(dir, 'rustplus.proto');
+    const script = fileURLToPath(new URL('./update.mjs', import.meta.url));
+    const run = () => spawnSync(process.execPath, [script, '--bundle', bundle, '--proto', target], { encoding: 'utf8' });
+    writeFileSync(target, proto);
+    writeFileSync(bundle, fixture('uint32'));
+    assert.equal(run().status, 0);
+    assert.equal(readFileSync(target, 'utf8'), proto);
+    writeFileSync(bundle, fixture('uint32').replaceAll('default: reader', 'case 9: msg.extra = reader.bool(); break; default: reader'));
+    assert.equal(run().status, 0);
+    const added = readFileSync(target, 'utf8');
+    assert.match(added, /optional bool extra = 9;/);
+    // A widened type, then a removed field.
+    for (const source of [fixture('uint64'), fixture('uint32')]) {
+        writeFileSync(bundle, source);
+        const result = run();
+        assert.equal(result.status, 1);
+        assert.match(result.stdout, /자동으로 반영할 수 없는 변경/);
+        assert.equal(readFileSync(target, 'utf8'), added);
+    }
+});

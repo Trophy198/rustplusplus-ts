@@ -4,7 +4,7 @@
 
 ## 실행
 
-Node.js 20 이상, Git, `protoc`(proto3 optional 지원), `diff -u -L`을 사용합니다. macOS와 Linux에서 저장소 루트를 기준으로 실행합니다.
+Node.js 20 이상, Git, `protoc`(proto3 optional 지원), `diff -u -L`을 사용합니다. 저장소 루트에서 `npm ci`를 실행했다면 `PATH="$PWD/node_modules/.bin:$PATH"`로 함께 설치된 `protoc`를 쓸 수 있습니다. macOS와 Linux에서 저장소 루트를 기준으로 실행합니다.
 
 ```sh
 npm ci --prefix tools/rustplus-protocol
@@ -18,6 +18,17 @@ node tools/rustplus-protocol/check.mjs --watch 60 --refresh-refs
 ```
 
 기본 비교 대상은 원본 저장소의 `master`와 현재 체크아웃의 `HEAD`입니다. 첫 실행은 원본 `master`를 `refs/rustplus-protocol/master`에 받아 두고, 이후 `--refresh-refs`로 이 비교용 ref를 갱신합니다. 현재 브랜치에서는 커밋된 워크스페이스 스키마를 읽습니다. 다른 포크나 작업 브랜치는 `--master-ref`, `--playground-ref`로 지정합니다. npm 의존성은 lockfile 무결성과 일치하는 배포 메타데이터의 `gitHead`로 소스를 조회합니다.
+
+## 자동 업데이트
+
+`.github/workflows/update-protocol.yml`이 매일 `update.mjs`를 실행합니다. 추가된 필드·메시지·enum 값은 `packages/rustplus-ts`의 스키마에 반영하고, 코드 재생성과 봇 전체 테스트를 통과하면 `main`에 커밋합니다. 실행 중인 봇에는 다시 배포해야 적용됩니다.
+
+필드 삭제, 이름·타입 변경, 태그 충돌이 하나라도 있으면 파일을 수정하지 않고 작업이 실패합니다. 실행 요약에 나온 항목을 확인하고 직접 반영합니다. 검증기는 스키마에 선언된 새 필드를 생성된 타입으로 검사하므로, 추가된 필드 때문에 메시지가 버려지지 않습니다.
+
+```sh
+PATH="$PWD/node_modules/.bin:$PATH" node tools/rustplus-protocol/update.mjs
+npm run protogen --workspace rustplus-ts
+```
 
 ## 결과 읽기
 

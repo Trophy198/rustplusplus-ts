@@ -1,0 +1,65 @@
+name: Update Rust+ protocol
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/update-protocol.yml'
+      - 'tools/rustplus-protocol/**'
+
+permissions:
+  contents: write
+concurrency:
+  group: update-rustplus-protocol
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies and the packaged protoc
+        run: |
+          npm ci
+          npm ci --prefix tools/rustplus-protocol
+          echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Test the extractor
+        run: |
+          protoc --version
+          npm test --prefix tools/rustplus-protocol
+      # Removed, renamed or retyped fields fail here and leave the schema unchanged.
+      - name: Apply additions from the official Rust+ web app
+        id: update
+        shell: bash
+        run: |
+          node tools/rustplus-protocol/update.mjs 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          if git diff --quiet -- packages/rustplus-ts/src/protos; then exit 0; fi
+          echo 'changed=true' >> "$GITHUB_OUTPUT"
+          npm run protogen --workspace rustplus-ts
+      # Pushes made with the workflow token do not start the lint workflow.
+      - name: Build and test the bot
+        if: steps.update.outputs.changed == 'true'
+        run: |
+          npm test
+          npx eslint . --ext .ts
+      - name: Commit the updated schema
+        if: steps.update.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- packages/rustplus-ts/src/protos/rustplus.proto packages/rustplus-ts/src/interfaces/rustplus.ts
+          git commit -m 'Update Rust+ protocol from the official web app'
+          gh auth setup-git
+          git push origin HEAD:"$GITHUB_REF_NAME"

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { setTimeout as delay } from 'node:timers/promises';
-import { extract } from './bundle.mjs';
+import { extract, get, officialBundle } from './bundle.mjs';
 import { bundleDiff, planSchema } from './schema.mjs';
 
 const { values: args } = parseArgs({ options: {
@@ -33,23 +33,6 @@ const branches = [
     { name: 'master', ref: args['master-ref'], override: args['master-proto'], pkg: '@liamcottle/rustplus.js', path: 'rustplus.proto' },
     { name: 'alle_playground', ref: args['playground-ref'], override: args['playground-proto'], pkg: 'rustplus-ts', path: 'src/protos/rustplus.proto' }
 ];
-
-async function get(url) {
-    const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
-    if (!response.ok) throw Error(`${url} returned HTTP ${response.status}`);
-    return response.text();
-}
-
-async function officialBundle() {
-    if (args.bundle) return { source: resolve(args.bundle), code: read(args.bundle) };
-    const site = 'https://app.playrust.com/';
-    const html = await get(site);
-    const scripts = [...html.matchAll(/<script\b[^>]*?\bsrc\s*=\s*["']([^"']+)["']/gi)]
-        .map(m => new URL(m[1], site))
-        .filter(u => u.origin === new URL(site).origin && /\/app\.[\w-]+\.js$/.test(u.pathname));
-    if (scripts.length !== 1) throw Error('Expected one official app.<hash>.js entry. Inspect the new web build.');
-    return { source: scripts[0].href, code: await get(scripts[0].href) };
-}
 
 async function branchInput(branch, last, previous) {
     const commit = git('-C', root, 'rev-parse', '--verify', '--end-of-options', branch.ref + '^{commit}');
@@ -125,7 +108,7 @@ async function check() {
     const history = readdirSync(state).filter(f => /^\d{8}$/.test(f)).sort();
     const last = history.at(-1);
     const previous = last && readJSON(join(state, last, 'snapshot.json'));
-    const [bundle, ...inputs] = await Promise.all([officialBundle(), ...branches.map(b => branchInput(b, last, previous))]);
+    const [bundle, ...inputs] = await Promise.all([officialBundle(args.bundle), ...branches.map(b => branchInput(b, last, previous))]);
     const digest = sha(bundle.code);
     const sources = inputs.map(b => ({ name: b.name, ref: b.ref, commit: b.commit, source: b.source, pin: b.pin, sha256: sha(b.proto) }));
     const sameBuild = previous?.sha256 === digest && previous.toolVersion === toolVersion;

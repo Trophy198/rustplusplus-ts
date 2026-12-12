@@ -113,3 +113,32 @@ test('map, sell order and camera fields work inside legacy and current message e
         assert.equal(rp.isValidAppCameraRays({ ...rays, [key]: { x: '1', y: 0, z: 0 } }, quiet), false);
     }
 });
+
+test('December 2026 server, time and camera fields decode inside message envelopes', () => {
+    const info = rp.AppInfo.create({ name: 'A', levelUrl: 'https://example.com/a.map', buildDate: '1764720000' });
+    const time = rp.AppTime.create({ time: 12, year: 2026, month: 12, day: 3 });
+    const cameraTrees = { cells: [{ index: 1, version: 2, trees: Uint8Array.of(1) }], dropped: [3, 4] };
+    const cameraView = { visibleEntities: [{ entityId: '18446744073709551615', prefabId: 7, position: { x: 1 },
+        player: { pose: rp.AppCameraView_PlayerPose.Mounted, held: { prefabId: 8 } } }] };
+    for (const envelope of [{ response: { info } }, { response: { time } },
+        { response: { cameraSubscribeInfo: { version: 2 } } }, { broadcast: { cameraRays: { sampleCount: 3000 } } },
+        { broadcast: { cameraTrees } }, { broadcast: { cameraView } }]) {
+        const message = rp.AppMessage.create(envelope);
+        const decoded = rp.AppMessage.fromBinary(rp.AppMessage.toBinary(message));
+        assert.deepEqual(decoded, message);
+        assert.ok(rp.isValidAppMessage(decoded, quiet));
+    }
+    // Accept unpacked arrays too: the official decoder handles both encodings.
+    const { dropped } = rp.AppTreeCells.fromBinary(Uint8Array.from([0x30, 3, 0x30, 4]));
+    assert.deepEqual(dropped, [3, 4]);
+    checkWire(rp.AppCameraSubscribe, rp.isValidAppCameraSubscribe, '0a0141 1002 2001',
+        { cameraId: 'A', version: 2, skipRays: true });
+});
+
+test('validators accept fields declared by the schema but reject undeclared or mistyped ones', () => {
+    const info = rp.AppInfo.create({ changeset: '1' });
+    assert.ok(rp.isValidAppInfo(info, quiet));
+    assert.equal(rp.isValidAppInfo({ ...info, changeset: 1 }, quiet), false);
+    assert.equal(rp.isValidAppInfo({ ...info, invented: true }, quiet), false);
+    assert.equal(rp.isValidAppInfo({ ...info, invented: true, name: 1 }, quiet), false);
+});

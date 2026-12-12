@@ -223,6 +223,8 @@ message AppBroadcast {
     optional AppClanChanged clanChanged = 7;
     optional AppNewClanMessage clanMessage = 8;
     optional AppCameraRays cameraRays = 10;
+    optional .rustplus.AppTreeCells cameraTrees = 11;
+    optional .rustplus.AppCameraView cameraView = 12;
 }
 
 message AppEmpty {
@@ -276,6 +278,11 @@ message AppInfo {
     int32 nexusId = 14;
     optional string nexusZone = 15;
     bool camerasEnabled = 16;
+    optional string levelUrl = 17;
+    optional string mapImageUrl = 18;
+    optional string changeset = 19;
+    optional string branch = 20;
+    optional int64 buildDate = 21;
 }
 
 message AppTime {
@@ -284,6 +291,9 @@ message AppTime {
     float sunrise = 3;
     float sunset = 4;
     float time = 5;
+    optional int32 year = 6;
+    optional int32 month = 7;
+    optional int32 day = 8;
 }
 
 message AppMap {
@@ -440,6 +450,8 @@ message AppNewClanMessage {
 
 message AppCameraSubscribe {
     string cameraId = 1;
+    optional uint32 version = 2;
+    optional bool skipRays = 4;
 }
 
 message AppCameraInput {
@@ -453,6 +465,7 @@ message AppCameraInfo {
     float nearPlane = 3;
     float farPlane = 4;
     int32 controlFlags = 5;
+    optional uint32 version = 6;
 }
 
 message AppCameraRays {
@@ -480,5 +493,109 @@ message AppCameraRays {
         Vector3 rotation = 4;
         Vector3 size = 5;
         optional string name = 6;
+    }
+    optional int32 sampleCount = 10;
+    optional float sampleJitter = 11;
+    optional uint32 jitterSeed = 12;
+    optional double time = 13;
+}
+
+message AppTreeCells {
+    optional float cellSize = 1;
+    optional int32 gridSize = 2;
+    optional float radius = 3;
+    repeated .rustplus.AppTreeCells.Cell cells = 4;
+    optional uint32 generation = 5;
+    repeated uint32 dropped = 6;
+    message Cell {
+        optional uint32 index = 1;
+        optional uint32 version = 2;
+        repeated uint32 prefabIds = 3;
+        repeated uint64 netIds = 4;
+        optional bytes trees = 5;
+        repeated .rustplus.Vector3 sizes = 6;
+    }
+}
+
+message AppCameraView {
+    optional float verticalFov = 1;
+    optional .rustplus.Vector3 cameraPosition = 2;
+    optional .rustplus.Vector3 cameraRotation = 3;
+    optional float hour = 4;
+    repeated .rustplus.AppCameraView.VisibleEntity visibleEntities = 5;
+    repeated uint64 removedEntities = 6;
+    optional bool allEntities = 7;
+    optional double time = 8;
+    message VisibleEntity {
+        optional uint64 entityId = 1;
+        optional uint32 prefabId = 2;
+        optional .rustplus.Vector3 position = 3;
+        optional .rustplus.Vector3 rotation = 4;
+        optional float scale = 5;
+        optional int32 flags = 6;
+        optional int32 grade = 7;
+        optional uint64 skin = 8;
+        optional uint64 modelState = 9;
+        optional uint32 color = 10;
+        optional string name = 11;
+        optional .rustplus.AppCameraView.VisiblePlayer player = 12;
+        optional .rustplus.Vector3 spin = 13;
+        optional .rustplus.Vector3 aim = 14;
+        optional float windSpeed = 15;
+        optional float windAim = 16;
+        optional uint32 model = 17;
+        optional float growth = 18;
+        optional float fruitScale = 19;
+        optional float health = 20;
+        optional int32 variant = 21;
+        optional .rustplus.AppCameraView.VisiblePlayer figure = 22;
+        optional int32 figurePose = 23;
+        optional int32 coatSeed = 24;
+        optional uint64 wallpaperSkin = 25;
+        optional uint64 wallpaperSkin2 = 26;
+        optional float wallpaperRotation = 27;
+        optional float wallpaperRotation2 = 28;
+        repeated .rustplus.Vector4 pivots = 29;
+        repeated float values = 30;
+        optional int32 lastEvent = 31;
+        optional uint32 eventCount = 32;
+    }
+    message VisiblePlayer {
+        optional .rustplus.AppCameraView.PlayerPose pose = 1;
+        repeated int32 wearing = 2;
+        optional int32 modelFlags = 3;
+        optional int32 mountPose = 4;
+        optional float waterLevel = 5;
+        repeated uint32 bodyParts = 6;
+        optional uint32 skinSet = 7;
+        optional float lookPitch = 8;
+        optional uint32 gesture = 9;
+        optional .rustplus.AppCameraView.HeldItem held = 10;
+        optional int32 heldAction = 11;
+        optional uint32 heldActionCount = 12;
+        repeated .rustplus.AppCameraView.HeldItem carried = 13;
+        repeated uint32 wearingParts = 14;
+        optional uint32 mountPrefabId = 15;
+        optional uint64 mountId = 16;
+    }
+    message HeldItem {
+        optional uint32 prefabId = 1;
+        optional int32 flags = 2;
+        repeated .rustplus.AppCameraView.HeldAttachment attachments = 3;
+        optional bool holstered = 4;
+    }
+    message HeldAttachment {
+        optional uint32 prefabId = 1;
+        optional .rustplus.Vector3 position = 2;
+        optional .rustplus.Vector3 rotation = 3;
+        optional int32 flags = 4;
+    }
+    enum PlayerPose {
+        Standing = 0;
+        Ducked = 1;
+        Sleeping = 2;
+        Wounded = 3;
+        Mounted = 4;
+        Swimming = 5;
     }
 }

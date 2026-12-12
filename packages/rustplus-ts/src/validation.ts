@@ -21,7 +21,7 @@
 'use strict'
 
 import { Logger } from 'winston';
-import type { IMessageType } from '@protobuf-ts/runtime';
+import { MessageType, type IMessageType } from '@protobuf-ts/runtime';
 
 import * as rpi from './interfaces/rustplus';
 import { AppTeamInfo_Note_ColourIndex, AppTeamInfo_Note_Icon, AppTeamInfo_Note_Type } from './note-values';
@@ -144,6 +144,15 @@ function validateUint8Array(key: string, value: unknown): ValidationError | null
     return null;
 }
 
+// Schema updates can add fields before a validator lists them. Accept those the generated type declares and
+// type-check them by reflection, so a new server field cannot invalidate the whole message.
+function findUnknownKeys(interfaceName: string, object: object, validKeys: string[]): string[] {
+    const unlisted = Object.keys(object).filter(key => !validKeys.includes(key));
+    if (unlisted.length === 0) return unlisted;
+    const type = (rpi as Record<string, unknown>)[interfaceName];
+    return type instanceof MessageType && type.is(object) ? [] : unlisted;
+}
+
 function logValidations(interfaceName: string, errors: ValidationError[], unknownKeys: string[],
     logger: Logger | null = null) {
     const functionName = `isValid${interfaceName}`;
@@ -189,8 +198,7 @@ export function isValidVector2(object: unknown, logger: Logger | null = null): o
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -219,8 +227,7 @@ export function isValidVector3(object: unknown, logger: Logger | null = null): o
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -251,8 +258,7 @@ export function isValidVector4(object: unknown, logger: Logger | null = null): o
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -281,8 +287,7 @@ export function isValidHalf3(object: unknown, logger: Logger | null = null): obj
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -313,8 +318,7 @@ export function isValidColor(object: unknown, logger: Logger | null = null): obj
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -343,8 +347,7 @@ export function isValidRay(object: unknown, logger: Logger | null = null): objec
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -376,8 +379,7 @@ export function isValidClanActionResult(object: unknown, logger: Logger | null =
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -428,8 +430,7 @@ export function isValidClanInfo(object: unknown, logger: Logger | null = null): 
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -476,8 +477,7 @@ export function isValidClanInfo_Role(object: unknown, logger: Logger | null = nu
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -512,8 +512,7 @@ export function isValidClanInfo_Member(object: unknown, logger: Logger | null = 
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -542,8 +541,7 @@ export function isValidClanInfo_Invite(object: unknown, logger: Logger | null = 
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -570,8 +568,7 @@ export function isValidClanLog(object: unknown, logger: Logger | null = null): o
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -606,8 +603,7 @@ export function isValidClanLog_Entry(object: unknown, logger: Logger | null = nu
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -632,8 +628,7 @@ export function isValidClanInvitations(object: unknown, logger: Logger | null = 
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -663,8 +658,7 @@ export function isValidClanInvitations_Invitation(object: unknown, logger: Logge
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -797,8 +791,7 @@ export function isValidAppRequest(object: unknown, logger: Logger | null = null)
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -818,8 +811,7 @@ export function isValidAppEmpty(object: unknown, logger: Logger | null = null): 
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -844,8 +836,7 @@ export function isValidAppSendMessage(object: unknown, logger: Logger | null = n
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -871,8 +862,7 @@ export function isValidAppSetEntityValue(object: unknown, logger: Logger | null 
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -897,8 +887,7 @@ export function isValidAppFlag(object: unknown, logger: Logger | null = null): o
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -924,8 +913,7 @@ export function isValidAppPromoteToLeader(object: unknown, logger: Logger | null
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -950,8 +938,7 @@ export function isValidAppGetNexusAuth(object: unknown, logger: Logger | null = 
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -977,8 +964,7 @@ export function isValidAppCameraSubscribe(object: unknown, logger: Logger | null
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -1006,8 +992,7 @@ export function isValidAppCameraInput(object: unknown, logger: Logger | null = n
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -1036,8 +1021,7 @@ export function isValidAppMessage(object: unknown, logger: Logger | null = null)
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -1104,8 +1088,7 @@ export function isValidAppResponse(object: unknown, logger: Logger | null = null
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -1125,8 +1108,7 @@ export function isValidAppSuccess(object: unknown, logger: Logger | null = null)
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -1151,8 +1133,7 @@ export function isValidAppError(object: unknown, logger: Logger | null = null): 
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -1207,8 +1188,7 @@ export function isValidAppInfo(object: unknown, logger: Logger | null = null): o
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -1241,8 +1221,7 @@ export function isValidAppTime(object: unknown, logger: Logger | null = null): o
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -1277,8 +1256,7 @@ export function isValidAppMap(object: unknown, logger: Logger | null = null): ob
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -1309,8 +1287,7 @@ export function isValidAppMap_Monument(object: unknown, logger: Logger | null = 
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -1341,8 +1318,7 @@ export function isValidAppTeamInfo(object: unknown, logger: Logger | null = null
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -1382,8 +1358,7 @@ export function isValidAppTeamInfo_Member(object: unknown, logger: Logger | null
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -1419,8 +1394,7 @@ export function isValidAppTeamInfo_Note(object: unknown, logger: Logger | null =
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -1457,8 +1431,7 @@ export function isValidAppTeamChat(object: unknown, logger: Logger | null = null
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -1491,8 +1464,7 @@ export function isValidAppTeamMessage(object: unknown, logger: Logger | null = n
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -1520,8 +1492,7 @@ export function isValidAppEntityInfo(object: unknown, logger: Logger | null = nu
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -1530,8 +1501,8 @@ export function isValidAppEntityInfo(object: unknown, logger: Logger | null = nu
 }
 
 export function isValidAppEntityType(value: unknown): value is rpi.AppEntityType {
-    return value === rpi.AppEntityType.Switch || value === rpi.AppEntityType.Alarm ||
-        value === rpi.AppEntityType.StorageMonitor;
+    return typeof value === 'number' && value !== rpi.AppEntityType.Reserved &&
+        Object.values(rpi.AppEntityType).includes(value);
 }
 
 export function isValidAppEntityPayload(object: unknown, logger: Logger | null = null): object is rpi.AppEntityPayload {
@@ -1559,8 +1530,7 @@ export function isValidAppEntityPayload(object: unknown, logger: Logger | null =
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -1590,8 +1560,7 @@ export function isValidAppEntityPayload_Item(object: unknown, logger: Logger | n
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -1616,8 +1585,7 @@ export function isValidAppMapMarkers(object: unknown, logger: Logger | null = nu
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -1668,8 +1636,7 @@ export function isValidAppMarker(object: unknown, logger: Logger | null = null):
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -1719,8 +1686,7 @@ export function isValidAppMarker_SellOrder(object: unknown, logger: Logger | nul
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -1746,8 +1712,7 @@ export function isValidAppClanInfo(object: unknown, logger: Logger | null = null
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -1772,8 +1737,7 @@ export function isValidAppClanChat(object: unknown, logger: Logger | null = null
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -1804,8 +1768,7 @@ export function isValidAppClanMessage(object: unknown, logger: Logger | null = n
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -1832,8 +1795,7 @@ export function isValidAppNexusAuth(object: unknown, logger: Logger | null = nul
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -1866,8 +1828,7 @@ export function isValidAppCameraInfo(object: unknown, logger: Logger | null = nu
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -1908,8 +1869,7 @@ export function isValidAppBroadcast(object: unknown, logger: Logger | null = nul
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -1937,8 +1897,7 @@ export function isValidAppTeamChanged(object: unknown, logger: Logger | null = n
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -1965,8 +1924,7 @@ export function isValidAppNewTeamMessage(object: unknown, logger: Logger | null 
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -1994,8 +1952,7 @@ export function isValidAppEntityChanged(object: unknown, logger: Logger | null =
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -2021,8 +1978,7 @@ export function isValidAppClanChanged(object: unknown, logger: Logger | null = n
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -2051,8 +2007,7 @@ export function isValidAppNewClanMessage(object: unknown, logger: Logger | null 
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -2094,8 +2049,7 @@ export function isValidAppCameraRays(object: unknown, logger: Logger | null = nu
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -2134,8 +2088,7 @@ export function isValidAppCameraRays_Entity(object: unknown, logger: Logger | nu
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);
@@ -2144,7 +2097,8 @@ export function isValidAppCameraRays_Entity(object: unknown, logger: Logger | nu
 }
 
 export function isValidAppCameraRays_EntityType(value: unknown): value is rpi.AppCameraRays_EntityType {
-    return value === rpi.AppCameraRays_EntityType.Tree || value === rpi.AppCameraRays_EntityType.Player;
+    return typeof value === 'number' && value !== rpi.AppCameraRays_EntityType.Reserved &&
+        Object.values(rpi.AppCameraRays_EntityType).includes(value);
 }
 
 
@@ -2174,8 +2128,7 @@ export function isValidRustPlusRequestTokens(object: unknown, logger: Logger | n
 
     const filteredErrors = errors.filter((error): error is ValidationError => error !== null);
 
-    const objectKeys = Object.keys(object);
-    const unknownKeys = objectKeys.filter(key => !validKeys.includes(key));
+    const unknownKeys = findUnknownKeys(interfaceName, object, validKeys);
     const hasOnlyValidKeys = unknownKeys.length === 0;
 
     logValidations(interfaceName, filteredErrors, unknownKeys, logger);

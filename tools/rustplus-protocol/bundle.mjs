@@ -1,4 +1,6 @@
 // Read protobufjs-generated codecs as syntax trees. Never execute the downloaded app.
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { parse } from 'acorn';
 
 const scalars = new Set('bool bytes double float fixed32 fixed64 int32 int64 sfixed32 sfixed64 sint32 sint64 string uint32 uint64'.split(' '));
@@ -33,6 +35,9 @@ function decodeField(arm, instance, reader) {
             writes.push([prop(node.callee.object), node.arguments[0], true]);
         }
     });
+    // Numeric arrays are read twice: a packed loop, then the single-value form.
+    if (writes.length === 2 && writes.every(([name, read, repeated]) => repeated && name === writes[0][0] &&
+        read.callee?.object?.name === reader && prop(read.callee) === prop(writes[0][1].callee))) writes.pop();
     const [name, call, repeated] = writes[0] || [];
     const method = prop(call?.callee);
     let type;
@@ -121,6 +126,23 @@ function readDefinition(name, rhs, messages, enums) {
     } else if (Object.keys(values).length) enums[name] = values;
     else throw Error('Unknown generated definition ' + name);
     for (const [child, body] of children) readDefinition(child, body, messages, enums);
+}
+
+export async function get(url) {
+    const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
+    if (!response.ok) throw Error(`${url} returned HTTP ${response.status}`);
+    return response.text();
+}
+
+export async function officialBundle(file) {
+    if (file) return { source: resolve(file), code: readFileSync(file, 'utf8') };
+    const site = 'https://app.playrust.com/';
+    const html = await get(site);
+    const scripts = [...html.matchAll(/<script\b[^>]*?\bsrc\s*=\s*["']([^"']+)["']/gi)]
+        .map(m => new URL(m[1], site))
+        .filter(u => u.origin === new URL(site).origin && /\/app\.[\w-]+\.js$/.test(u.pathname));
+    if (scripts.length !== 1) throw Error('Expected one official app.<hash>.js entry. Inspect the new web build.');
+    return { source: scripts[0].href, code: await get(scripts[0].href) };
 }
 
 export function extract(source) {

@@ -168,6 +168,12 @@ function getAddress(useFacepunchProxy: boolean, ip: string, port: string): strin
     return useFacepunchProxy ? `wss://companion-rust.facepunch.com/game/${ip}/${port}` : `ws://${ip}:${port}`;
 }
 
+/**
+ * Servers since the December 2026 update reject a subscription without a version.
+ * Version 1 sends rays, version 2 adds cameraView for Rust Premium accounts.
+ */
+export type CameraSubscribeOptions = Pick<rpi.AppCameraSubscribe, 'version' | 'skipRays'>;
+
 export interface RelayConnection {
     serverId: string;
     authToken: string;
@@ -1761,19 +1767,22 @@ export class RustPlus extends EventEmitter {
      * @param {CallbackFunction} callback - The callback function that will be executed when a response is received.
      * @param {boolean} [waitForReplenish=true] - If true, wait until tokens are available before proceeding with the
      *                                            request.
+     * @param {CameraSubscribeOptions} [options] - Feed version and ray settings sent with the request.
      *
      * @returns {Promise<ConsumeTokensError | Error | void>} Returns an error if token consumption fails or if there is
      *                                                       an issue sending the request, otherwise returns void.
      */
     async cameraSubscribe(playerId: string, playerToken: number, identifier: string, callback: CallbackFunction,
-        waitForReplenish: boolean = true): Promise<ConsumeTokensError | Error | void> {
+        waitForReplenish: boolean = true, options: CameraSubscribeOptions = {}):
+        Promise<ConsumeTokensError | Error | void> {
         const tokenCost = RustPlus.REQUEST_CAMERA_SUBSCRIBE_TOKEN_COST;
         const result = await this.consumeTokens(playerId, tokenCost, waitForReplenish);
         if (result !== ConsumeTokensError.NoError) return result;
 
         return this.sendRequest({
             cameraSubscribe: {
-                cameraId: identifier
+                cameraId: identifier,
+                ...options
             }
         }, playerId, playerToken, callback);
     }
@@ -1788,6 +1797,7 @@ export class RustPlus extends EventEmitter {
      * @param {boolean} [waitForReplenish=true] - If true, wait until tokens are available before proceeding with the
      *                                            request.
      * @param {number} [timeoutMs=10000] - Time (in milliseconds) to wait for a response before timing out.
+     * @param {CameraSubscribeOptions} [options] - Feed version and ray settings sent with the request.
      *
      * @returns {Promise<ConsumeTokensError | Error | rpi.AppResponse>} Returns a promise that resolves to the
      *                                                                       camera subscribe (AppResponse), or an
@@ -1795,7 +1805,8 @@ export class RustPlus extends EventEmitter {
      *                                                                       is an issue with the request.
      */
     async cameraSubscribeAsync(playerId: string, playerToken: number, identifier: string,
-        waitForReplenish: boolean = true, timeoutMs: number = RustPlus.REQUEST_CAMERA_SUBSCRIBE_TIMEOUT_MS):
+        waitForReplenish: boolean = true, timeoutMs: number = RustPlus.REQUEST_CAMERA_SUBSCRIBE_TIMEOUT_MS,
+        options: CameraSubscribeOptions = {}):
         Promise<rpi.AppResponse | Error | ConsumeTokensError> {
         const tokenCost = RustPlus.REQUEST_CAMERA_SUBSCRIBE_TOKEN_COST;
         const result = await this.consumeTokens(playerId, tokenCost, waitForReplenish);
@@ -1803,7 +1814,8 @@ export class RustPlus extends EventEmitter {
 
         const appResponse = await this.sendRequestAsync({
             cameraSubscribe: {
-                cameraId: identifier
+                cameraId: identifier,
+                ...options
             }
         }, playerId, playerToken, timeoutMs);
 

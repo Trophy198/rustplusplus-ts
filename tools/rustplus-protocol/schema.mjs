@@ -5,7 +5,8 @@ import descriptor from 'protobufjs/ext/descriptor/index.js';
 
 function compile(source, dir) {
     writeFileSync(join(dir, 'rustplus.proto'), source);
-    execFileSync('protoc', ['--include_source_info', '--descriptor_set_out=schema.pb', 'rustplus.proto'], { cwd: dir });
+    // The npm protoc wrapper adds its own paths, which turns off the implicit working directory.
+    execFileSync('protoc', ['--proto_path=.', '--include_source_info', '--descriptor_set_out=schema.pb', 'rustplus.proto'], { cwd: dir });
     return descriptor.FileDescriptorSet.decode(readFileSync(join(dir, 'schema.pb'))).file[0];
 }
 
@@ -67,7 +68,12 @@ export function planSchema(source, official, dir) {
             enums.set(parent + def.name, { def, path: [...path, top ? 5 : 4, i] });
     }
     indexTypes(file, '', [], true);
-    const edits = [], additions = new Map(), changes = [], review = [];
+    const edits = [], additions = new Map(), changes = [], review = [], manual = [];
+    // Differences an unattended update must leave to a person.
+    function flag(text) {
+        review.push(text);
+        manual.push(text);
+    }
     const newline = source.includes('\r\n') ? '\r\n' : '\n';
     const unit = /^\t\S/m.test(source) ? '\t' : '    ';
     const packagePrefix = file.package ? '.' + file.package + '.' : '.';
@@ -110,14 +116,14 @@ export function planSchema(source, official, dir) {
     const types = descriptor.FieldDescriptorProto.lookupEnum('Type').valuesById;
     for (const [name, { def, path }] of messages) {
         const fields = official.messages[name];
-        if (!fields) { review.push(name + ' exists only in the branch schema'); continue; }
+        if (!fields) { flag(name + ' exists only in the branch schema'); continue; }
         for (const [id, want] of Object.entries(fields)) {
             const index = def.field.findIndex(f => f.number === Number(id));
             const f = def.field[index];
             const key = `${name}[${id}]`;
             if (!f) {
                 if (def.field.some(f => f.name === want.name) || reserved(def, +id, want.name)) {
-                    review.push(key + ' conflicts with an existing or reserved name/tag: ' + want.name);
+                    flag(key + ' conflicts with an existing or reserved name/tag: ' + want.name);
                 } else {
                     add(name, fieldLine(want, id));
                     changes.push(key + ' add ' + describe(want));
@@ -126,7 +132,7 @@ export function planSchema(source, official, dir) {
             }
             const type = f.typeName ? f.typeName.replace(packagePrefix, '') : types[f.type].slice(5).toLowerCase();
             if (f.name !== want.name || (f.label === 3) !== (want.rule === 'repeated')) {
-                review.push(key + ' ' + (f.label === 3 ? 'repeated ' : '') + type + ' ' + f.name + ' → ' + describe(want));
+                flag(key + ' ' + (f.label === 3 ? 'repeated ' : '') + type + ' ' + f.name + ' → ' + describe(want));
             } else if (type !== want.type) {
                 const change = key + ' ' + f.name + ' · ' + type + ' → ' + want.type;
                 if (type === 'uint32' && want.type === 'uint64' || type === 'int32' && want.type === 'int64') {
@@ -134,26 +140,31 @@ export function planSchema(source, official, dir) {
                     if (buffer.subarray(start, end).toString() !== type) throw Error('Invalid type span: ' + key);
                     edits.push({ start, end, text: want.type });
                     changes.push(change);
-                } else review.push(change);
+                    // Generated uint64 fields are strings, so callers and validators need a matching edit.
+                    manual.push(change);
+                } else flag(change);
             }
         }
         for (const f of def.field)
-            if (!fields[f.number]) review.push(`${name}[${f.number}] ${f.name} exists only in the branch schema`);
+            if (!fields[f.number]) flag(`${name}[${f.number}] ${f.name} exists only in the branch schema`);
     }
     for (const [name, { def }] of enums) {
         const values = official.enums[name];
-        if (!values) { review.push(name + ' enum exists only in the branch schema'); continue; }
+        if (!values) { flag(name + ' enum exists only in the branch schema'); continue; }
         for (const [key, id] of Object.entries(values)) {
             if (def.value.some(v => v.name === key && v.number === id)) continue;
             if (def.value.some(v => v.name === key || v.number === id) || reserved(def, id, key, true)) {
-                review.push(`${name}.${key} = ${id} conflicts with the branch enum`);
+                flag(`${name}.${key} = ${id} conflicts with the branch enum`);
             } else {
                 add(name, key + ' = ' + id + ';');
                 changes.push(`${name}.${key} add value ${id}`);
             }
         }
         for (const v of def.value)
-            if (!(v.name in values)) review.push(name + '.' + v.name + ' exists only in the branch enum');
+            if (!(v.name in values)) {
+                const placeholder = v.number === 0 && !Object.values(values).includes(0);
+                (placeholder ? text => review.push(text) : flag)(name + '.' + v.name + ' exists only in the branch enum');
+            }
     }
     for (const [parent, entries] of additions) {
         if (!parent) {
@@ -174,5 +185,5 @@ export function planSchema(source, official, dir) {
         updated = Buffer.concat([updated.subarray(0, edit.start), Buffer.from(edit.text), updated.subarray(edit.end)]);
     }
     if (edits.length) compile(updated, dir);
-    return { candidate: updated.toString(), changes, review };
+    return { candidate: updated.toString(), changes, review, manual };
 }
