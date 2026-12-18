@@ -793,6 +793,13 @@
         "stackable": 1,
         "maxCondition": 150
     },
+    "474510804": {
+        "shortname": "hazmat.pickaxe",
+        "name": "Hazmat Pickaxe",
+        "description": "A pickaxe made from a recycled hazmat suit, useful for gathering ore from rocks.",
+        "stackable": 1,
+        "maxCondition": 400
+    },
     "476066818": {
         "shortname": "cassette",
         "name": "Cassette - Long",
@@ -841,7 +848,7 @@
     "504109620": {
         "shortname": "sculpture.ice",
         "name": "Ice Sculpture",
-        "description": "A block of ice you can sculpt and light up with electric power.",
+        "description": "A block of ice you can sculpt.",
         "stackable": 1,
         "maxCondition": 150
     },
@@ -849,6 +856,13 @@
         "shortname": "cocoknight.armor.pants",
         "name": "Coconut Armor Pants",
         "description": "A shoddy piece of leg armor made from coconut and plants, provides some basic protection from melee and ranged attacks.",
+        "stackable": 1,
+        "maxCondition": 100
+    },
+    "518921775": {
+        "shortname": "hazmat.door.hinged.metal",
+        "name": "Hazmat Sheet Metal Door",
+        "description": "A hazmat medium strength door, vulnerable to explosives. A padded airtight barrier to keep radioactive grubs from getting in.",
         "stackable": 1,
         "maxCondition": 100
     },
@@ -1276,6 +1290,13 @@
         "stackable": 10,
         "maxCondition": 100
     },
+    "740465448": {
+        "shortname": "rock.sculptable",
+        "name": "Sculptable Rock",
+        "description": "A rock you can carve into whatever you like.",
+        "stackable": 1,
+        "maxCondition": 100
+    },
     "742745918": {
         "shortname": "industrial.splitter",
         "name": "Industrial Splitter",
@@ -1598,6 +1619,13 @@
         "name": "RF Receiver",
         "description": "An RF Receiver",
         "stackable": 1
+    },
+    "890418251": {
+        "shortname": "hat.nutcracker",
+        "name": "Nutcracker Face Mask",
+        "description": "A Nutcracker-themed Metal Face Mask. Its mouth moves when you talk through the mic.",
+        "stackable": 1,
+        "maxCondition": 320
     },
     "890463581": {
         "shortname": "lock.code.cobalt",
@@ -3178,7 +3206,7 @@
         "shortname": "stocking.small",
         "name": "Small Stocking",
         "description": "A small stocking. Hang it by a fire and you might just get a gift! Collect 6 to upgrade to a SUPER Stocking.",
-        "stackable": 5
+        "stackable": 6
     },
     "1673224590": {
         "shortname": "pistol.semiauto.a.m15",
@@ -8388,5 +8416,19 @@
         "name": "Tattoo Chair",
         "description": "A reclining chair for tattooing whoever sits in it.",
         "stackable": 5
+    },
+    "-319568761": {
+        "shortname": "box.hazmat.large",
+        "name": "Hazmat Large Wood Box",
+        "description": "A padded airtight barrier for storing your valuable items. Stores up to 48 items.",
+        "stackable": 1,
+        "maxCondition": 100
+    },
+    "-1732699683": {
+        "shortname": "rock.sculptable.ice",
+        "name": "Sculptable Ice Rock",
+        "description": "An ice rock you can carve into whatever you like.",
+        "stackable": 1,
+        "maxCondition": 100
     }
 }
